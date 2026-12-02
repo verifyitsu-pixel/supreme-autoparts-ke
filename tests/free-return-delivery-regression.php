@@ -12,15 +12,20 @@ require __DIR__.'/../wp-content/plugins/supreme-autoparts-core/includes/page-con
 require __DIR__.'/../wp-content/plugins/supreme-autoparts-core/includes/returns.php';
 foreach (['returns', 'refund-policy'] as $slug) {
     $c = apply_content(sa_core_page_definitions()[$slug]['content']);
-    if (!str_contains($c, 'Return shipping is free for approved returns.')) throw new RuntimeException('Missing free return delivery');
+    if (!str_contains($c, 'Return shipping is free for approved returns - we email you a prepaid return label')) throw new RuntimeException('Missing free return delivery');
     if (str_contains($c, 'Customers are responsible for return shipping')) throw new RuntimeException('Legacy return delivery charge');
     if (!str_contains($c, '15 days')) throw new RuntimeException('Return window changed');
-    if (!str_contains($c, '20%')) throw new RuntimeException('Unapproved restocking change');
-    if (str_contains($c, 'prepaid label') || str_contains($c, 'within 7')) throw new RuntimeException('Invented fulfillment/refund promise');
+    if (str_contains($c, 'restocking') || str_contains($c, '20%')) throw new RuntimeException('Restocking fee still shown after owner removed it');
     if (apply_content($c) !== $c) throw new RuntimeException('Not idempotent');
 }
 $slug = 'returns';
 $old = '<ul><li>Customers are responsible for return shipping costs and fees unless otherwise stated. Original outbound shipping is typically non-refundable.</li></ul>';
-if (!str_contains(apply_content($old), 'Return shipping is free')) throw new RuntimeException('Existing stored page not corrected');
+$fixed = apply_content($old);
+if (!str_contains($fixed, 'Return shipping is free')) throw new RuntimeException('Existing stored page not corrected');
+if (!str_contains($fixed, 'prepaid return label')) throw new RuntimeException('Stored page not updated to prepaid label');
+$stocked = '<ul><li>Restocking fees (typically 20%) and non-refundable outbound shipping may apply.</li></ul>';
+$stripped = apply_content($stocked);
+if (str_contains($stripped, 'restocking') || str_contains($stripped, '20%')) throw new RuntimeException('Stored restocking line not removed');
+if (!str_contains($stripped, 'non-refundable')) throw new RuntimeException('Outbound shipping note lost');
 $slug = 'terms'; if (apply_content($old) !== $old) throw new RuntimeException('Unrelated page changed');
-echo "PASS free approved return delivery on fresh/existing policy pages; restocking/window untouched; no label/refund promise\n";
+echo "PASS free prepaid-label return delivery on fresh/existing policy pages; restocking removed per owner Dec 2; window untouched\n";
