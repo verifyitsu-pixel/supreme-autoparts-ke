@@ -42,6 +42,8 @@ $lead    = (string) ($lead ?? '');
     <?php endif; ?>
   </div>
 
+  <p class="sa-enquire__request"><a href="<?php echo esc_url(home_url('/request-a-part/')); ?>"><?php esc_html_e('Send a part request on this website', 'supreme-autoparts'); ?></a></p>
+
   <form class="sa-enquire__form sa-form" data-sa-enquire-form novalidate>
     <div class="sa-enquire__grid">
       <p class="sa-enquire__field sa-enquire__field--full">
@@ -163,9 +165,9 @@ $lead    = (string) ($lead ?? '');
       <p class="sa-enquire__meta">
         <?php
         printf(
-            /* translators: 1: phone, 2: email */
-            esc_html__('WhatsApp chat available · SMS: %1$s · Email: %2$s', 'supreme-autoparts'),
-            esc_html($contact['phone_display']),
+            /* translators: 1: WhatsApp username, 2: email */
+            esc_html__('WhatsApp: %1$s · Email: %2$s', 'supreme-autoparts'),
+            'supremeautopart',
             esc_html($contact['email'])
         );
         ?>
