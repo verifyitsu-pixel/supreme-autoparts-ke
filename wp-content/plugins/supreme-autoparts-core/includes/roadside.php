@@ -205,7 +205,7 @@ function sa_rs_handle_request(): void
         exit;
     };
     if (!wp_verify_nonce((string) ($_POST['sa_rs_nonce'] ?? ''), 'sa_rs_request')) {
-        $fail('Your session expired. Please try again, or call us on ' . SA_RS_PHONE_LABEL . '.');
+        $fail('Your session expired. Please try again, or call us using the Call button on this page.');
     }
     if (!empty($_POST['sa_hp'])) {
         $fail('Unable to submit.');
@@ -213,7 +213,7 @@ function sa_rs_handle_request(): void
     $ip = preg_replace('/[^0-9a-fA-F:.]/', '', (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? '')) ?: '0';
     $rk = 'sa_rs_rl_' . md5($ip);
     if ((int) get_transient($rk) >= 6) {
-        $fail('Too many requests from this connection. Please call or WhatsApp us on ' . SA_RS_PHONE_LABEL . '.');
+        $fail('Too many requests from this connection. Please call or WhatsApp us using the buttons on this page.');
     }
     $p = static fn(string $k): string => sanitize_text_field(wp_unslash((string) ($_POST[$k] ?? '')));
     $type = sanitize_key($p('type'));
@@ -233,7 +233,7 @@ function sa_rs_handle_request(): void
     $svc = sa_rs_catalog()[$type];
     $ref = sa_rs_new_ref();
     $id = wp_insert_post(['post_type' => 'sa_roadside', 'post_status' => 'publish', 'post_title' => $ref . ' ' . $svc['name'] . ' — ' . $p('name')], true);
-    if (is_wp_error($id)) $fail('Could not save your request. Please call us on ' . SA_RS_PHONE_LABEL . '.');
+    if (is_wp_error($id)) $fail('Could not save your request. Please call us using the Call button on this page.');
     $uid = get_current_user_id();
     if (!$uid && $email !== '' && ($u = get_user_by('email', $email))) {
         $uid = 0; // Matched by email in My Account; never auto-login.
@@ -399,7 +399,7 @@ function sa_rs_email(int $id, string $event, string $note = ''): void
     }
     $table .= '</table>';
     $wrap = static fn(string $inner) => '<div style="font-family:Arial,Helvetica,sans-serif;max-width:560px;margin:auto;color:#111111;line-height:1.5">' . $inner . '</div>';
-    $call = '<p style="font-size:14px">Need us now? Call <a href="tel:' . SA_RS_PHONE . '">' . SA_RS_PHONE_LABEL . '</a> or <a href="' . esc_url(sa_rs_wa_url('Roadside request ' . $r['ref'])) . '">WhatsApp us</a>.</p>';
+    $call = '<p style="font-size:14px">Need us now? <a href="tel:' . SA_RS_PHONE . '">Call us</a> or <a href="' . esc_url(sa_rs_wa_url('Roadside request ' . $r['ref'])) . '">WhatsApp us</a>.</p>';
 
     if ($event === 'admin_alert') {
         wp_mail($admin, '[Roadside] ' . $r['ref'] . ' — ' . mb_substr($note, 0, 80), $wrap('<p>' . esc_html($note) . '</p>' . $table . $btn(admin_url('admin.php?page=sa-super-roadside&r=' . $id), 'Open in Super Admin')), $headers);
@@ -518,7 +518,7 @@ function sa_rs_icon(string $n): string
 
 function sa_rs_cta_bar(string $ctx = ''): string
 {
-    return '<div class="sa-rs-callbar"><a class="sa-svc-btn sa-svc-btn--primary" href="tel:' . SA_RS_PHONE . '">' . sa_rs_icon('phone') . ' Call ' . SA_RS_PHONE_LABEL . '</a>'
+    return '<div class="sa-rs-callbar"><a class="sa-svc-btn sa-svc-btn--primary" href="tel:' . SA_RS_PHONE . '">' . sa_rs_icon('phone') . ' Call us</a>'
         . '<a class="sa-svc-btn sa-rs-btn--wa" href="' . esc_url(sa_rs_wa_url($ctx !== '' ? $ctx : 'Hi, I need roadside help.')) . '" target="_blank" rel="noopener">' . sa_rs_icon('chat') . ' WhatsApp</a></div>';
 }
 
@@ -572,7 +572,7 @@ function sa_rs_render_index(): void
           <?php $sa_rs_cc = sa_rs_country(); if ($sa_rs_cc !== '' && $sa_rs_cc !== 'KE') : ?><div class="sa-svc-alert sa-rs-us">This service only covers Nairobi, Kenya. We can't send help to you where you are. If you're arranging help for someone in Nairobi, you can still send a request. For parts and fitment questions, <a href="https://wa.me/254714498451" rel="noopener">chat with us on WhatsApp</a>.</div><?php endif; ?>
           <div class="sa-svc-cta">
             <a class="sa-svc-btn sa-svc-btn--primary sa-rs-btn--big" href="<?php echo esc_url($req); ?>"><?php echo sa_rs_icon('locate'); ?> Request help now</a>
-            <a class="sa-svc-btn sa-svc-btn--ghost" href="tel:<?php echo esc_attr(SA_RS_PHONE); ?>"><?php echo sa_rs_icon('phone'); ?> Call <?php echo esc_html(SA_RS_PHONE_LABEL); ?></a>
+            <a class="sa-svc-btn sa-svc-btn--ghost" href="tel:<?php echo esc_attr(SA_RS_PHONE); ?>"><?php echo sa_rs_icon('phone'); ?> Call us</a>
           </div>
           <ul class="sa-svc-points"><li><?php echo sa_svc_icon('check'); ?>No login, no payment to ask</li><li><?php echo sa_svc_icon('check'); ?>Price agreed on the call</li><li><?php echo sa_svc_icon('check'); ?>Live status and ETA</li><li><?php echo sa_svc_icon('check'); ?>Tow to our garage</li></ul>
           <?php if ($ratings['count'] > 0) : ?><p class="sa-rs-rating"><?php echo sa_rs_icon('star'); ?> <?php echo esc_html(number_format($ratings['avg'], 1)); ?>/5 from <?php echo (int) $ratings['count']; ?> customer rating<?php echo $ratings['count'] === 1 ? '' : 's'; ?></p><?php endif; ?>
@@ -789,7 +789,7 @@ function sa_rs_render_track(): void
 {
     echo '<div class="sa-container sa-rs-narrow"><h1>Track a roadside request</h1><p class="sa-svc-lead">Enter your request number (SA-RS-…) and the phone number you used.</p>';
     if (isset($_GET['nf'])) {
-        echo '<div class="sa-svc-alert sa-svc-alert--err">We couldn\'t find that request. Check the number, or call ' . esc_html(SA_RS_PHONE_LABEL) . '.</div>';
+        echo '<div class="sa-svc-alert sa-svc-alert--err">We couldn\'t find that request. Check the reference, or call us using the Call button on this page.</div>';
     }
     echo '<form method="post" class="sa-rs-form">' . wp_nonce_field('sa_rs_track', '_wpnonce', true, false) . '<label>Request number <input name="ref" required placeholder="SA-RS-261014-ABCD"></label><label>Phone <input name="phone" type="tel" required></label><button class="sa-svc-btn sa-svc-btn--primary">Track</button></form></div>';
 }
@@ -805,7 +805,7 @@ function sa_rs_render_terms(): void
         'Cancelling' => 'You can cancel free of charge from your status page before the responder is on the way. If you cancel after they have set off, we may charge a call-out amount, which we will tell you before you cancel.',
         'Your car and belongings' => 'Remove valuables before towing. For lockouts we ask for proof that the car is yours (ID plus logbook or insurance). We may refuse a job that is unsafe or unlawful.',
         'Safety' => 'If anyone is injured or in danger, call 999 or 112 first. Stay away from moving traffic while you wait.',
-        'Damage and complaints' => 'We take care with every vehicle. Tell us about any problem within 48 hours on ' . SA_RS_PHONE_LABEL . ' and we will look into it. Nothing in these terms limits your rights under Kenyan consumer law.',
+        'Damage and complaints' => 'We take care with every vehicle. Tell us about any problem within 48 hours using the Call or WhatsApp buttons on our site and we will look into it. Nothing in these terms limits your rights under Kenyan consumer law.',
         'Ratings' => 'After a job you can rate it. We only show real ratings from customers who used the service, and we do not edit what you write. We may hide abusive content.',
         'Your data' => 'We use your name, phone, location and car details only to arrange help, keep you updated and keep records. Your live location is used for this request only.',
     ];

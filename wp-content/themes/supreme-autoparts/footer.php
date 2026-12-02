@@ -99,7 +99,7 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
         </summary>
         <ul class="sa-foot__list">
           <li><a href="<?php echo esc_url((function_exists('sa_rs_url') ? sa_rs_url('request') : home_url('/roadside/'))); ?>"><?php esc_html_e('Request roadside help', 'supreme-autoparts'); ?></a></li>
-          <li><a href="tel:+254714498451"><?php esc_html_e('Call +254 714 498 451', 'supreme-autoparts'); ?></a></li>
+          <li><a href="tel:+254714498451"><?php esc_html_e('Call us', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url($sa_wa); ?>" rel="noopener"><?php echo function_exists('sa_whatsapp_icon') ? sa_whatsapp_icon() : ''; esc_html_e('Chat on WhatsApp', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url((function_exists('sa_rs_url') ? sa_rs_url('track') : home_url('/roadside/'))); ?>"><?php esc_html_e('Track a request', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(home_url('/roadside-terms/')); ?>"><?php esc_html_e('Roadside terms', 'supreme-autoparts'); ?></a></li>

@@ -795,7 +795,6 @@ function sa_seo_faqs_for_current(): array
 function sa_seo_builtin_faqs(): array
 {
     $email = 'calvin@supremeautoparts.co.ke';
-    $wa    = '+1 917 437 5121';
 
     return [
         'how-to-order' => [
@@ -827,7 +826,7 @@ function sa_seo_builtin_faqs(): array
             ],
             [
                 'q' => 'Who do I contact about a Kenya delivery?',
-                'a' => 'Email ' . $email . ', chat on WhatsApp (button on our site), or call +254 714 498 451 with your order number.',
+                'a' => 'Email ' . $email . ', chat on WhatsApp (button on our site), or call us with your order number.',
             ],
         ],
         'fitment-guide' => [
@@ -873,7 +872,7 @@ function sa_seo_builtin_faqs(): array
         'contact' => [
             [
                 'q' => 'What is the fastest way to reach Supreme Autoparts?',
-                'a' => 'Chat with us on WhatsApp (button on our site) or SMS ' . $wa . ' for quick fitment and order questions. Email ' . $email . ' for RMA, invoices, and detailed requests. Hours: Monday–Friday, Africa/Nairobi business hours.',
+                'a' => 'Chat with us on WhatsApp or SMS (buttons on our site) for quick fitment and order questions. Email ' . $email . ' for RMA, invoices, and detailed requests. Hours: Monday–Friday, Africa/Nairobi business hours.',
             ],
         ],
         'free-shipping' => [

@@ -220,7 +220,7 @@ function sa_ff_defs(): array
                 ])),
             ],
             'settings' => [
-                'thankyou-message' => 'Request received. We will contact you right away - keep your phone close. For urgent help call +254 714 498 451.',
+                'thankyou-message' => 'Request received. We will contact you right away - keep your phone close. For urgent help use the Call button on our site.',
                 'submitData' => ['custom-submit-text' => 'Submit Request'],
             ],
             'notifications' => [

@@ -85,7 +85,7 @@ if (!$sa_is_ke) {
       <p class="sa-ed-rs__lead"><?php esc_html_e('Towing, jump-starts, flat tyres, fuel delivery and lockouts. Tell us where you are and what happened, and we send help.', 'supreme-autoparts'); ?></p>
       <div class="sa-ed-rs__cta">
         <a class="sa-ed-btn" href="<?php echo esc_url((function_exists('sa_rs_url') ? sa_rs_url('request') : home_url('/roadside/'))); ?>"><?php esc_html_e('Request help now', 'supreme-autoparts'); ?></a>
-        <a class="sa-ed-btn sa-ed-btn--ghost" href="tel:+254714498451"><?php esc_html_e('Call +254 714 498 451', 'supreme-autoparts'); ?></a>
+        <a class="sa-ed-btn sa-ed-btn--ghost" href="tel:+254714498451"><?php esc_html_e('Call us', 'supreme-autoparts'); ?></a>
         <a class="sa-ed-rs__wa" href="https://wa.me/254714498451" rel="noopener"><?php echo function_exists('sa_whatsapp_icon') ? sa_whatsapp_icon() : ''; esc_html_e('Chat on WhatsApp', 'supreme-autoparts'); ?></a>
       </div>
     </div>

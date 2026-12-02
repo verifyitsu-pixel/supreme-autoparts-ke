@@ -43,7 +43,7 @@ $policies = [
       printf(
           /* translators: %s: phone display */
           esc_html__('WhatsApp %s', 'supreme-autoparts'),
-          esc_html($contact['phone_display'] ?? '+1 917 437 5121')
+          'supremeautopart'
       );
       ?>
     </a>
@@ -57,7 +57,7 @@ $policies = [
         <li>
           <strong><?php esc_html_e('WhatsApp / SMS', 'supreme-autoparts'); ?></strong>
           <a href="<?php echo esc_url($wa); ?>" target="_blank" rel="noopener noreferrer">
-            <?php echo esc_html($contact['phone_display'] ?? '+1 917 437 5121'); ?>
+            supremeautopart
           </a>
         </li>
         <li>

@@ -1832,7 +1832,7 @@ function sa_svc_terms(): array
         ['Uncollected vehicles', 'Please collect your vehicle on the day we tell you it is ready. If a vehicle is not collected, storage arrangements and any charges are confirmed with you on your job card.'],
         ['Warranties', 'Parts are covered by their manufacturer’s warranty, where one applies. Any workmanship warranty, including its length and what it covers, is confirmed on your job card. No other warranty or guarantee is implied by these terms.'],
         ['Your data and privacy', 'We use your name, contact details, vehicle details and booking history to manage your appointment, send confirmations and reminders, and keep service records. Booking events may be added to our internal calendar. We do not sell your data. See our Privacy Policy for your rights.'],
-        ['Changes and contact', 'We may update these terms; the version shown when you book applies to that booking. Questions: use the Chat on WhatsApp button on our site, call +1 917 437 5121 (US) or +254 714 498 451 (Kenya), or email calvin@supremeautoparts.co.ke.'],
+        ['Changes and contact', 'We may update these terms; the version shown when you book applies to that booking. Questions: use the Chat on WhatsApp or Call buttons on our site, or email calvin@supremeautoparts.co.ke.'],
     ];
 }
 
