@@ -22,6 +22,7 @@ use Google\Service\ShoppingContent\Account;
 		function thebunchke_pesapal_woo_init(){
 			//Load PesaPal OAuth Library
 			require_once(THEBUNCHKE_PESAPAL_WOO_PLUGIN_DIR . 'lib/pesapalV30Helper.php');
+			require_once(THEBUNCHKE_PESAPAL_WOO_PLUGIN_DIR . 'lib/address-sanitize.php');
 		
 			add_filter( 'woocommerce_locate_template', 'woo_adon_plugin_template', 1, 3 );
 			function woo_adon_plugin_template( $template, $template_name, $template_path ) { 
@@ -929,8 +930,10 @@ use Google\Service\ShoppingContent\Account;
 									$request->app_id = ( $this->testmode ) ? "9929d525-e667-46d3-a167-dee83c0db482" : "fec867a7-049a-4456-848e-dee87bf84011";
 									// Pesapal line_1/line_2 accept street text, not just numbers.
                                     // Preserve the exact order billing address, never substitute shipping.
-                                    $request->billing_address_1 = trim((string) $order->get_billing_address_1());
-                                    $request->billing_address_2 = trim((string) $order->get_billing_address_2());
+                                    // Pesapal rejects characters outside [A-Za-z0-9 -_.:@] with INVALID INPUT 02,
+                                    // so clean the lines to its allowed set before submitting.
+                                    $request->billing_address_1 = sa_pesapal_sanitize_address_line($order->get_billing_address_1());
+                                    $request->billing_address_2 = sa_pesapal_sanitize_address_line($order->get_billing_address_2());
 									$request->billing_email = $order->get_billing_email();
 									$request->billing_country = $order->get_billing_country();
 									$request->billing_phone = $this->validate_phone_number($request->billing_country, $order->get_billing_phone());
