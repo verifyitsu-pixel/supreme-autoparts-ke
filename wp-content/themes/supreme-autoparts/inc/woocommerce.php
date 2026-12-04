@@ -895,7 +895,7 @@ function sa_theme_row_clean(array $ids, int $pid, int $limit = 12): array
             continue;
         }
         $r = wc_get_product($i);
-        if ($r instanceof WC_Product && $r->is_visible() && $r->is_in_stock() && ($r->get_image_id() || (string) get_post_meta($i, '_sa_shopify_image_src', true) !== '')) {
+        if ($r instanceof WC_Product && $r->is_visible() && $r->is_in_stock() && ($r->get_image_id() || (string) get_post_meta($i, '_sa_shopify_image_src', true) !== '') && (!function_exists('sa_core_product_image_on_hold') || !sa_core_product_image_on_hold($r))) {
             $out[] = $i;
         }
         if (count($out) >= $limit) {
