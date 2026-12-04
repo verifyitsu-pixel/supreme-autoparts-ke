@@ -880,7 +880,7 @@ function sa_theme_row_clean(array $ids, int $pid, int $limit = 12): array
             continue;
         }
         $r = wc_get_product($i);
-        if ($r instanceof WC_Product && $r->is_visible() && $r->is_in_stock()) {
+        if ($r instanceof WC_Product && $r->is_visible() && $r->is_in_stock() && ($r->get_image_id() || (string) get_post_meta($i, '_sa_shopify_image_src', true) !== '')) {
             $out[] = $i;
         }
         if (count($out) >= $limit) {
@@ -890,6 +890,50 @@ function sa_theme_row_clean(array $ids, int $pid, int $limit = 12): array
     return $out;
 }
 
+/** Ordered, sensible candidates for filling rows and the endless list: same specific category, other categories of the item, same brand, then best sellers. @return int[] */
+function sa_theme_more_pool(int $pid): array
+{
+    $tk = 'sa_more3_' . $pid;
+    $hit = get_transient($tk);
+    if (is_array($hit)) {
+        return $hit;
+    }
+    $product = wc_get_product($pid);
+    if (!$product instanceof WC_Product) {
+        return [];
+    }
+    $base = [
+        'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids', 'no_found_rows' => true, 'posts_per_page' => 60,
+        'post__not_in' => [$pid], 'meta_query' => [['key' => '_stock_status', 'value' => 'instock'], ['key' => '_thumbnail_id', 'compare' => 'EXISTS']],
+        'orderby' => 'date', 'order' => 'DESC',
+    ];
+    $br = sa_theme_row_brand($product);
+    $terms = get_the_terms($pid, 'product_cat');
+    $terms = is_array($terms) ? array_filter($terms, static fn ($t) => !($br instanceof WP_Term && $t->term_id === $br->term_id)) : [];
+    usort($terms, static fn ($a, $b) => $a->count <=> $b->count);
+    $all = [];
+    foreach ($terms as $t) {
+        $q = new WP_Query($base + ['tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$t->term_id], 'include_children' => $t->count < 400]]]);
+        $all = array_merge($all, array_map('intval', $q->posts));
+        if (count($all) >= 90) {
+            break;
+        }
+    }
+    if ($br instanceof WP_Term) {
+        $q = new WP_Query($base + ['tax_query' => [['taxonomy' => $br->taxonomy, 'field' => 'term_id', 'terms' => [$br->term_id]]]]);
+        $all = array_merge($all, array_map('intval', $q->posts));
+    }
+    $q = new WP_Query(array_merge($base, ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC', 'posts_per_page' => 40]));
+    $all = array_merge($all, array_map('intval', $q->posts));
+    $all = array_values(array_unique($all));
+    if ($all !== []) {
+        update_meta_cache('post', array_slice($all, 0, 260));
+    }
+    $ids = sa_theme_row_clean($all, $pid, 200);
+    set_transient($tk, $ids, $ids === [] ? 300 : 3 * HOUR_IN_SECONDS);
+    return $ids;
+}
+
 /** @return int[] */
 function sa_theme_lazy_row_ids(int $pid, string $kind): array
 {
@@ -897,7 +941,7 @@ function sa_theme_lazy_row_ids(int $pid, string $kind): array
     if (!$product instanceof WC_Product) {
         return [];
     }
-    $tk = 'sa_lazy3_' . $kind . '_' . $pid;
+    $tk = 'sa_lazy4_' . $kind . '_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -990,17 +1034,23 @@ add_action('rest_api_init', static function (): void {
         'callback' => static function (WP_REST_Request $req) {
             $pid = absint($req->get_param('pid'));
             $kind = (string) $req->get_param('kind');
-            if (!in_array($kind, ['bought', 'coviewed', 'fitment', 'category', 'brand', 'viewed'], true) || $pid < 1) {
+            if (!in_array($kind, ['bought', 'coviewed', 'fitment', 'category', 'brand', 'viewed', 'more'], true) || $pid < 1) {
                 return new WP_REST_Response(['html' => '', 'ids' => []], 200);
             }
             $seen = array_values(array_diff(array_map('absint', explode(',', (string) $req->get_param('ids'))), [0, $pid]));
             $ex = array_map('absint', explode(',', (string) $req->get_param('ex')));
             if ($kind === 'viewed') {
                 $ids = array_slice($seen, 0, 12);
+            } elseif ($kind === 'more') {
+                $ids = sa_theme_more_pool($pid);
             } else {
                 $ids = sa_theme_lazy_row_ids($pid, $kind);
+                if ($kind === 'category' || $kind === 'brand') {
+                    // Keep rows full: top up with the next most related catalogue items (labelled not matched to the vehicle).
+                    $ids = array_merge($ids, sa_theme_more_pool($pid));
+                }
             }
-            $ids = array_slice(array_values(array_diff($ids, $ex, [$pid])), 0, 12);
+            $ids = array_slice(array_values(array_unique(array_diff($ids, $ex, [$pid]))), 0, 12);
             $html = '';
             $got = [];
             foreach ($ids as $i) {
@@ -1039,8 +1089,8 @@ add_action('rest_api_init', static function (): void {
                 $map[$x][$y] = (int) ($map[$x][$y] ?? 0) + 1;
             }
             update_option('sa_coview_pairs', $map, false);
-            delete_transient('sa_lazy3_coviewed_' . $a);
-            delete_transient('sa_lazy3_coviewed_' . $b);
+            delete_transient('sa_lazy4_coviewed_' . $a);
+            delete_transient('sa_lazy4_coviewed_' . $b);
             return new WP_REST_Response(['ok' => true], 200);
         },
     ]);
@@ -1064,6 +1114,8 @@ function sa_theme_pdp_lazy_rows(): void
             . '<ul class="sa-added__row sa-pdp-more__row"></ul></section>';
     }
     echo '</div>';
+    echo '<section class="sa-pdp-more sa-more" hidden><h2 class="sa-pdp-more__title">' . esc_html__('More to explore', 'supreme-autoparts') . '</h2><p class="sa-pdp-more__note">'
+        . esc_html__('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts') . '</p><ul class="sa-more__grid"></ul><div class="sa-more__end"></div></section>';
     ?>
 <script>
 (function(){var h=document.querySelector('.sa-lazyrows');if(!h)return;var pid=h.dataset.pid,api=h.dataset.api,v=[],shown=[];
@@ -1072,7 +1124,10 @@ try{if(v.length&&!sessionStorage.getItem('sa_co_'+pid+'_'+v[0])){sessionStorage.
 var secs=[].slice.call(h.querySelectorAll('.sa-lazyrow')),i=0,busy=false;
 function next(){if(busy||i>=secs.length)return;var s=secs[i];var r=s.getBoundingClientRect();if(r.top>window.innerHeight+900&&i>0)return;busy=true;i++;var k=s.dataset.kind,u=api+(api.indexOf('?')>-1?'&':'?')+'pid='+pid+'&kind='+k+'&ex='+shown.join(',')+(k==='viewed'?'&ids='+v.slice(0,12).join(','):'');
 fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.html){s.querySelector('ul').innerHTML=j.html;if(j.title){s.querySelector('h2').textContent=j.title}s.classList.add('is-on');shown=shown.concat(j.ids||[])}else{s.remove()}}).catch(function(){s.remove()}).then(function(){busy=false;next()})}
-window.addEventListener('scroll',next,{passive:true});next();setTimeout(next,1500);})();
+window.addEventListener('scroll',next,{passive:true});next();setTimeout(next,1500);
+var m=document.querySelector('.sa-more');if(!m||!('IntersectionObserver' in window))return;var pg=0,ld=false,done=false,end=m.querySelector('.sa-more__end'),grid=m.querySelector('.sa-more__grid');
+function more(){if(ld||done||i<secs.length||busy||pg>=12)return;ld=true;pg++;fetch(api+(api.indexOf('?')>-1?'&':'?')+'pid='+pid+'&kind=more&ex='+shown.slice(-300).join(',')).then(function(r){return r.json()}).then(function(j){if(j&&j.ids&&j.ids.length){grid.insertAdjacentHTML('beforeend',j.html);shown=shown.concat(j.ids);m.hidden=false}else{done=true}}).catch(function(){done=true}).then(function(){ld=false})}
+new IntersectionObserver(function(es){if(es[0].isIntersecting)more()},{rootMargin:'900px 0px'}).observe(end);setInterval(function(){if(i>=secs.length&&!busy&&!ld&&!done){var r=end.getBoundingClientRect();if(r.top<window.innerHeight+900)more()}},800);})();
 </script>
     <?php
 }
