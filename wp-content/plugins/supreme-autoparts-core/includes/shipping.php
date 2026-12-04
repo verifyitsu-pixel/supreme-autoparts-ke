@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) {
  * Effective policy is enforced by sa_current_delivery_rates after campaign callbacks:
  * USA free without a minimum; Kenya calculated couriers and pickup; other countries unchanged.
  */
-const SA_SHIPPING_ZONES_VER = '9';
+const SA_SHIPPING_ZONES_VER = '10';
 const SA_STORE_PICKUP_TITLE = 'Store pickup, Midax Plaza, Kangundo Rd';
 
 /**
@@ -71,7 +71,7 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
             unset($rates[$id]);
             continue;
         }
-        $sa_ke_ok = ['local_pickup', 'sa_fargo'];
+        $sa_ke_ok = ['local_pickup', 'sa_fargo', 'sa_super_metro'];
         if ($sa_couriers_on) {
             $sa_ke_ok[] = 'sa_g4s';
             $sa_ke_ok[] = 'sa_speedaf';
@@ -306,6 +306,14 @@ function sa_core_ensure_shipping_zones(): void
                 'order'    => 1,
                 'meta_key' => '_sa_ship_code',
                 'meta_val' => 'fargo',
+            ],
+            [
+                'id'       => 'sa_super_metro',
+                'title'    => 'Super Metro',
+                'tax'      => 'none',
+                'order'    => 2,
+                'meta_key' => '_sa_ship_code',
+                'meta_val' => 'super_metro',
             ],
             // v7: G4S + Speedaf sit in the zone but only produce rates at checkout
             // while sa_couriers_enabled() is on (see the package-rates gate above).

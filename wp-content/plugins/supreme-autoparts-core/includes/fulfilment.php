@@ -337,7 +337,9 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
             continue;
         }
         $mid = $rate->get_method_id();
-        if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) {
+        if ($mid === 'sa_super_metro' if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) {if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) { !str_contains($rate->get_label(), 'Same day')) {
+            $rate->set_label($rate->get_label() . ' · Same day when dropped before noon');
+        } elseif ($mid === 'sa_fargo' if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) {if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) { !str_contains($rate->get_label(), 'Estimated')) {
             $rate->set_label($rate->get_label() . ' · ' . sa_ff_fargo_eta((string) ($package['destination']['state'] ?? ''), (string) ($package['destination']['city'] ?? ''), $lead));
         } elseif ($mid === 'local_pickup' && !str_contains($rate->get_label(), 'Estimated')) {
             $rate->set_label($rate->get_label() . ' · Pickup readiness will be confirmed after your order is checked');
@@ -562,5 +564,5 @@ add_action('woocommerce_single_product_summary', static function (): void {
     $lead = sa_ff_lead_days($product);
     $pk = sa_pk_first_label($lead);
     echo '<div class="sa-ff-pdp"><div><strong>Delivery to ' . esc_html($county) . '</strong><span>Fargo Courier: ' . esc_html(sa_ff_fargo_eta($state, $city, $lead)) . '</span>'
-        . '<span>Store pickup: readiness will be confirmed after your order is checked.</span>' . '<small>Estimates, not guaranteed. Change your county at checkout.</small></div></div>';
+        . '<span>' . (function_exists('sa_sm_serves_county') && sa_sm_serves_county($state) ? 'Super Metro: flat KES 250, collect at their stage in ' . esc_html((sa_sm_destination($state, $city)['town']) ?? $county) . '. ' : '') . 'Store pickup: readiness will be confirmed after your order is checked.</span>' . '<small>Estimates, not guaranteed. Change your county at checkout.</small></div></div>';
 }, 34);
