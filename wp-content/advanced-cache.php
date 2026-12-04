@@ -54,10 +54,20 @@ foreach (array_keys($_COOKIE) as $sa_pc_ck) {
 
 $sa_pc_query = [];
 parse_str((string) parse_url($sa_pc_uri, PHP_URL_QUERY), $sa_pc_query);
-foreach (['add-to-cart', 'sa_buy_now', 'remove_item', 'undo_item', 'add_payment_method', 'v'] as $sa_pc_mut) {
+foreach (['add-to-cart', 'sa_buy_now', 'remove_item', 'undo_item', 'add_payment_method'] as $sa_pc_mut) {
     if (isset($sa_pc_query[$sa_pc_mut])) {
         return;
     }
+}
+// WooCommerce's geolocation redirect appends ?v=<md5 of the visitor's default
+// location>. The rendered HTML depends on the country bucket (already in the key),
+// not on the hash, so a well-formed v shares the clean URL's entry. A malformed v
+// is never cached (stops key flooding).
+if (isset($sa_pc_query['v'])) {
+    if (!is_string($sa_pc_query['v']) || !preg_match('/^[a-f0-9]{12,32}$/', $sa_pc_query['v'])) {
+        return;
+    }
+    unset($sa_pc_query['v']);
 }
 // Normalize tracking params out of the key so they share one entry.
 foreach (array_keys($sa_pc_query) as $sa_pc_k) {
