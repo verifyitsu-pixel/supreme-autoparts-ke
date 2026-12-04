@@ -273,13 +273,6 @@ body.sa-has-pdp-bar .sa-foot--slim{padding-bottom:calc(var(--sa-sticky-h,72px) +
 .sa-pct{font-size:var(--sa-b-t-5);font-weight:600;color:var(--sa-b-accent-dark);white-space:nowrap}
 .sa-product-card__price del,.sa-cart-page del{color:var(--sa-b-neutral);font-weight:400}
 
-/* Desktop: gallery stays in view while the buy box scrolls, so no empty column under the photo. */
-@media(min-width:900px){
-body.single-product div.product .woocommerce-product-gallery{position:sticky;top:var(--sa-b-s6);align-self:start}
-}
-@media(min-width:900px){
-html body.single-product div.product div.woocommerce-product-gallery{position:sticky!important;top:var(--sa-b-s6)!important;align-self:start!important}
-}
 /* Tabs: underline only, no boxed panel, no duplicate heading. */
 body.single-product .woocommerce-tabs .wc-tabs{border-bottom:1px solid var(--sa-b-line)!important;padding:0!important;margin:0 0 var(--sa-b-s5)!important}
 body.single-product .woocommerce-tabs .wc-tabs li{border:0!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;margin:0 var(--sa-b-s5) 0 0!important}
