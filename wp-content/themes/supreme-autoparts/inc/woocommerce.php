@@ -893,7 +893,7 @@ function sa_theme_row_clean(array $ids, int $pid, int $limit = 12): array
 /** Ordered, sensible candidates for filling rows and the endless list: same specific category, other categories of the item, same brand, then best sellers. @return int[] */
 function sa_theme_more_pool(int $pid): array
 {
-    $tk = 'sa_more3_' . $pid;
+    $tk = 'sa_more4_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -912,6 +912,8 @@ function sa_theme_more_pool(int $pid): array
     $terms = is_array($terms) ? array_filter($terms, static fn ($t) => !($br instanceof WP_Term && $t->term_id === $br->term_id)) : [];
     usort($terms, static fn ($a, $b) => $a->count <=> $b->count);
     $all = [];
+    $big = array_filter($terms, static fn ($t) => $t->count > 600);
+    $terms = array_filter($terms, static fn ($t) => $t->count <= 600);
     foreach ($terms as $t) {
         $q = new WP_Query($base + ['tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$t->term_id], 'include_children' => $t->count < 400]]]);
         $all = array_merge($all, array_map('intval', $q->posts));
@@ -921,6 +923,10 @@ function sa_theme_more_pool(int $pid): array
     }
     if ($br instanceof WP_Term) {
         $q = new WP_Query($base + ['tax_query' => [['taxonomy' => $br->taxonomy, 'field' => 'term_id', 'terms' => [$br->term_id]]]]);
+        $all = array_merge($all, array_map('intval', $q->posts));
+    }
+    foreach (array_slice(array_values($big), 0, 1) as $t) {
+        $q = new WP_Query($base + ['tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$t->term_id], 'include_children' => false]]]);
         $all = array_merge($all, array_map('intval', $q->posts));
     }
     $q = new WP_Query(array_merge($base, ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC', 'posts_per_page' => 40]));
@@ -941,7 +947,7 @@ function sa_theme_lazy_row_ids(int $pid, string $kind): array
     if (!$product instanceof WC_Product) {
         return [];
     }
-    $tk = 'sa_lazy4_' . $kind . '_' . $pid;
+    $tk = 'sa_lazy5_' . $kind . '_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -1089,8 +1095,8 @@ add_action('rest_api_init', static function (): void {
                 $map[$x][$y] = (int) ($map[$x][$y] ?? 0) + 1;
             }
             update_option('sa_coview_pairs', $map, false);
-            delete_transient('sa_lazy4_coviewed_' . $a);
-            delete_transient('sa_lazy4_coviewed_' . $b);
+            delete_transient('sa_lazy5_coviewed_' . $a);
+            delete_transient('sa_lazy5_coviewed_' . $b);
             return new WP_REST_Response(['ok' => true], 200);
         },
     ]);
