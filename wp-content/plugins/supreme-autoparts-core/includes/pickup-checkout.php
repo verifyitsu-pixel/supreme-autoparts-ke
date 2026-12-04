@@ -50,41 +50,38 @@ add_filter('woocommerce_checkout_fields', static function (array $fields): array
     return $fields;
 }, 9999);
 
-add_filter('woocommerce_checkout_posted_data', static function (array $data): array {
-    if (!sa_pk_is_pickup_request()) {
-        return $data;
+/* Fill empty billing address on the ORDER only (not the customer profile), so payment gateways stay valid. */
+add_action('woocommerce_checkout_create_order', static function ($order): void {
+    if (!$order instanceof WC_Order || !sa_pk_is_pickup_request()) {
+        return;
     }
     $filled = false;
-    $set = static function (string $key, string $value) use (&$data, &$filled): void {
-        if (trim((string) ($data[$key] ?? '')) === '') {
-            $data[$key] = $value;
-            $filled = true;
-        }
-    };
-    $set('billing_country', SA_PK_STORE_ADDRESS['country']);
-    $set('billing_address_1', SA_PK_STORE_ADDRESS['address_1']);
-    $set('billing_city', SA_PK_STORE_ADDRESS['city']);
-    $set('billing_postcode', SA_PK_STORE_ADDRESS['postcode']);
-    if (trim((string) ($data['billing_state'] ?? '')) === '' && function_exists('WC')) {
-        $states = WC()->countries->get_states('KE');
-        if (is_array($states)) {
-            foreach ($states as $code => $label) {
-                if (stripos((string) $label, 'Nairobi') === 0) {
-                    $data['billing_state'] = (string) $code;
-                    $filled = true;
-                    break;
-                }
+    if (trim((string) $order->get_billing_country()) === '') {
+        $order->set_billing_country(SA_PK_STORE_ADDRESS['country']);
+        $filled = true;
+    }
+    if (trim((string) $order->get_billing_address_1()) === '') {
+        $order->set_billing_address_1(SA_PK_STORE_ADDRESS['address_1']);
+        $filled = true;
+    }
+    if (trim((string) $order->get_billing_city()) === '') {
+        $order->set_billing_city(SA_PK_STORE_ADDRESS['city']);
+        $filled = true;
+    }
+    if (trim((string) $order->get_billing_postcode()) === '') {
+        $order->set_billing_postcode(SA_PK_STORE_ADDRESS['postcode']);
+        $filled = true;
+    }
+    if (trim((string) $order->get_billing_state()) === '' && function_exists('WC')) {
+        foreach ((array) WC()->countries->get_states('KE') as $code => $label) {
+            if (stripos((string) $label, 'Nairobi') === 0) {
+                $order->set_billing_state((string) $code);
+                $filled = true;
+                break;
             }
         }
     }
     if ($filled) {
-        $GLOBALS['sa_pk_address_filled'] = true;
-    }
-    return $data;
-}, 9999);
-
-add_action('woocommerce_checkout_create_order', static function ($order): void {
-    if (!empty($GLOBALS['sa_pk_address_filled']) && $order instanceof WC_Order) {
         $order->update_meta_data('_sa_pickup_address_filled', '1');
     }
 }, 20);
