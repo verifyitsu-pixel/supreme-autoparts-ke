@@ -102,15 +102,17 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 .sa-product-card__title,.woocommerce ul.products li.product .woocommerce-loop-product__title.sa-product-card__title{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:0!important;margin:0 0 var(--sa-b-s1)!important}
 
 /* Product page: shipping and returns as short labelled rows. */
-.sa-ff-pdp{background:var(--sa-b-surface-2);border:0;border-radius:var(--sa-b-r-lg);padding:var(--sa-b-s2) var(--sa-b-s4);margin:var(--sa-b-s4) 0}
+.sa-ff-pdp{background:none;border:0;border-radius:0;padding:0;margin:var(--sa-b-s4) 0}
 .sa-ff-pdp dl{margin:0;display:block}
-.sa-ff-pdp .sa-ff-row{display:grid;grid-template-columns:96px 1fr;gap:var(--sa-b-s3);padding:var(--sa-b-s2) 0;border-bottom:1px solid var(--sa-b-line);font-size:var(--sa-b-t-4);color:var(--sa-b-surface-3);flex-direction:initial}
+.sa-ff-pdp .sa-ff-row{display:grid;grid-template-columns:96px 1fr;gap:var(--sa-b-s3);padding:var(--sa-b-s2) 0;border:0;font-size:var(--sa-b-t-4);color:var(--sa-b-surface-3);flex-direction:initial}
 .sa-ff-pdp .sa-ff-row:last-child{border-bottom:0}
 .sa-ff-pdp dt{color:var(--sa-b-neutral);font-size:var(--sa-b-t-5);font-weight:600;margin:0;padding-top:2px}
 .sa-ff-pdp dd{margin:0}
 .sa-ff-pdp .sa-ff-change{margin-left:var(--sa-b-s2);font-size:var(--sa-b-t-5);font-weight:600;color:var(--sa-b-surface-3);text-decoration:underline;text-decoration-color:var(--sa-b-accent);text-underline-offset:3px}
 .sa-ff-chips{display:flex;flex-wrap:wrap;gap:var(--sa-b-s1) var(--sa-b-s2)}
-.sa-ff-chip{border:1px solid #cfcfca;background:#fff;border-radius:var(--sa-b-r-sm);padding:2px 8px;font-size:var(--sa-b-t-5);font-weight:600}
-.sa-ff-chip{border:1px solid #cfcfca;background:#fff;border-radius:var(--sa-b-r-sm);padding:0;width:48px;height:30px;overflow:hidden;display:inline-block;line-height:0}
+.sa-ff-chip{border:1px solid var(--sa-b-line);background:#fff;border-radius:var(--sa-b-r-sm);padding:0;width:48px;height:30px;overflow:hidden;display:inline-block;line-height:0}
 .sa-ff-chip svg{width:48px;height:30px;display:block}
 .sa-ff-pdp .sa-ff-chips{gap:var(--sa-b-s2)}
+/* Product page info blocks: no outlines, spacing only, one surface. */
+.single-product .sa-svc-fit{border:0!important;background:var(--sa-b-surface-2)!important;border-radius:var(--sa-b-r-lg)!important;box-shadow:none!important}
+.single-product .sa-ff-pdp,.single-product .sa-ff-pdp *{box-shadow:none}
