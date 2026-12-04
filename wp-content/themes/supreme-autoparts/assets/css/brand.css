@@ -223,3 +223,4 @@ body.single-product .sa-header__bar{position:sticky;top:0;z-index:1000;backgroun
 .sa-totop{position:fixed;right:var(--sa-b-s4);bottom:var(--sa-b-s4);z-index:55;width:44px;height:44px;border-radius:var(--sa-b-r-pill);border:1px solid var(--sa-b-line);background:var(--sa-b-surface-1);color:var(--sa-b-surface-3);box-shadow:var(--sa-b-shadow);display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
 .sa-totop:not([hidden]){display:flex}
 @media(max-width:700px){body.sa-has-sticky .sa-totop{bottom:calc(var(--sa-sticky-h,72px) + var(--sa-b-s4))}}
+body.single-product .sa-pdp-more__row .sa-added__card-name{display:block!important;line-height:1.3;max-height:2.6em;overflow:hidden;-webkit-line-clamp:unset}
