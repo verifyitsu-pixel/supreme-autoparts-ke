@@ -332,3 +332,7 @@ ins,ins .amount,.price ins,.price ins *,[class*="price"] ins,[class*="price"] in
 .sa-pdp-more,.sa-homefeed,.sa-rv,.sa-lazyrows{max-width:100%;contain:paint}
 .sa-added__row,.sa-pdp-more__row,.sa-rv__row{max-width:100%;overscroll-behavior-x:contain}
 html,body{max-width:100%}
+
+.sa-sw__note{margin:var(--sa-b-s3) 0 0;font-size:var(--sa-b-t-4);color:var(--sa-b-surface-3)}
+.sa-sw__list.sa-ed-svc{grid-template-columns:repeat(4,1fr)}
+@media(max-width:700px){.sa-sw__list.sa-ed-svc{grid-template-columns:repeat(2,1fr)}}

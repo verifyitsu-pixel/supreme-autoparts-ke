@@ -186,7 +186,7 @@ add_action('wp_enqueue_scripts', static function (): void {
 
 /* Brand system tokens and components, loaded last. */
 add_action('wp_enqueue_scripts', static function (): void {
-    wp_enqueue_style('supreme-autoparts-brand', SA_THEME_URI . '/assets/css/brand.css', [], SA_THEME_VERSION . '.b48');
+    wp_enqueue_style('supreme-autoparts-brand', SA_THEME_URI . '/assets/css/brand.css', [], SA_THEME_VERSION . '.b49');
 }, 1100);
 
 /* Homepage cinematic hero: live suggestions, vehicle quick-select, scroll reveal. */
