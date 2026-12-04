@@ -27,7 +27,7 @@ function sa_ai_cached(string $key)
  * Call Gemini and return decoded JSON (array) or null. Cached; circuit breaker and daily cap apply.
  * Call it from background jobs only (sa_ai_queue), never while a visitor waits.
  */
-function sa_ai_json(string $key, string $prompt, int $ttl = 604800): ?array
+function sa_ai_json(string $key, string $prompt, int $ttl = 604800, int $timeout = 8): ?array
 {
     $hit = sa_ai_cached($key);
     if ($hit !== null) {
@@ -45,7 +45,7 @@ function sa_ai_json(string $key, string $prompt, int $ttl = 604800): ?array
     $api_key = (string) get_option('sa_gemini_key', '');
     foreach (SA_AI_MODELS as $model) {
         $res = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent', [
-            'timeout' => 8,
+            'timeout' => $timeout,
             'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => $api_key],
             'body'    => wp_json_encode([
                 'contents'         => [['parts' => [['text' => $prompt]]]],
@@ -204,3 +204,55 @@ function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
     set_transient($tk, $ids, $ids !== $rule ? 3 * DAY_IN_SECONDS : 600);
     return $ids;
 }
+
+
+/**
+ * Search typo/synonym fix for a query that found nothing. Runs only on zero-result searches,
+ * with a short timeout, cached per query (also caches "no fix"). Returns a corrected query or ''.
+ */
+function sa_ai_fix_query(string $q): string
+{
+    $q = trim(preg_replace('/\s+/', ' ', $q) ?? '');
+    if ($q === '' || strlen($q) > 80 || !sa_ai_enabled()) {
+        return '';
+    }
+    $key = 'qfix|v1|' . strtolower($q);
+    $hit = sa_ai_cached($key);
+    if ($hit === null) {
+        $prompt = "An auto parts shop search for \"" . $q . "\" found nothing. If it has a typo, abbreviation or an uncommon word, "
+            . "reply with the corrected short search a shopper meant, using common auto parts words (for example brake pads, MAF sensor, "
+            . "control arm, spark plug). Keep part numbers, brands and vehicle names as typed unless clearly misspelled. "
+            . "If the query is fine or you are not sure, reply with an empty string. Reply as JSON: {\"q\": \"...\"}";
+        $hit = sa_ai_json($key, $prompt, 30 * DAY_IN_SECONDS, 3);
+        if ($hit === null) {
+            return '';
+        }
+    }
+    $fixed = trim((string) ($hit['q'] ?? ''));
+    if ($fixed === '' || strcasecmp($fixed, $q) === 0 || strlen($fixed) > 80) {
+        return '';
+    }
+    return wp_strip_all_tags($fixed);
+}
+
+add_action('template_redirect', static function (): void {
+    global $wp_query;
+    if (!is_search() || is_admin() || isset($_GET['sa_fixed']) || !($wp_query instanceof WP_Query) || (int) $wp_query->found_posts > 0) { // phpcs:ignore WordPress.Security.NonceVerification
+        return;
+    }
+    $orig = trim((string) get_query_var('s'));
+    $fixed = sa_ai_fix_query($orig);
+    if ($fixed === '') {
+        return;
+    }
+    wp_safe_redirect(add_query_arg(['s' => $fixed, 'post_type' => 'product', 'sa_fixed' => rawurlencode($orig)], home_url('/')), 302);
+    exit;
+}, 20);
+
+add_action('woocommerce_before_shop_loop', static function (): void {
+    if (!is_search() || !isset($_GET['sa_fixed'])) { // phpcs:ignore WordPress.Security.NonceVerification
+        return;
+    }
+    $orig = sanitize_text_field(rawurldecode((string) wp_unslash($_GET['sa_fixed']))); // phpcs:ignore WordPress.Security.NonceVerification
+    echo '<p class="sa-search-fixed">' . esc_html(sprintf(__('Showing results for "%1$s". Searched for "%2$s".', 'supreme-autoparts'), (string) get_query_var('s'), $orig)) . '</p>';
+}, 5);
