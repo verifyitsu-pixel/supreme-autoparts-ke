@@ -185,3 +185,11 @@ body.single-product .sa-reco,body.single-product .related,body.single-product .s
 .sa-car-arrow{position:absolute;top:50%;transform:translateY(-50%);z-index:5;width:40px;height:40px;border-radius:var(--sa-b-r-pill);border:1px solid var(--sa-b-line);background:#fff;color:var(--sa-b-surface-3);box-shadow:var(--sa-b-shadow);cursor:pointer;font-size:var(--sa-b-t-3);line-height:1;display:none}
 .sa-car-arrow--prev{left:-12px}.sa-car-arrow--next{right:-12px}
 @media(min-width:701px){.sa-car-arrow.is-on{display:block}}
+/* "You may also like" cards use the same card spec as listings. */
+body.single-product .sa-pdp-more__row .sa-added__card a{display:block;color:var(--sa-b-surface-3);text-decoration:none}
+body.single-product .sa-pdp-more__row .sa-added__card-photo{display:block;aspect-ratio:1/1;background:var(--sa-b-surface-2);border-radius:var(--sa-b-r-md);overflow:hidden}
+body.single-product .sa-pdp-more__row .sa-added__card-img{width:100%;height:100%;object-fit:contain}
+body.single-product .sa-pdp-more__row .sa-added__card-name{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:var(--sa-b-t-4);font-weight:500;margin-top:var(--sa-b-s2)}
+body.single-product .sa-pdp-more__row .sa-added__card-price{display:block;font-size:var(--sa-b-t-4);font-weight:700;margin-top:var(--sa-b-s1)}
+body.single-product .sa-pdp-more__row .sa-added__card-meta{display:none}
+body.single-product .sa-pdp-more__title{font-family:var(--sa-b-ui);font-size:var(--sa-b-t-3);font-weight:700;margin:0 0 var(--sa-b-s3)}
