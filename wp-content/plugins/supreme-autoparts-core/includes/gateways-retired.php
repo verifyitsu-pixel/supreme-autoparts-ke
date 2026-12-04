@@ -152,11 +152,28 @@ add_filter('woocommerce_gateway_title', static function ($title, $gateway_id) {
         return sa_whop_over_cap() ? 'Bank wire' : 'Card, Apple Pay, Google Pay and bank transfer - powered by Whop';
     }
     if ('pesapal' === $gateway_id) {
+        // 2026-12-04: match the geo-content label for shoppers whose detected
+        // region is not KE (cards only there; the mobile-money methods are not
+        // available to them). KE keeps the mobile-money label.
+        if (function_exists('sa_geo_country') && sa_geo_country() !== 'KE') {
+            return 'Card (Visa, Mastercard)';
+        }
         // 2026-10-28 user label; Pesapal offers cards + M-Pesa + Airtel in all regions.
         return 'Card, M-Pesa & Airtel - powered by Pesapal';
     }
     return $title;
 }, 30, 2);
+
+/* Icon strip follows the label: outside the KE region the mobile-money logos
+   (M-Pesa, Airtel Money) come off the Pesapal strip; the card logos stay. */
+add_filter('woocommerce_gateway_icon', static function ($icon, $gateway_id) {
+    if ('pesapal' !== $gateway_id || !function_exists('sa_geo_country') || sa_geo_country() === 'KE') {
+        return $icon;
+    }
+    return preg_replace_callback('~<img\b[^>]*>~', static function ($m) {
+        return preg_match('~alt="(?:M-Pesa|Airtel Money)"~', $m[0]) ? '' : $m[0];
+    }, (string) $icon);
+}, 20, 2);
 
 /* Pesapal's plugin overrides checkout/thankyou.php for all orders; take it back for the theme. */
 add_filter('woocommerce_locate_template', static function ($template, $template_name) {

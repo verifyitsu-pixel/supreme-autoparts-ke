@@ -31,6 +31,17 @@ add_action('wp_head', static function (): void {
         return;
     }
 
+    // 2026-12-04: fire only while Whop is actually offered at checkout. The
+    // gateway can be enabled in settings yet stripped from checkout (Pesapal-only
+    // selection); in that state the attribution pixel has no checkout to
+    // attribute and must not track shoppers.
+    if (function_exists('WC') && WC()->payment_gateways) {
+        $available = WC()->payment_gateways()->get_available_payment_gateways();
+        if (!isset($available['whop'])) {
+            return;
+        }
+    }
+
     // Skip REST / AJAX / cron / feeds — front HTML only.
     if (defined('REST_REQUEST') && REST_REQUEST) {
         return;
