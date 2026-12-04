@@ -25,7 +25,7 @@ function sa_ai_cached(string $key)
 
 /**
  * Call Gemini and return decoded JSON (array) or null. Cached; circuit breaker and daily cap apply.
- * Only call this after the response was flushed (see sa_ai_after_response).
+ * Call it from background jobs only (sa_ai_queue), never while a visitor waits.
  */
 function sa_ai_json(string $key, string $prompt, int $ttl = 604800): ?array
 {
@@ -69,19 +69,13 @@ function sa_ai_json(string $key, string $prompt, int $ttl = 604800): ?array
     return null;
 }
 
-/** Run $fn after the response has gone to the browser, so visitors never wait on the API. */
-function sa_ai_after_response(callable $fn): void
+/** Queue background work (WP-Cron loopback, non-blocking) so visitors never wait on the API. */
+function sa_ai_queue(string $hook, array $args): void
 {
-    add_action('shutdown', static function () use ($fn): void {
-        if (function_exists('fastcgi_finish_request')) {
-            fastcgi_finish_request();
-        }
-        try {
-            $fn();
-        } catch (\Throwable $e) {
-            // never surface
-        }
-    }, 0);
+    if (!wp_next_scheduled($hook, $args)) {
+        wp_schedule_single_event(time(), $hook, $args);
+        spawn_cron();
+    }
 }
 
 /**
@@ -131,9 +125,7 @@ function sa_ai_related_ids(WC_Product $product, array $rule_ids, int $limit = 8)
     $key = 'related|v1|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
     $hit = sa_ai_cached($key);
     if ($hit === null) {
-        sa_ai_after_response(static function () use ($product, $pool, $key, $limit): void {
-            sa_ai_related_fill($product, $pool, $key, $limit);
-        });
+        sa_ai_queue('sa_ai_related_job', [$product->get_id(), $limit]);
         return $rule_ids;
     }
     $ids = sa_ai_related_validate($hit, $pool, $limit);
@@ -178,3 +170,16 @@ function sa_ai_related_fill(WC_Product $product, array $pool, string $key, int $
         delete_transient('sa_ai_' . md5($key)); // unusable answer, do not keep it
     }
 }
+
+add_action('sa_ai_related_job', static function (int $product_id, int $limit): void {
+    $product = wc_get_product($product_id);
+    if (!$product instanceof WC_Product || !function_exists('sa_theme_related_product_ids')) {
+        return;
+    }
+    $pool = sa_ai_related_pool($product, sa_theme_related_product_ids($product, 8));
+    if (count($pool) < 4) {
+        return;
+    }
+    $key = 'related|v1|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
+    sa_ai_related_fill($product, $pool, $key, $limit);
+}, 10, 2);
