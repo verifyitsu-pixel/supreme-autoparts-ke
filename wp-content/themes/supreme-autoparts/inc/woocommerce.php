@@ -583,20 +583,22 @@ add_action('woocommerce_after_cart', static function (): void {
         return;
     }
     $in_cart = [];
-    $seed = null;
-    foreach (WC()->cart->get_cart() as $item) {
+    $seeds = [];
+    foreach (array_reverse(WC()->cart->get_cart()) as $item) { // newest first
         $pid = (int) ($item['product_id'] ?? 0);
         $in_cart[] = $pid;
         $p = wc_get_product($pid);
-        if ($p instanceof WC_Product) {
-            $seed = $p; // last line wins: the newest addition
+        if ($p instanceof WC_Product && count($seeds) < 3) {
+            $seeds[] = $p;
         }
     }
-    if (!$seed instanceof WC_Product) {
-        return;
+    $ids = [];
+    foreach ($seeds as $seed) {
+        foreach (array_slice(array_diff(sa_ai_cached_related($seed, 8), $in_cart), 0, 3) as $rid) {
+            $ids[(int) $rid] = (int) $rid;
+        }
     }
-    $ids = array_values(array_diff(sa_ai_cached_related($seed, 8), $in_cart));
-    $ids = array_slice($ids, 0, 6);
+    $ids = array_slice(array_values($ids), 0, 6);
     if ($ids === []) {
         return;
     }

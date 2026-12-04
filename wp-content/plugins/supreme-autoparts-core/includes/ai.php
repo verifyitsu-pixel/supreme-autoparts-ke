@@ -106,7 +106,8 @@ function sa_ai_related_pool(WC_Product $product, array $rule_ids): array
     foreach (array_slice(array_values(array_unique($ids)), 0, 50) as $i) {
         $p = wc_get_product($i);
         if ($p instanceof WC_Product && $p->is_visible() && $i !== $pid) {
-            $pool[$i] = ['id' => $i, 't' => mb_substr(wp_strip_all_tags($p->get_name()), 0, 110), 'p' => (string) $p->get_price()];
+            $pool[$i] = ['id' => $i, 't' => mb_substr(wp_strip_all_tags($p->get_name()), 0, 110), 'p' => (string) $p->get_price(),
+                'c' => (string) (wp_get_post_terms($i, 'product_cat', ['fields' => 'names', 'number' => 2])[0] ?? '')];
         }
     }
     return $pool;
@@ -120,21 +121,21 @@ function sa_ai_related_pool(WC_Product $product, array $rule_ids): array
  */
 function sa_ai_related_ids(WC_Product $product, array $rule_ids, int $limit = 8): array
 {
+    // Complementary parts only. No rule fallback: a wrong-system suggestion is worse than none, so the row hides until the AI answer is cached.
     if (!sa_ai_enabled()) {
-        return $rule_ids;
+        return [];
     }
     $pool = sa_ai_related_pool($product, $rule_ids);
-    if (count($pool) < 4) {
-        return $rule_ids;
+    if (count($pool) < 2) {
+        return [];
     }
-    $key = 'related|v1|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
+    $key = 'related|v2|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
     $hit = sa_ai_cached($key);
     if ($hit === null) {
         sa_ai_queue('sa_ai_related_job', [$product->get_id(), $limit]);
-        return $rule_ids;
+        return [];
     }
-    $ids = sa_ai_related_validate($hit, $pool, $limit);
-    return $ids !== [] ? $ids : $rule_ids;
+    return sa_ai_related_validate($hit, $pool, $limit);
 }
 
 function sa_ai_related_validate(array $raw, array $pool, int $limit): array
@@ -153,16 +154,18 @@ function sa_ai_related_prompt(WC_Product $product, array $pool, int $limit): str
 {
     $lines = [];
     foreach ($pool as $c) {
-        $lines[] = $c['id'] . ' | ' . $c['t'] . ' | $' . $c['p'];
+        $lines[] = $c['id'] . ' | ' . $c['t'] . ' | ' . ($c['c'] ?? '') . ' | $' . $c['p'];
     }
-    return "You rank auto parts for an online shop. A customer just added this part to the cart:\n"
+    return "You choose complementary auto parts for an online shop. A customer has this part in the cart:\n"
         . wp_strip_all_tags($product->get_name()) . "\n\n"
-        . "Pick the " . $limit . " best items from the candidate list to show next, most useful first. Rules: "
-        . "prefer parts that fit the SAME vehicle (make, model, year range); then parts that are commonly bought together with it "
-        . "(for example gaskets, sensors, filters, fluids or hardware that go with the same job); "
-        . "skip near-duplicates of the added part and anything for a different make unless nothing else fits. "
+        . "From the candidate list pick up to " . $limit . " items that are COMPLEMENTARY to it, most useful first. Strict rules:\n"
+        . "1. Same vehicle system or the same job: ignition parts go with ignition parts (plugs, coils, plug wires), brake parts with brake parts, "
+        . "oil filters with oil, gaskets and hardware for the same repair, and so on.\n"
+        . "2. Never a part from a different system, and never something that is a substitute for the same part (no second copy of the same kind of part).\n"
+        . "3. It must fit the same vehicle (make, model, year range) as the cart item when the cart item names one. Skip anything the customer could not install together with it.\n"
+        . "4. If few or none qualify, return few or none. An empty list [] is a good answer. Do not pad.\n"
         . "Use only ids from the list. Reply with a JSON array of ids only, for example [12,7,31].\n\n"
-        . "Candidates (id | title | price):\n" . implode("\n", $lines);
+        . "Candidates (id | title | category | price):\n" . implode("\n", $lines);
 }
 
 function sa_ai_related_fill(WC_Product $product, array $pool, string $key, int $limit): void
@@ -170,9 +173,6 @@ function sa_ai_related_fill(WC_Product $product, array $pool, string $key, int $
     $out = sa_ai_json($key, sa_ai_related_prompt($product, $pool, $limit));
     if ($out === null) {
         return;
-    }
-    if (sa_ai_related_validate($out, $pool, $limit) === []) {
-        delete_transient('sa_ai_' . md5($key)); // unusable answer, do not keep it
     }
 }
 
@@ -182,10 +182,10 @@ add_action('sa_ai_related_job', static function (int $product_id, int $limit): v
         return;
     }
     $pool = sa_ai_related_pool($product, sa_theme_related_product_ids($product, 8));
-    if (count($pool) < 4) {
+    if (count($pool) < 2) {
         return;
     }
-    $key = 'related|v1|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
+    $key = 'related|v2|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
     sa_ai_related_fill($product, $pool, $key, $limit);
 }, 10, 2);
 
@@ -196,7 +196,7 @@ add_action('sa_ai_related_job', static function (int $product_id, int $limit): v
  */
 function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
 {
-    $tk = 'sa_rel_' . $product->get_id();
+    $tk = 'sa_rel2_' . $product->get_id();
     $v = get_transient($tk);
     if (is_array($v)) {
         return $v;
@@ -206,7 +206,8 @@ function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
     }
     $rule = sa_theme_related_product_ids($product, $limit);
     $ids = sa_ai_related_ids($product, $rule, $limit);
-    set_transient($tk, $ids, $ids !== $rule ? 3 * DAY_IN_SECONDS : 600);
+    $key = 'related|v2|' . $product->get_id() . '|' . md5(implode(',', array_keys(sa_ai_related_pool($product, $rule))));
+    set_transient($tk, $ids, sa_ai_cached($key) !== null ? 3 * DAY_IN_SECONDS : 60);
     return $ids;
 }
 
