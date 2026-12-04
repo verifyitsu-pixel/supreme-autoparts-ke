@@ -193,7 +193,7 @@ function sa_ret_region(WC_Order $o): string
 
 function sa_ret_address(WC_Order $o): array
 {
-    $b = function_exists('sa_geo_business') ? sa_geo_business(sa_ret_region($o) === 'US' ? 'US' : 'KE') : ['one_line' => 'Ground Floor, Midax Plaza, Kangundo Rd, Njiru, Nairobi, Kenya', 'phone_display' => '+254 714 498 451'];
+    $b = function_exists('sa_geo_business') ? sa_geo_business(sa_ret_region($o) === 'US' ? 'US' : 'KE') : ['one_line' => 'Ground Floor, Midax Plaza, Kangundo Rd, Njiru, Nairobi, Kenya', 'phone_display' => ''];
     return ['line' => (string) $b['one_line'], 'phone' => (string) $b['phone_display'], 'dropoff' => sa_ret_region($o) === 'KE', 'hours' => 'Mon to Fri 8:00 to 17:00, Sat 8:00 to 13:00'];
 }
 

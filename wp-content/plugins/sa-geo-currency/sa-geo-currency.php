@@ -230,7 +230,7 @@ function sa_geo_business(?string $cc = null): array
             'country' => 'KE', 'country_name' => 'Kenya',
             'one_line' => 'Ground Floor, Midax Plaza, Kangundo Rd, Njiru, Nairobi, Kenya',
             'map_q' => 'Midax Plaza, Kangundo Rd, Njiru, Nairobi',
-            'phone' => '+254714498451', 'phone_display' => '+254 714 498 451', 'whatsapp' => '19174375121', 'email' => $email,
+            'phone' => '+254714498451', 'phone_display' => '', 'whatsapp' => '19174375121', 'email' => $email,
         ];
     }
     return [

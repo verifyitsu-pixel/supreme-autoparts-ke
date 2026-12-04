@@ -58,7 +58,7 @@ function sa_rcpt_seller(string $cc): array
     if (function_exists('sa_geo_business')) {
         $b = sa_geo_business($cc);
     } else {
-        $b = ['street' => 'Ground Floor, Midax Plaza, Kangundo Rd, Njiru', 'city' => 'Nairobi', 'region' => '', 'postal' => '', 'country_name' => 'Kenya', 'phone_display' => '+254 714 498 451', 'email' => 'calvin@supremeautoparts.co.ke', 'zone' => 'KE'];
+        $b = ['street' => 'Ground Floor, Midax Plaza, Kangundo Rd, Njiru', 'city' => 'Nairobi', 'region' => '', 'postal' => '', 'country_name' => 'Kenya', 'phone_display' => '', 'email' => 'calvin@supremeautoparts.co.ke', 'zone' => 'KE'];
     }
     $city = $b['zone'] === 'KE' ? $b['city'] . ', ' . $b['country_name'] : $b['city'] . ', ' . $b['region'] . ' ' . $b['postal'];
     return [

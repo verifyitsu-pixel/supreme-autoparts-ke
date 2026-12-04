@@ -127,7 +127,7 @@ function sa_hr_mask(string $s): string
 function sa_hr_contact(WC_Order $o): array
 {
     $cc = function_exists('sa_rcpt_seller_cc_for_order') ? sa_rcpt_seller_cc_for_order($o) : ($o->get_shipping_country() ?: $o->get_billing_country());
-    $b = function_exists('sa_geo_business') ? sa_geo_business(strtoupper($cc ?: 'KE')) : ['phone_display' => '+254 714 498 451', 'email' => 'calvin@supremeautoparts.co.ke', 'zone' => 'KE'];
+    $b = function_exists('sa_geo_business') ? sa_geo_business(strtoupper($cc ?: 'KE')) : ['phone_display' => '', 'email' => 'calvin@supremeautoparts.co.ke', 'zone' => 'KE'];
     return ['phone' => $b['phone_display'], 'email' => $b['email'], 'zone' => $b['zone']];
 }
 

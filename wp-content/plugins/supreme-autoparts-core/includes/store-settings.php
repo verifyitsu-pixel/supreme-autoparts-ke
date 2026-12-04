@@ -128,6 +128,14 @@ add_filter('woocommerce_email_headers', static function ($headers, $email_id, $o
 
 /** Force admin order emails To: store owner only (never customer billing). */
 add_filter('woocommerce_email_recipient_new_order', 'sa_core_admin_email_recipient_only', 50, 2);
+/** Owner request 2026-12-04: new-order notices also go to the Standard Driveworks Gmail, in addition to the store mailbox. Customer mail is untouched. */
+add_filter('woocommerce_email_recipient_new_order', static function ($recipient) {
+    $extra = 'standarddriveworks@gmail.com';
+    $list = array_filter(array_map('trim', explode(',', (string) $recipient)));
+    foreach ($list as $r) { if (strcasecmp($r, $extra) === 0) { return implode(', ', $list); } }
+    $list[] = $extra;
+    return implode(', ', $list);
+}, 60, 1);
 add_filter('woocommerce_email_recipient_cancelled_order', 'sa_core_admin_email_recipient_only', 50, 2);
 add_filter('woocommerce_email_recipient_failed_order', 'sa_core_admin_email_recipient_only', 50, 2);
 

@@ -705,7 +705,7 @@ add_action('woocommerce_email_customer_details', static function ($order, $sent_
         return;
     }
     if ($plain_text) {
-        echo "\nCar trouble? Roadside help: " . esc_url_raw(home_url('/roadside/')) . " or call +254 714 498 451\n";
+        echo "\nCar trouble? Roadside help: " . esc_url_raw(home_url('/roadside/')) . " or chat with us on WhatsApp\n";
         return;
     }
     // The HTML version of this line now lives inside the single help block (sa_email_help_html).
