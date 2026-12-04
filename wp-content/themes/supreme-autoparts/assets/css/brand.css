@@ -99,3 +99,4 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 }
 .sa-product-card__title,.woocommerce ul.products li.product .woocommerce-loop-product__title.sa-product-card__title{flex:0 0 auto!important;height:calc(2 * 1.4em)!important;max-height:none!important;overflow:hidden}
 .sa-product-card__price{flex:0 0 auto}
+.sa-product-card__title,.woocommerce ul.products li.product .woocommerce-loop-product__title.sa-product-card__title{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;padding:0!important;margin:0 0 var(--sa-b-s1)!important}
