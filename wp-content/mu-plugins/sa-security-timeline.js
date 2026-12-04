@@ -12,6 +12,8 @@ function describe(text){
   summary=head.slice('Payment security | '.length).replace(' verified response','')+': '+(field('Processor status:')||'verified response');
  }else if(head==='IP reputation | Predax'){
   var risk=field('Risk:');summary=risk?'IP check · Predax '+risk.split(' (')[0]:'IP check · result unavailable';
+ }else if(head.indexOf('Fraud score | ')===0){
+  summary='Fraud score · '+head.slice('Fraud score | '.length)+(field('Score:')?' ('+field('Score:').split(' (')[1].split(',')[0]+')':'');
  }else if(head==='Internal security alert | Review indicators'){
   summary='Security review needed · internal alert only';
  }else if(head==='On-site journey | Same WooCommerce session'){
