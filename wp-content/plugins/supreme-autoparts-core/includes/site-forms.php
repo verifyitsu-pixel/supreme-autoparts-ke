@@ -524,13 +524,12 @@ function sa_sf_fuzzy_product_ids(string $q, int $limit = 6): array
             $row_mph = ($rparts[1] ?? '') === '' ? [] : explode(' ', $rparts[1]);
             foreach ($qt as $token) {
                 $len = mb_strlen($token);
-                if ($len < 4) {
+                if ($len < 5) {
                     continue;
                 }
                 foreach ($row_toks as $i => $ct) {
-                    if (($row_mph[$i] ?? '') !== '' && $row_mph[$i] === metaphone($token)) {
-                        $best = max($best, 4);
-                    } elseif (strlen($ct) <= 255 && strlen($token) <= 255 && abs(strlen($ct) - $len) <= 2 && levenshtein($ct, $token) <= ($len >= 7 ? 2 : 1)) {
+                    // Sound-alike alone matches junk ("xyzzy"), so this partial fallback uses spelling distance only.
+                    if (strlen($ct) <= 255 && strlen($token) <= 255 && abs(strlen($ct) - $len) <= 2 && levenshtein($ct, $token) <= ($len >= 7 ? 2 : 1)) {
                         $best = max($best, 3);
                     }
                 }
