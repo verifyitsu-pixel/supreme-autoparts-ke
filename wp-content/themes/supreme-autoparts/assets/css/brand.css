@@ -158,3 +158,5 @@ body.single-product .summary .sa-geo-currency-note{font-size:var(--sa-b-t-5);col
 .sa-specifics dt{color:var(--sa-b-neutral);font-size:var(--sa-b-t-5);font-weight:600;padding-top:2px}
 .sa-specifics dd{margin:0;color:var(--sa-b-surface-3)}
 @media(max-width:700px){.sa-specifics dl{grid-template-columns:1fr}.sa-specifics dl div{grid-template-columns:96px 1fr}}
+.single-product form.cart .sa-offer{order:5;width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:var(--sa-b-r-pill);border:2px solid var(--sa-b-line);background:#fff;color:var(--sa-b-surface-3);font-family:var(--sa-b-ui);font-size:var(--sa-b-t-4);font-weight:700;text-decoration:none;box-sizing:border-box}
+.single-product form.cart .sa-offer:hover{background:var(--sa-b-surface-2)}

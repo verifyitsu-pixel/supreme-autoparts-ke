@@ -737,3 +737,13 @@ add_action('woocommerce_after_single_product_summary', static function (): void 
     }
     echo '</dl></section>';
 }, 8);
+
+/* Make an offer: opens WhatsApp with a pre-filled message. */
+add_action('woocommerce_after_add_to_cart_button', static function (): void {
+    global $product;
+    if (!$product instanceof WC_Product) {
+        return;
+    }
+    $msg = "Hi, I'd like to make an offer on: " . wp_strip_all_tags($product->get_name()) . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . "\n" . get_permalink($product->get_id()) . "\nMy offer: ";
+    echo '<a class="sa-offer" target="_blank" rel="noopener" href="' . esc_url('https://wa.me/19174375121?text=' . rawurlencode($msg)) . '">Make an offer</a>';
+}, 32);
