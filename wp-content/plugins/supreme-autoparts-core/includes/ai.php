@@ -245,6 +245,7 @@ add_action('template_redirect', static function (): void {
     if (!is_search() || is_admin() || isset($_GET['sa_fixed']) || !($wp_query instanceof WP_Query)) { // phpcs:ignore WordPress.Security.NonceVerification
         return;
     }
+    set_transient('sa_dbg0', wp_json_encode([(string) get_query_var('s'), (int) $wp_query->found_posts, (int) $wp_query->get('sa_fuzzy_matches')]), 600);
     // Nothing found, or only a few loose close-match results (typo that landed on something unrelated).
     $loose = ((int) $wp_query->get('sa_fuzzy_matches') > 0)
         || ((int) $wp_query->found_posts === 1 && !apply_filters('woocommerce_redirect_single_search_result', true));
@@ -253,6 +254,7 @@ add_action('template_redirect', static function (): void {
     }
     $orig = trim((string) get_query_var('s'));
     $fixed = sa_ai_fix_query($orig);
+    set_transient('sa_dbg', wp_json_encode([$orig, $fixed, (int) $wp_query->found_posts, (int) $wp_query->get('sa_fuzzy_matches')]), 600);
     if ($fixed === '') {
         return;
     }
