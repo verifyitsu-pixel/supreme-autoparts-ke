@@ -150,3 +150,11 @@ body.single-product .summary .sa-geo-currency-note{font-size:var(--sa-b-t-5);col
 .sa-conf-row strong{font-weight:700}
 .sa-conf-row span{color:var(--sa-b-neutral);font-size:var(--sa-b-t-5)}
 .single-product .sa-xlinks a:first-child{display:none}
+
+/* Item specifics: two-column label/value grid, spacing only. */
+.sa-specifics{margin:var(--sa-b-s6) 0 var(--sa-b-s4);clear:both}
+.sa-specifics dl{display:grid;grid-template-columns:1fr 1fr;gap:var(--sa-b-s3) var(--sa-b-s6);margin:0}
+.sa-specifics dl div{display:grid;grid-template-columns:120px 1fr;gap:var(--sa-b-s3);font-size:var(--sa-b-t-4)}
+.sa-specifics dt{color:var(--sa-b-neutral);font-size:var(--sa-b-t-5);font-weight:600;padding-top:2px}
+.sa-specifics dd{margin:0;color:var(--sa-b-surface-3)}
+@media(max-width:700px){.sa-specifics dl{grid-template-columns:1fr}.sa-specifics dl div{grid-template-columns:96px 1fr}}

@@ -700,3 +700,40 @@ add_filter('woocommerce_product_tabs', static function ($tabs) {
     }
     return $tabs;
 }, 99);
+
+/* Item specifics grid (only rows with real data). */
+add_action('woocommerce_after_single_product_summary', static function (): void {
+    global $product;
+    if (!$product instanceof WC_Product) {
+        return;
+    }
+    $id = $product->get_id();
+    $brand = '';
+    $cats = [];
+    foreach ((array) get_the_terms($id, 'product_cat') as $t) {
+        if (!$t instanceof WP_Term) {
+            continue;
+        }
+        $par = $t->parent ? get_term($t->parent, 'product_cat') : null;
+        if ($par instanceof WP_Term && strtolower($par->name) === 'brands') {
+            $brand = $t->name;
+        } elseif (!$par || strtolower($par->name) !== 'brands') {
+            $cats[] = $t;
+        }
+    }
+    $make = (string) get_post_meta($id, '_sa_make', true);
+    $model = (string) get_post_meta($id, '_sa_model', true);
+    $year = (string) get_post_meta($id, '_sa_year', true);
+    $fits = trim($make . ' ' . $model . ($year !== '' ? ' ' . $year : ''));
+    $catname = $cats ? $cats[0]->name : '';
+    $rows = ['Brand' => $brand, 'Part number' => (string) $product->get_sku(), 'Fits' => $fits, 'Category' => $catname];
+    $rows = array_filter($rows, static fn ($v) => $v !== '');
+    if (!$rows) {
+        return;
+    }
+    echo '<section class="sa-specifics"><h2 class="sa-blockhead">Item specifics</h2><dl>';
+    foreach ($rows as $k => $v) {
+        echo '<div><dt>' . esc_html($k) . '</dt><dd>' . esc_html($v) . '</dd></div>';
+    }
+    echo '</dl></section>';
+}, 8);
