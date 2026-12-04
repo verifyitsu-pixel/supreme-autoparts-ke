@@ -513,3 +513,5 @@ form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
 .sa-variant-pills button{background:#fff;border:1.5px solid #9aa0a6;color:#202124;border-radius:10px}
 .sa-variant-pills button.is-active{background:#202124;border-color:#202124;color:#fff}
 @media(max-width:640px){.sa-variant-pills{max-width:none}}
+.woocommerce div.product .woocommerce-variation-price,.woocommerce div.product .woocommerce-variation-price .price{margin:0 0 1rem}
+.woocommerce div.product .woocommerce-variation-price .price,.woocommerce div.product .woocommerce-variation-price .price .amount,.woocommerce div.product .woocommerce-variation-price .price bdi{color:#191919!important;font-size:1.65rem!important;font-weight:700!important;line-height:1.25}
