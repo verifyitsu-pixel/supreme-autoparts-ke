@@ -22,7 +22,7 @@ Tags: e-commerce, woocommerce, custom-menu, responsive
   --sa-text-muted: #6b6b6b;
   --sa-heading: #191919;
   --sa-link: #0a0a0a;
-  --sa-link-hover: #8a5a00;
+  --sa-link-hover: #191919;
   --sa-accent: #F5A623;
   --sa-accent-hover: #e09512;
   --sa-accent-ink: #1a1a1a;
@@ -32,8 +32,8 @@ Tags: e-commerce, woocommerce, custom-menu, responsive
   --sa-danger: #c13515;
   --sa-border: #e4e4e4;
   --sa-border-strong: #cccccc;
-  --sa-radius: 4px;
-  --sa-radius-lg: 6px;
+  --sa-radius: 8px;
+  --sa-radius-lg: 12px;
   --sa-font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --sa-font-display: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --sa-max: 1280px;
@@ -79,12 +79,12 @@ a:hover { color: var(--sa-link-hover); }
 h1,h2,h3,h4,h5,h6 {
   font-family: var(--sa-font-display);
   color: var(--sa-heading);
-  font-weight: 650;
+  font-weight: 600;
   letter-spacing: var(--sa-tracking-tight);
   line-height: var(--sa-lh-tight);
   margin: 0 0 0.6em;
 }
-h1 { font-size: var(--sa-fs-3xl); font-weight: 700; }
+h1 { font-size: var(--sa-fs-3xl); font-weight: 600; }
 h2 { font-size: var(--sa-fs-2xl); }
 h3 { font-size: var(--sa-fs-xl); }
 h4 { font-size: var(--sa-fs-lg); }
