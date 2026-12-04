@@ -944,7 +944,7 @@ function sa_theme_more_pool(int $pid): array
 /** Themed, finite sections after the main rows. Each has its own reason; returns ids (min 4 or empty). @return int[] */
 function sa_theme_themed_ids(int $pid, string $kind): array
 {
-    $tk = 'sa_lazy6_' . $kind . '_' . $pid;
+    $tk = 'sa_lazy7_' . $kind . '_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -964,9 +964,22 @@ function sa_theme_themed_ids(int $pid, string $kind): array
     $spec = $terms !== [] ? reset($terms) : null;
     $ids = [];
     if ($kind === 'liked') {
-        $q = new WP_Query($base + ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC']);
-        $ids = array_map('intval', $q->posts);
-        $ids = array_merge($ids, array_slice(sa_theme_more_pool($pid), 0, 40));
+        // Best sellers inside the same top-level department only (never site-wide), so the row stays on topic.
+        if ($spec instanceof WP_Term) {
+            $root = $spec;
+            while ($root->parent > 0) {
+                $up = get_term((int) $root->parent, 'product_cat');
+                if (!$up instanceof WP_Term) {
+                    break;
+                }
+                $root = $up;
+            }
+            $q = new WP_Query($base + ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$root->term_id], 'include_children' => true]]]);
+            $ids = array_map('intval', $q->posts);
+            if ((string) get_post_meta($pid, '_sa_make', true) !== '' && function_exists('sa_ai_same_fitment')) {
+                $ids = array_values(array_filter($ids, static fn ($i) => sa_ai_same_fitment($pid, (int) $i)));
+            }
+        }
     } elseif ($kind === 'brands' && $spec instanceof WP_Term) {
         $q = new WP_Query($base + ['orderby' => 'date', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$spec->term_id], 'include_children' => false]]]);
         $seen = [];
@@ -985,12 +998,17 @@ function sa_theme_themed_ids(int $pid, string $kind): array
         }
         $ids = array_values($seen);
     } elseif ($kind === 'goes') {
-        $pool = sa_theme_more_pool($pid);
-        foreach ($pool as $i) {
-            if ($spec instanceof WP_Term && has_term($spec->term_id, 'product_cat', $i)) {
-                continue;
+        // Other kinds of part from the same department (sibling categories), best sellers first.
+        // For a vehicle-specific part, only parts that fit the same vehicle.
+        if ($spec instanceof WP_Term && $spec->parent > 0) {
+            $sib = get_terms(['taxonomy' => 'product_cat', 'parent' => (int) $spec->parent, 'exclude' => [$spec->term_id], 'fields' => 'ids', 'hide_empty' => true]);
+            if (is_array($sib) && $sib !== []) {
+                $q = new WP_Query($base + ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => array_map('intval', $sib), 'include_children' => true]]]);
+                $ids = array_map('intval', $q->posts);
+                if ((string) get_post_meta($pid, '_sa_make', true) !== '' && function_exists('sa_ai_same_fitment')) {
+                    $ids = array_values(array_filter($ids, static fn ($i) => sa_ai_same_fitment($pid, (int) $i)));
+                }
             }
-            $ids[] = $i;
         }
     } elseif ($kind === 'samecat' && $spec instanceof WP_Term) {
         $q = new WP_Query($base + ['orderby' => 'date', 'order' => 'DESC', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$spec->term_id], 'include_children' => false]]]);
