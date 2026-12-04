@@ -658,3 +658,45 @@ b.addEventListener('click',function(){
 </script>
     <?php
 }, 50);
+
+/* Buy box: percent off, stock line, reassurance box, heading, confidence rows, empty-reviews tab. */
+add_filter('woocommerce_get_price_html', static function ($html, $product) {
+    if (!is_product() || !$product instanceof WC_Product || !$product->is_on_sale() || $product->is_type('variable')) {
+        return $html;
+    }
+    $reg = (float) $product->get_regular_price();
+    $sale = (float) $product->get_sale_price();
+    if ($reg <= 0 || $sale <= 0 || $sale >= $reg) {
+        return $html;
+    }
+    return $html . ' <span class="sa-pct">(' . (int) round((1 - $sale / $reg) * 100) . '% off)</span>';
+}, 20, 2);
+add_action('woocommerce_single_product_summary', static function (): void {
+    global $product;
+    if (!$product instanceof WC_Product) {
+        return;
+    }
+    if (!$product->is_in_stock()) {
+        echo '<p class="sa-stock sa-stock--out">Out of stock</p>';
+    } elseif ($product->managed_stock() && $product->get_stock_quantity() !== null && $product->get_stock_quantity() > 0 && $product->get_stock_quantity() <= 5) {
+        echo '<p class="sa-stock">Only ' . (int) $product->get_stock_quantity() . ' left</p>';
+    } else {
+        echo '<p class="sa-stock">In stock</p>';
+    }
+}, 11);
+add_action('woocommerce_single_product_summary', static function (): void {
+    echo '<div class="sa-reassure"><p><strong>Easy returns.</strong> 15-day return window.</p><p><strong>Real help.</strong> Ask us on WhatsApp before you order.</p></div>';
+    echo '<h2 class="sa-blockhead">Shipping, returns, and payments</h2>';
+}, 31);
+add_action('woocommerce_single_product_summary', static function (): void {
+    echo '<div class="sa-confidence"><h2 class="sa-blockhead">Shop with confidence</h2>'
+        . '<div class="sa-conf-row"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><div><strong>Fitment check</strong><span>Send your VIN and we confirm the part number before you order.</span></div></div>'
+        . '<div class="sa-conf-row"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M9 7L5 11l4 4M5 11h9a5 5 0 0 1 0 10h-3" fill="none" stroke="currentColor" stroke-width="2"/></svg><div><strong>15-day returns</strong><span>Tell us within 15 days and we will arrange the return.</span></div></div></div>';
+}, 36);
+add_filter('woocommerce_product_tabs', static function ($tabs) {
+    global $product;
+    if ($product instanceof WC_Product && (int) $product->get_review_count() === 0) {
+        unset($tabs['reviews']);
+    }
+    return $tabs;
+}, 99);
