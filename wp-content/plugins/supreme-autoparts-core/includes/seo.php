@@ -294,6 +294,51 @@ add_filter('woocommerce_structured_data_product', 'sa_seo_product_schema_image',
  *
  * @return array{title:string,description:string,image:string,type:string}
  */
+/**
+ * Search-led title and description for the top category pages: searched phrase first,
+ * lowest in-stock catalog price (ignoring placeholder prices under $5), In stock, no country words.
+ *
+ * @return array{0:string,1:string}|null
+ */
+function sa_seo_top_category_copy(WP_Term $term, string $site): ?array
+{
+    $map = [
+        'brake-pads'    => 'Brake Pads',
+        'headlights'    => 'Headlights',
+        'fox'           => 'Fox Shocks',
+        'shocks-struts' => 'Shocks & Struts',
+        'exhaust'       => 'Exhaust Systems',
+        'cat-back'      => 'Cat-Back Exhaust',
+        'brakes'        => 'Brakes',
+        'brake-fluid'   => 'Brake Fluid',
+        'coilovers'     => 'Coilovers',
+        'ngk'           => 'NGK Spark Plugs',
+    ];
+    if (!isset($map[$term->slug]) || $term->taxonomy !== 'product_cat') {
+        return null;
+    }
+    $phrase = $map[$term->slug];
+    $key = 'sa_seo_minp1_' . $term->term_id;
+    $min = get_transient($key);
+    if ($min === false) {
+        global $wpdb;
+        $ttid = (int) $wpdb->get_var($wpdb->prepare("SELECT term_taxonomy_id FROM {$wpdb->term_taxonomy} WHERE term_id=%d AND taxonomy='product_cat'", $term->term_id));
+        $min = (float) $wpdb->get_var($wpdb->prepare(
+            "SELECT MIN(l.min_price) FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->term_relationships} r ON r.object_id=l.product_id WHERE r.term_taxonomy_id=%d AND l.stock_status='instock' AND l.min_price>=5",
+            $ttid
+        ));
+        set_transient($key, (string) $min, 12 * HOUR_IN_SECONDS);
+    }
+    $min = (float) $min;
+    $from = $min > 0 ? ' from $' . rtrim(rtrim(number_format($min, 2, '.', ''), '0'), '.') : '';
+    $title = $phrase . $from . ' | In Stock | ' . $site;
+    if (strlen($title) > 60) {
+        $title = $phrase . $from . ' | ' . $site;
+    }
+    $desc = sa_seo_clip('Shop ' . $phrase . $from . '. In stock now. Search by part number or vehicle and check fitment before you order. Delivery to your door.', 155);
+    return [$title, $desc];
+}
+
 function sa_seo_context(): array
 {
     $brand = sa_seo_brand();
@@ -385,9 +430,9 @@ function sa_seo_context(): array
             }
             // Search Console shows demand for 4x4 brake pads. Describe the
             // existing category precisely, without promising universal fitment.
-            if ($term->slug === 'brake-pads') {
-                $title = 'Brake Pads for Cars, 4x4s & Trucks | ' . $site;
-                $desc = 'Compare brake pads by part number, vehicle and axle. Check fitment before ordering for your car, 4x4 or truck. Local delivery and worldwide shipping.';
+            $sa_top = sa_seo_top_category_copy($term, $site);
+            if ($sa_top !== null) {
+                [$title, $desc] = $sa_top;
             }
             if (function_exists('sa_category_image_url')) {
                 $cat_img = sa_category_image_url($term->slug);
