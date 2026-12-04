@@ -134,16 +134,17 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
     $score = static function ($rate) use ($speed, $kg, $last): float {
         $mid = is_object($rate) && method_exists($rate, 'get_method_id') ? $rate->get_method_id() : '';
         $cost = is_object($rate) && method_exists($rate, 'get_cost') ? (float) $rate->get_cost() : 0.0;
-        // One day faster is worth about KES 150 against the price.
-        $s = $cost + ($speed[$mid] ?? 3.0) * 150.0;
+        // Costs are in the store base currency (USD). One day faster is worth
+        // about KES 150, i.e. roughly $1.2 against the price.
+        $s = $cost + ($speed[$mid] ?? 3.0) * 1.2;
         if ($mid === 'local_pickup') {
-            $s += 5000.0; // Collecting from the Nairobi shop is never the default; it stays one tap away.
+            $s += 50.0; // Collecting from the Nairobi shop is never the default; it stays one tap away.
         }
         if ($mid === 'sa_super_metro' && $kg !== null && $kg > 20.0) {
-            $s += ($kg - 20.0) * 10.0; // Stage collection suits smaller parcels.
+            $s += ($kg - 20.0) * 0.1; // Stage collection suits smaller parcels.
         }
         if ($last !== '' && $mid === $last) {
-            $s -= 100.0; // The customer's own last service.
+            $s -= 0.8; // The customer's own last service.
         }
         return $s;
     };
@@ -156,7 +157,7 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
 /** Current delivery policy: Kenya uses its calculated couriers, including Nairobi.
  * No zone/options migration is needed: this final gate also overrides old cached configuration.
  */
-const SA_DELIVERY_POLICY_VERSION = '2026-12-04-chooser-v6';
+const SA_DELIVERY_POLICY_VERSION = '2026-12-04-chooser-v7';
 /** Known shippable weight for existing courier/cache context; local free eligibility does not require weight. */
 function sa_delivery_contents_kg(array $contents): ?float
 {
