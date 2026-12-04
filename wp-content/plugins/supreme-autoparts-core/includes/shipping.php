@@ -137,7 +137,7 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
         // One day faster is worth about KES 150 against the price.
         $s = $cost + ($speed[$mid] ?? 3.0) * 150.0;
         if ($mid === 'local_pickup') {
-            $s += 100.0; // Travelling to the shop is effort versus door delivery.
+            $s += 5000.0; // Collecting from the Nairobi shop is never the default; it stays one tap away.
         }
         if ($mid === 'sa_super_metro' && $kg !== null && $kg > 20.0) {
             $s += ($kg - 20.0) * 10.0; // Stage collection suits smaller parcels.
