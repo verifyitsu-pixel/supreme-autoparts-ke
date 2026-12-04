@@ -97,3 +97,5 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
   .woocommerce ul.products li.product .woocommerce-loop-product__title.sa-product-card__title,.sa-product-card__title{font-size:14px!important}
   .sa-product-card__price{font-size:var(--sa-b-t-4)}
 }
+.sa-product-card__title,.woocommerce ul.products li.product .woocommerce-loop-product__title.sa-product-card__title{flex:0 0 auto!important;height:calc(2 * 1.4em)!important;max-height:none!important;overflow:hidden}
+.sa-product-card__price{flex:0 0 auto}
