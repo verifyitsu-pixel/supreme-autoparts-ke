@@ -20,6 +20,9 @@ while (have_posts()) {
     if (function_exists('sa_theme_pdp_more_row')) {
         sa_theme_pdp_more_row();
     }
+    if (function_exists('sa_theme_pdp_lazy_rows')) {
+        sa_theme_pdp_lazy_rows();
+    }
     do_action('woocommerce_after_main_content');
 }
 

@@ -841,3 +841,127 @@ add_action('wp_footer', static function (): void {
 </script>
     <?php
 }, 61);
+
+
+/* Stacked lazy rows under the item (eBay style): more for this vehicle, popular in this category, recently viewed. */
+function sa_theme_row_card_html(WC_Product $rel): string
+{
+    return '<li class="sa-added__card"><a href="' . esc_url($rel->get_permalink()) . '"><span class="sa-added__card-photo">'
+        . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => ''])
+        . '</span><span class="sa-added__card-name">' . esc_html($rel->get_name()) . '</span><span class="sa-added__card-price">'
+        . wp_kses_post($rel->get_price_html()) . '</span></a></li>';
+}
+
+/** @return int[] */
+function sa_theme_lazy_row_ids(int $pid, string $kind): array
+{
+    $product = wc_get_product($pid);
+    if (!$product instanceof WC_Product) {
+        return [];
+    }
+    $shown = function_exists('sa_ai_cached_related') ? sa_ai_cached_related($product, 8) : [];
+    $shown[] = $pid;
+    $tk = 'sa_lazy1_' . $kind . '_' . $pid;
+    $hit = get_transient($tk);
+    if (is_array($hit)) {
+        return $hit;
+    }
+    $has_fit = (string) get_post_meta($pid, '_sa_make', true) !== '' && function_exists('sa_ai_same_fitment');
+    $ids = [];
+    if ($kind === 'fitment' && $has_fit && function_exists('sa_ai_related_pool')) {
+        foreach (array_keys(sa_ai_related_pool($product, [])) as $i) {
+            if (!in_array((int) $i, $shown, true)) {
+                $ids[] = (int) $i;
+            }
+            if (count($ids) >= 12) {
+                break;
+            }
+        }
+        if (count($ids) < 4) {
+            $ids = [];
+        }
+    } elseif ($kind === 'popular') {
+        $cats = array_map('intval', $product->get_category_ids());
+        if ($cats !== []) {
+            $q = new WP_Query([
+                'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 60, 'fields' => 'ids',
+                'no_found_rows' => true, 'post__not_in' => $shown, 'meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC',
+                'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $cats, 'include_children' => false]],
+            ]);
+            foreach ($q->posts as $i) {
+                $i = (int) $i;
+                if ($has_fit && !sa_ai_same_fitment($pid, $i)) {
+                    continue;
+                }
+                $r = wc_get_product($i);
+                if ($r instanceof WC_Product && $r->is_visible() && (int) get_post_meta($i, 'total_sales', true) > 0) {
+                    $ids[] = $i;
+                }
+                if (count($ids) >= 12) {
+                    break;
+                }
+            }
+            if (count($ids) < 4) {
+                $ids = [];
+            }
+        }
+    }
+    set_transient($tk, $ids, 6 * HOUR_IN_SECONDS);
+    return $ids;
+}
+
+add_action('rest_api_init', static function (): void {
+    register_rest_route('sa/v1', '/rows', [
+        'methods' => 'GET',
+        'permission_callback' => '__return_true',
+        'callback' => static function (WP_REST_Request $req) {
+            $pid = absint($req->get_param('pid'));
+            $kind = (string) $req->get_param('kind');
+            if (!in_array($kind, ['fitment', 'popular', 'viewed'], true) || $pid < 1) {
+                return new WP_REST_Response(['html' => ''], 200);
+            }
+            if ($kind === 'viewed') {
+                $ids = array_slice(array_values(array_diff(array_map('absint', explode(',', (string) $req->get_param('ids'))), [0, $pid])), 0, 12);
+            } else {
+                $ids = sa_theme_lazy_row_ids($pid, $kind);
+            }
+            $html = '';
+            $n = 0;
+            foreach ($ids as $i) {
+                $p = wc_get_product($i);
+                if ($p instanceof WC_Product && $p->is_visible()) {
+                    $html .= sa_theme_row_card_html($p);
+                    $n++;
+                }
+            }
+            if ($n < ($kind === 'viewed' ? 2 : 4)) {
+                $html = '';
+            }
+            $res = new WP_REST_Response(['html' => $html], 200);
+            $res->header('Cache-Control', $kind === 'viewed' ? 'no-store' : 'public, max-age=1800');
+            return $res;
+        },
+    ]);
+});
+
+function sa_theme_pdp_lazy_rows(): void
+{
+    $pid = get_the_ID();
+    $rows = ['fitment' => __('More for this vehicle', 'supreme-autoparts'), 'popular' => __('Popular in this category', 'supreme-autoparts'), 'viewed' => __('Recently viewed', 'supreme-autoparts')];
+    echo '<div class="sa-lazyrows" data-pid="' . (int) $pid . '" data-api="' . esc_url(rest_url('sa/v1/rows')) . '">';
+    foreach ($rows as $k => $title) {
+        echo '<section class="sa-pdp-more sa-lazyrow" data-kind="' . esc_attr($k) . '"><h2 class="sa-pdp-more__title">' . esc_html($title)
+            . '</h2><ul class="sa-added__row sa-pdp-more__row"></ul></section>';
+    }
+    echo '</div>';
+    ?>
+<script>
+(function(){var h=document.querySelector('.sa-lazyrows');if(!h)return;var pid=h.dataset.pid,api=h.dataset.api,v=[];
+try{v=JSON.parse(localStorage.getItem('sa_viewed')||'[]').filter(function(x){return x!=pid});var n=[pid].concat(v).slice(0,20);localStorage.setItem('sa_viewed',JSON.stringify(n))}catch(e){}
+function load(s){if(s.dataset.done)return;s.dataset.done='1';var k=s.dataset.kind,u=api+(api.indexOf('?')>-1?'&':'?')+'pid='+pid+'&kind='+k+(k==='viewed'?'&ids='+v.slice(0,12).join(','):'');
+fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.html){s.querySelector('ul').innerHTML=j.html;s.classList.add('is-on')}else{s.remove()}}).catch(function(){s.remove()})}
+var secs=h.querySelectorAll('.sa-lazyrow');if(!('IntersectionObserver' in window)){secs.forEach(load);return}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);load(e.target)}})},{rootMargin:'500px 0px'});secs.forEach(function(s){io.observe(s)});})();
+</script>
+    <?php
+}
