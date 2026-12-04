@@ -744,6 +744,6 @@ add_action('woocommerce_after_add_to_cart_button', static function (): void {
     if (!$product instanceof WC_Product) {
         return;
     }
-    $msg = "Hi, I'd like to make an offer on: " . wp_strip_all_tags($product->get_name()) . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . "\n" . get_permalink($product->get_id()) . "\nMy offer: ";
+    $msg = "Hi, I'd like to make an offer on: " . wp_strip_all_tags($product->get_name()) . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . ' - ' . get_permalink($product->get_id()) . ' - My offer: ';
     echo '<a class="sa-offer" target="_blank" rel="noopener" href="' . esc_url('https://wa.me/19174375121?text=' . rawurlencode($msg)) . '">Make an offer</a>';
 }, 32);

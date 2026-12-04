@@ -160,3 +160,8 @@ body.single-product .summary .sa-geo-currency-note{font-size:var(--sa-b-t-5);col
 @media(max-width:700px){.sa-specifics dl{grid-template-columns:1fr}.sa-specifics dl div{grid-template-columns:96px 1fr}}
 .single-product form.cart .sa-offer{order:5;width:100%;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:var(--sa-b-r-pill);border:2px solid var(--sa-b-line);background:#fff;color:var(--sa-b-surface-3);font-family:var(--sa-b-ui);font-size:var(--sa-b-t-4);font-weight:700;text-decoration:none;box-sizing:border-box}
 .single-product form.cart .sa-offer:hover{background:var(--sa-b-surface-2)}
+/* Description fitment table: hairlines on the line token, brand type. */
+.woocommerce-Tabs-panel table,.woocommerce-Tabs-panel table td,.woocommerce-Tabs-panel table th{border:0!important;border-collapse:collapse}
+.woocommerce-Tabs-panel table{font-size:var(--sa-b-t-5);min-width:60%}
+.woocommerce-Tabs-panel table td,.woocommerce-Tabs-panel table th{padding:var(--sa-b-s2) var(--sa-b-s3)!important;border-bottom:1px solid var(--sa-b-line)!important;text-align:left}
+.woocommerce-Tabs-panel table th{color:var(--sa-b-neutral);font-weight:600}
