@@ -337,9 +337,9 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
             continue;
         }
         $mid = $rate->get_method_id();
-        if ($mid === 'sa_super_metro' if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) {if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) { !str_contains($rate->get_label(), 'Same day')) {
+        if ($mid === 'sa_super_metro' && !str_contains($rate->get_label(), 'Same day')) {
             $rate->set_label($rate->get_label() . ' · Same day when dropped before noon');
-        } elseif ($mid === 'sa_fargo' if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) {if ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) { !str_contains($rate->get_label(), 'Estimated')) {
+        } elseif ($mid === 'sa_fargo' && !str_contains($rate->get_label(), 'Estimated')) {
             $rate->set_label($rate->get_label() . ' · ' . sa_ff_fargo_eta((string) ($package['destination']['state'] ?? ''), (string) ($package['destination']['city'] ?? ''), $lead));
         } elseif ($mid === 'local_pickup' && !str_contains($rate->get_label(), 'Estimated')) {
             $rate->set_label($rate->get_label() . ' · Pickup readiness will be confirmed after your order is checked');
