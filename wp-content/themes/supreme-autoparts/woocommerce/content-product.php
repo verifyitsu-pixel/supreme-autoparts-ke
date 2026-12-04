@@ -41,41 +41,23 @@ if (function_exists('sa_product_image_attrs')) {
       <?php echo $product->get_image('woocommerce_thumbnail', $attrs); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
     </a>
     <?php if ($product->is_on_sale()) : ?>
-      <span class="sa-badge sa-badge--sale"><?php esc_html_e('Sale', 'supreme-autoparts'); ?></span>
+      <?php
+      $sa_reg = (float) $product->get_regular_price();
+      $sa_now = (float) $product->get_price();
+      $sa_pct = ($sa_reg > 0 && $sa_now > 0 && $sa_now < $sa_reg) ? (int) round((1 - $sa_now / $sa_reg) * 100) : 0;
+      ?>
+      <span class="sa-badge sa-badge--sale"><?php echo $sa_pct >= 5 ? esc_html(sprintf(/* translators: %d: percent */ __('%d%% off', 'supreme-autoparts'), $sa_pct)) : esc_html__('Sale', 'supreme-autoparts'); ?></span>
+    <?php endif; ?>
+    <?php if (!$product->is_in_stock()) : ?>
+      <span class="sa-badge sa-badge--neutral sa-badge--stock"><?php esc_html_e('Out of stock', 'supreme-autoparts'); ?></span>
     <?php endif; ?>
   </div>
   <div class="sa-product-card__body">
-    <?php
-    $sa_sku = $product->get_sku();
-    if (is_string($sa_sku) && $sa_sku !== '') :
-        ?>
-      <p class="sa-product-card__sku"><span class="sa-product-card__sku-label"><?php esc_html_e('Part #', 'supreme-autoparts'); ?></span> <?php echo esc_html($sa_sku); ?></p>
-    <?php endif; ?>
     <h2 class="woocommerce-loop-product__title sa-product-card__title">
       <a href="<?php echo esc_url($permalink); ?>"><?php echo esc_html($name); ?></a>
     </h2>
     <div class="sa-product-card__price price" aria-label="<?php esc_attr_e('Product price', 'supreme-autoparts'); ?>">
       <?php echo $product->get_price_html(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
-    </div>
-    <p class="sa-product-card__meta"><?php echo esc_html(sa_theme_product_card_meta($product)); ?></p>
-    <div class="sa-product-card__actions">
-      <?php
-      if ($product->is_type('simple') && $product->is_purchasable() && $product->is_in_stock()) {
-          $sa_buy = add_query_arg(
-              [
-                  'add-to-cart' => $product->get_id(),
-                  'sa_buy_now'  => '1',
-              ],
-              $product->get_permalink()
-          );
-          printf(
-              '<a class="button sa-btn sa-btn--block sa-product-card__buy" href="%s">%s</a>',
-              esc_url($sa_buy),
-              esc_html__('Buy now', 'supreme-autoparts')
-          );
-      }
-      woocommerce_template_loop_add_to_cart();
-      ?>
     </div>
   </div>
 </li>
