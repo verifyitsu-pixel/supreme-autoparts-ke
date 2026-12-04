@@ -871,6 +871,20 @@ function sa_theme_row_brand(WC_Product $product): ?WP_Term
     return null;
 }
 
+/** True when the category sits under the Brands root. Brand categories never scope a row: with no detected brand the row would turn into site-wide filler. */
+function sa_theme_cat_in_brands(WP_Term $t): bool
+{
+    $r = $t;
+    while ($r->parent > 0) {
+        $up = get_term((int) $r->parent, 'product_cat');
+        if (!$up instanceof WP_Term) {
+            break;
+        }
+        $r = $up;
+    }
+    return $r->name === 'Brands';
+}
+
 /** @return int[] visible, in-stock candidate ids */
 function sa_theme_row_clean(array $ids, int $pid, int $limit = 12): array
 {
@@ -944,7 +958,7 @@ function sa_theme_more_pool(int $pid): array
 /** Themed, finite sections after the main rows. Each has its own reason; returns ids (min 4 or empty). @return int[] */
 function sa_theme_themed_ids(int $pid, string $kind): array
 {
-    $tk = 'sa_lazy7_' . $kind . '_' . $pid;
+    $tk = 'sa_lazy8_' . $kind . '_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -959,7 +973,7 @@ function sa_theme_themed_ids(int $pid, string $kind): array
     ];
     $br = sa_theme_row_brand($product);
     $terms = get_the_terms($pid, 'product_cat');
-    $terms = is_array($terms) ? array_filter($terms, static fn ($t) => !($br instanceof WP_Term && $t->term_id === $br->term_id) && $t->count >= 3) : [];
+    $terms = is_array($terms) ? array_filter($terms, static fn ($t) => !($br instanceof WP_Term && $t->term_id === $br->term_id) && $t->count >= 3 && !sa_theme_cat_in_brands($t)) : [];
     usort($terms, static fn ($a, $b) => $a->count <=> $b->count);
     $spec = $terms !== [] ? reset($terms) : null;
     $ids = [];
@@ -1065,7 +1079,7 @@ function sa_theme_lazy_row_ids(int $pid, string $kind): array
             // Most specific category first (smallest count), never the brand category; keeps the row on the same kind of part.
             $br = sa_theme_row_brand($product);
             $terms = get_the_terms($pid, 'product_cat');
-            $terms = is_array($terms) ? array_filter($terms, static fn ($t) => !($br instanceof WP_Term && $t->term_id === $br->term_id) && $t->count >= 3) : [];
+            $terms = is_array($terms) ? array_filter($terms, static fn ($t) => !($br instanceof WP_Term && $t->term_id === $br->term_id) && $t->count >= 3 && !sa_theme_cat_in_brands($t)) : [];
             usort($terms, static fn ($a, $b) => $a->count <=> $b->count);
             if ($terms === []) {
                 return [];
