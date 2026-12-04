@@ -432,6 +432,11 @@ function sa_seo_context(): array
                 $nm  = substr($nm, 0, max(20, $room - 1));
                 $sp  = strrpos($nm, ' ');
                 $nm  = rtrim($sp !== false && $sp > 20 ? substr($nm, 0, $sp) : $nm, " ,-/(");
+                // Never end inside an open bracket: drop the dangling bracket and what follows it.
+                if (substr_count($nm, '(') > substr_count($nm, ')')) {
+                    $nm = rtrim(substr($nm, 0, (int) strrpos($nm, '(')), " ,-/");
+                }
+                $nm  = rtrim($nm, " ,-/&+");
                 $cut = true;
             }
             $desc = $nm . ($cut ? '…' : '.') . $mid . ' ' . $tail;
