@@ -87,24 +87,68 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
     return $rates;
 }, 50, 2);
 
-/* Best-first ordering for Kenya: cheapest first, ties broken by the faster
- * option (free local delivery < Super Metro same-day < Fargo < other couriers < pickup).
- * WooCommerce preselects the first rate, so this auto-selects the best option. */
+/* Deterministic delivery chooser for Kenya: score every offered rate for this
+ * customer and order best-first. WooCommerce preselects the first rate, so the
+ * top score is the auto-selected option; an explicit customer choice wins (below).
+ * Inputs: location (rates are already pruned to the destination), parcel weight
+ * (through calculated cost and a soft size penalty), price, advertised speed,
+ * availability (only offered rates are scored) and the customer's last used
+ * service when known. No external calls, no AI, same inputs = same answer. */
+
+/** The service on the customer's most recent paid order, '' for guests. */
+function sa_delivery_last_method(): string
+{
+    static $cache = null;
+    if ($cache !== null) {
+        return $cache;
+    }
+    $cache = '';
+    if (function_exists('wc_get_orders') && is_user_logged_in()) {
+        $orders = wc_get_orders([
+            'customer_id' => get_current_user_id(),
+            'status'      => ['wc-processing', 'wc-completed', 'wc-on-hold'],
+            'limit'       => 1,
+            'orderby'     => 'date',
+            'order'       => 'DESC',
+        ]);
+        if ($orders) {
+            $items = $orders[0]->get_items('shipping');
+            $first = is_array($items) ? reset($items) : false;
+            if ($first) {
+                $cache = (string) $first->get_method_id();
+            }
+        }
+    }
+    return $cache;
+}
+
 add_filter('woocommerce_package_rates', static function ($rates, $package) {
     $cc = strtoupper((string) ($package['destination']['country'] ?? ''));
     if ($cc !== 'KE' || !is_array($rates) || count($rates) < 2) {
         return $rates;
     }
-    $rank = ['sa_nairobi_free' => 0, 'sa_super_metro' => 1, 'sa_fargo' => 2, 'sa_g4s' => 3, 'sa_speedaf' => 4, 'local_pickup' => 5];
-    uasort($rates, static function ($a, $b) use ($rank): int {
-        $ca = is_object($a) && method_exists($a, 'get_cost') ? (float) $a->get_cost() : 0.0;
-        $cb = is_object($b) && method_exists($b, 'get_cost') ? (float) $b->get_cost() : 0.0;
-        if (abs($ca - $cb) > 0.0001) {
-            return $ca <=> $cb;
+    // Advertised working-day speed per service (site policy numbers, not quotes).
+    static $speed = ['sa_super_metro' => 0.5, 'sa_nairobi_free' => 1.0, 'sa_fargo' => 2.0, 'sa_g4s' => 2.0, 'sa_speedaf' => 3.0, 'local_pickup' => 0.0];
+    $kg = isset($package['sa_delivery_order_kg']) && is_numeric($package['sa_delivery_order_kg']) ? (float) $package['sa_delivery_order_kg'] : null;
+    $last = sa_delivery_last_method();
+    $score = static function ($rate) use ($speed, $kg, $last): float {
+        $mid = is_object($rate) && method_exists($rate, 'get_method_id') ? $rate->get_method_id() : '';
+        $cost = is_object($rate) && method_exists($rate, 'get_cost') ? (float) $rate->get_cost() : 0.0;
+        // One day faster is worth about KES 150 against the price.
+        $s = $cost + ($speed[$mid] ?? 3.0) * 150.0;
+        if ($mid === 'local_pickup') {
+            $s += 100.0; // Travelling to the shop is effort versus door delivery.
         }
-        $ra = $rank[is_object($a) && method_exists($a, 'get_method_id') ? $a->get_method_id() : ''] ?? 9;
-        $rb = $rank[is_object($b) && method_exists($b, 'get_method_id') ? $b->get_method_id() : ''] ?? 9;
-        return $ra <=> $rb;
+        if ($mid === 'sa_super_metro' && $kg !== null && $kg > 20.0) {
+            $s += ($kg - 20.0) * 10.0; // Stage collection suits smaller parcels.
+        }
+        if ($last !== '' && $mid === $last) {
+            $s -= 100.0; // The customer's own last service.
+        }
+        return $s;
+    };
+    uasort($rates, static function ($a, $b) use ($score): int {
+        return $score($a) <=> $score($b);
     });
     return $rates;
 }, 120, 2);
@@ -234,8 +278,16 @@ function sa_current_delivery_rates($rates, $package)
     return $rates;
 }
 add_filter('woocommerce_package_rates', 'sa_current_delivery_rates', 110, 2);
+/* Default to the chooser's top rate; keep the customer's own explicit choice. */
 add_filter('woocommerce_shipping_chosen_method', static function ($chosen, $rates) {
-    return isset($rates['sa_us_free']) ? 'sa_us_free' : (isset($rates['sa_nairobi_free']) ? 'sa_nairobi_free' : $chosen);
+    if (is_string($chosen) && $chosen !== '' && is_array($rates) && isset($rates[$chosen])) {
+        return $chosen;
+    }
+    if (is_array($rates) && $rates !== []) {
+        $first = array_key_first($rates);
+        return is_string($first) ? $first : $chosen;
+    }
+    return $chosen;
 }, 110, 2);
 
 /**
