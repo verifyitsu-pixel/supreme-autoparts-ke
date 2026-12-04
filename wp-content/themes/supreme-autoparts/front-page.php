@@ -38,7 +38,7 @@ if (!$sa_is_ke) {
     <div class="sa-ed-hero__copy">
       <p class="sa-ed-kicker"><?php esc_html_e('Supreme Autoparts', 'supreme-autoparts'); ?></p>
       <h1 id="sa-hero-title"><?php $sa_is_ke ? esc_html_e('Car parts, servicing and roadside help.', 'supreme-autoparts') : esc_html_e('Car parts, checked to fit your car.', 'supreme-autoparts'); ?></h1>
-      <p class="sa-ed-lead"><?php if (!$sa_is_ke) : esc_html_e('Parts for Japanese, American, British and European cars, plus sport, cruiser and dirt bikes. Search by part number, or ask us to check fitment. Shipped worldwide.', 'supreme-autoparts'); else : ?><?php esc_html_e('We send parts for Japanese, American, British and European cars, plus sport, cruiser and dirt bike parts, to every county, fix cars at our garage, and come out when you break down.', 'supreme-autoparts'); ?><?php endif; ?></p>
+      <p class="sa-ed-lead"><?php if (!$sa_is_ke) : esc_html_e('Parts for most makes, plus sport, cruiser and dirt bikes. Search by part number, or ask us to check fitment. Shipped worldwide.', 'supreme-autoparts'); else : ?><?php esc_html_e('We send parts for most makes, plus sport, cruiser and dirt bike parts, to every county, fix cars at our garage, and come out when you break down.', 'supreme-autoparts'); ?><?php endif; ?></p>
       <form class="sa-ed-search" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" data-sa-hx-search>
         <label class="screen-reader-text" for="sa-hero-search"><?php esc_html_e('Search products', 'supreme-autoparts'); ?></label>
         <?php if (function_exists('sa_search_scope_select')) { sa_search_scope_select('sa-search-cat-hero'); } ?>

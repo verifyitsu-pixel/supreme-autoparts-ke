@@ -303,7 +303,7 @@ function sa_seo_context(): array
 
     // Meta is the same for every visitor (crawlers and link previews fetch from datacentres
     // with no real geo), so it is written Kenya-first and neutral, never US-only.
-    $default_desc = 'Car and motorcycle parts for Japanese, American, British and European vehicles. Search by part number or vehicle. Worldwide delivery and store pickup in Nairobi.';
+    $default_desc = 'Car and motorcycle parts for most makes. Search by part number or vehicle. Worldwide delivery and store pickup in Nairobi.';
 
     $title = $site;
     $desc  = $default_desc;
