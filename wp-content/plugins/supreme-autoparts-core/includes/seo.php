@@ -304,6 +304,45 @@ function sa_seo_product_schema_image($markup, $product)
 add_filter('woocommerce_structured_data_product', 'sa_seo_product_schema_image', 30, 2);
 
 /**
+ * Shipping and return policy on each Product offer. States only what the live Shipping,
+ * Refund and Returns pages say: free shipping, delivery 1-3 working days, 15-day returns,
+ * free return shipping for approved returns.
+ */
+function sa_seo_product_policy_schema($markup, $product)
+{
+    if (!is_array($markup) || empty($markup['offers']) || !is_array($markup['offers'])) {
+        return $markup;
+    }
+    $shipping = [
+        '@type'               => 'OfferShippingDetails',
+        'shippingRate'        => ['@type' => 'MonetaryAmount', 'value' => '0', 'currency' => 'USD'],
+        'shippingDestination' => [['@type' => 'DefinedRegion', 'addressCountry' => 'KE'], ['@type' => 'DefinedRegion', 'addressCountry' => 'US']],
+        'deliveryTime'        => [
+            '@type'        => 'ShippingDeliveryTime',
+            'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => 1, 'unitCode' => 'DAY'],
+            'transitTime'  => ['@type' => 'QuantitativeValue', 'minValue' => 1, 'maxValue' => 3, 'unitCode' => 'DAY'],
+        ],
+    ];
+    $returns = [
+        '@type'                => 'MerchantReturnPolicy',
+        'applicableCountry'    => ['KE', 'US'],
+        'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow',
+        'merchantReturnDays'   => 15,
+        'returnMethod'         => 'https://schema.org/ReturnByMail',
+        'returnFees'           => 'https://schema.org/FreeReturn',
+        'merchantReturnLink'   => home_url('/returns/'),
+    ];
+    foreach ($markup['offers'] as $i => $offer) {
+        if (is_array($offer)) {
+            $markup['offers'][$i]['shippingDetails'] = $shipping;
+            $markup['offers'][$i]['hasMerchantReturnPolicy'] = $returns;
+        }
+    }
+    return $markup;
+}
+add_filter('woocommerce_structured_data_product', 'sa_seo_product_policy_schema', 40, 2);
+
+/**
  * Resolve title + description + image for the current view.
  *
  * @return array{title:string,description:string,image:string,type:string}
