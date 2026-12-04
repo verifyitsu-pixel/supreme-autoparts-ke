@@ -458,8 +458,8 @@ function sa_seo_context(): array
                 'auto-parts-kenya'  => 'Buy Car Parts in Kenya | Delivery to All 47 Counties | ' . $site,
                 'performance-truck-parts' => 'Performance Truck & Off-Road Parts | ' . $site,
                 'guides'            => 'Nairobi Garage Comparison & Parts Guides | ' . $site,
-                'contact'           => 'Contact Us | Phone, WhatsApp & Email | ' . $site,
-                'contact-us'        => 'Contact Us | Phone, WhatsApp & Email | ' . $site,
+                'contact'           => 'Contact ' . $site . ' | WhatsApp, Phone & Email',
+                'contact-us'        => 'Contact ' . $site . ' | WhatsApp, Phone & Email',
                 'about-us'          => $site . ' | Parts & Nairobi Garage',
             ];
             if (isset($special[$slug])) {

@@ -192,6 +192,13 @@ function sa_storefront_country(): string
 {
     // Automatic per the owner (2026-12-04): the storefront follows verified detection,
     // no manual Kenya/US switch. US visitors get US copy; everyone else keeps the Kenya fallback.
+    // Owner preview only: ?sa_view=ke|us&sa_tok=<token>. Changes copy only, never currency or delivery data.
+    if (isset($_GET['sa_view'], $_GET['sa_tok']) && function_exists('wp_salt')) { // phpcs:ignore WordPress.Security.NonceVerification
+        $tok = substr(hash_hmac('sha256', 'sa_view_preview', wp_salt('auth')), 0, 20);
+        if (hash_equals($tok, (string) $_GET['sa_tok'])) { // phpcs:ignore WordPress.Security.NonceVerification
+            return strtolower((string) $_GET['sa_view']) === 'us' ? 'US' : 'KE'; // phpcs:ignore WordPress.Security.NonceVerification
+        }
+    }
     return sa_geo_country() === 'US' ? 'US' : 'KE';
 }
 

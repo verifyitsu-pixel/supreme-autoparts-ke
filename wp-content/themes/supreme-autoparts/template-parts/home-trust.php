@@ -19,6 +19,7 @@ $sa_trust_icons = [
  'parts' => '<path d="m20 5 8 0 2 7 7-2 5 7-5 6 5 6-5 7-7-2-2 7h-8l-2-7-7 2-5-7 5-6-5-6 5-7 7 2z"/><circle class="sa-trust-accent" cx="24" cy="23" r="7"/>',
  'card' => '<rect x="5" y="10" width="38" height="28" rx="4"/><path d="M5 20h38"/><path class="sa-trust-accent" d="M12 30h9"/>'
 ];
+$sa_trust_items = array_slice($sa_trust_items, 0, 4); // Fitment, returns, WhatsApp, delivery.
 ?>
 <section class="sa-ed-sec sa-ed-why sa-trust" aria-labelledby="sa-ed-why">
  <div class="sa-container">

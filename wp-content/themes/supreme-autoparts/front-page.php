@@ -73,9 +73,9 @@ if (!$sa_is_ke) {
   <div class="sa-software-feature__card">
     <svg class="sa-software-feature__art" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" focusable="false"><rect x="11" y="11" width="26" height="26" rx="4"/><rect class="sa-trust-accent" x="18" y="18" width="12" height="12" rx="2"/><path d="M17 11V5M24 11V5M31 11V5M17 43v-6M24 43v-6M31 43v-6M11 17H5M11 24H5M11 31H5M43 17h-6M43 24h-6M43 31h-6"/></svg>
     <div class="sa-software-feature__copy">
-      <p class="sa-ed-kicker">Automotive software services · Nairobi</p>
+      <p class="sa-ed-kicker">Automotive software services</p>
       <h2 id="sa-software-title">Dealer-level software, without the dealer.</h2>
-      <p>ECU programming, vehicle coding, software updates and electronic diagnostics at our Nairobi garage. We confirm compatibility and quote the work before we start.</p>
+      <p>ECU programming, vehicle coding, software updates and electronic diagnostics. We confirm compatibility and quote the work before we start.</p>
       <p class="sa-software-feature__links"><a class="sa-software-link" href="<?php echo esc_url(home_url('/pricing/#automotive-software')); ?>">Explore software services <span aria-hidden="true">→</span></a> <a class="sa-software-link" href="<?php echo esc_url(home_url('/pricing/')); ?>">Service pricing <span aria-hidden="true">→</span></a></p>
     </div>
   </div>

@@ -645,6 +645,7 @@ function sa_rk_rows(string $ctx, int $pid, array $pz): array
 
 function sa_rk_render_rows(array $rows): string
 {
+    if (function_exists('sa_reco_clean_rows')) { $rows = sa_reco_clean_rows($rows); } // presentation filter only; scoring above is unchanged
     if ($rows === [] || !function_exists('wc_get_products')) { return ''; }
     if (!function_exists('woocommerce_template_loop_add_to_cart') && function_exists('WC')) {
         WC()->frontend_includes();

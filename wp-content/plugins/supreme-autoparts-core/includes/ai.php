@@ -376,3 +376,39 @@ add_filter('woocommerce_redirect_single_search_result', static function ($redire
     }
     return true;
 });
+
+
+/** Junk for recommendation rows: hardware pieces and products with no fitment data. */
+function sa_reco_is_junk(int $id): bool
+{
+    $t = (string) get_the_title($id);
+    return (bool) preg_match('/no applications|\bwasher\b|\bo-?ring\b|\bsnap ring\b|\bcotter\b|\bnas ?\d|\bfitting\b|squeeze air filter oil|spring compression/i', $t);
+}
+
+/**
+ * Homepage/cart recommendation rows: drop junk, and for rows that start from a viewed part ("viewed", "foryou")
+ * keep only parts with the same make, model and overlapping years as that part. Hide a row with fewer than 3 left.
+ * Scoring is not touched; this only filters what is shown.
+ */
+function sa_reco_clean_rows(array $rows): array
+{
+    $seed = 0;
+    if (function_exists('sa_rk_profile')) {
+        $pz = sa_rk_profile();
+        $seed = (int) (($pz['p'][0] ?? 0));
+    }
+    $out = [];
+    foreach ($rows as $r) {
+        $ids = array_values(array_filter($r['ids'], static fn ($id) => !sa_reco_is_junk((int) $id)));
+        if (in_array($r['key'], ['viewed', 'foryou'], true)) {
+            $ids = $seed > 0 && (string) get_post_meta($seed, '_sa_make', true) !== ''
+                ? array_values(array_filter($ids, static fn ($id) => sa_ai_same_fitment($seed, (int) $id)))
+                : [];
+        }
+        if (count($ids) >= 3) {
+            $r['ids'] = $ids;
+            $out[] = $r;
+        }
+    }
+    return $out;
+}
