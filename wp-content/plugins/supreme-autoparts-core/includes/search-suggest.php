@@ -40,7 +40,7 @@ function attach(inp,scope){
     box.innerHTML=rows.map(function(p,i){
       var img=p.images&&p.images[0]?(p.images[0].thumbnail||''):'';
       var name=document.createElement('textarea'); name.innerHTML=p.name;
-      return '<li role="option" id="sa-sug-o'+i+'"><a href="'+esc(p.permalink)+'">'+(img?'<img src="'+esc(img)+'" alt="" width="36" height="36" loading="lazy">':'<span class="sa-sug__noimg"></span>')+'<span>'+esc(name.value)+'</span></a></li>';
+      return '<li role="option" id="sa-sug-o'+i+'"><a href="'+esc(p.permalink)+'">'+(img?'<img src="'+esc(img)+'" alt="" width="36" height="36">':'<span class="sa-sug__noimg"></span>')+'<span>'+esc(name.value)+'</span></a></li>';
     }).join('')+'<li class="sa-sug__all"><a href="'+esc(form.action&&form.action.indexOf('http')===0?form.action:location.origin+'/')+'?post_type=product&s='+encodeURIComponent(q)+'">See all results for \u201c'+esc(q)+'\u201d</a></li>';
     box.hidden=false; inp.setAttribute('aria-expanded','true');
   };
