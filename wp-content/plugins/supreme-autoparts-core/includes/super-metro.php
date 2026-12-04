@@ -129,7 +129,7 @@ add_action('woocommerce_shipping_init', static function (): void {
             }
             $this->add_rate([
                 'id'        => $this->get_rate_id(),
-                'label'     => sprintf('%s, flat KES %d, collect at their %s stage', $this->title, SA_SM_FEE_KES, $d['town']),
+                'label'     => sprintf('%s · KES %d flat · collect at %s stage', $this->title, SA_SM_FEE_KES, $d['town']),
                 'cost'      => $cost,
                 'taxes'     => false,
                 'meta_data' => ['Super Metro stage' => $d['town'], 'County' => $d['county'], 'Fee (KES)' => SA_SM_FEE_KES],

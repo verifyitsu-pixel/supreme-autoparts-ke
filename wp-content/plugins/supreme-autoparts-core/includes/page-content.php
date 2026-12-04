@@ -167,26 +167,22 @@ HTML,
         'shipping-policy' => [
             'title'   => 'Shipping Policy',
             'content' => <<<HTML
-<p><strong>Where we deliver:</strong> Supreme Autoparts delivers within <strong>Kenya</strong> — Nairobi plus countrywide by courier — and to the <strong>United States</strong>. Other international destinations are available at checkout.</p>
-<h2>Kenya delivery</h2>
+<p><strong>Where we deliver:</strong> We ship worldwide. Delivery options and prices are shown at checkout for your address, and the total updates when you change address or method.</p>
+<h2>Delivery options</h2>
 <ul>
-<li><strong>Nairobi Delivery:</strong> $8 flat.</li>
-<li><strong>Upcountry Kenya (countrywide by courier):</strong> $15 flat.</li>
-<li><strong>Local pickup (Nairobi):</strong> free — arrange with support.</li>
+<li><strong>Courier and carrier delivery:</strong> choose from the services available for your address, each with its price and estimated arrival.</li>
+<li><strong>Local delivery:</strong> free across Nairobi and listed nearby towns, with no weight limit.</li>
+<li><strong>Store pickup (Nairobi):</strong> free. Pick it as the delivery option at checkout.</li>
+<li><strong>Free shipping:</strong> shown at checkout when your order qualifies. Oversized, heavy or direct-ship items may be excluded.</li>
 </ul>
-<p>Delivery times depend on your location and part availability; we confirm timing with you after your order. See also <a href="/shipping-to-kenya/">Shipping to Kenya</a>.</p>
-<h2>United States &amp; international</h2>
-<p>Supreme Autoparts ships using the methods shown at checkout. Totals update when you change address or method.</p>
+<h2>Good to know</h2>
 <ul>
-<li><strong>Standard Shipping (Continental US):</strong> $8 flat.</li>
-<li><strong>Priority Shipping (US):</strong> $15 flat.</li>
-<li><strong>Free shipping:</strong> $0 when your cart subtotal meets the threshold (usually $199+) — see <a href="/free-shipping/">Free Shipping Details</a>. Oversized, heavy, or direct-ship items may be excluded.</li>
-<li><strong>Kenya — Nairobi Delivery:</strong> $8 · <strong>Upcountry:</strong> $15 · <strong>Local pickup (Nairobi):</strong> free (arrange with support).</li>
-<li><strong>International (other destinations):</strong> $25 flat (free over the same threshold when eligible).</li>
-<li><strong>Direct-ship items:</strong> Some products ship from suppliers. We will notify you if an item cannot ship promptly.</li>
-<li><strong>Inspect on arrival:</strong> Check parts before installation. Contact us if anything is wrong or damaged.</li>
+<li><strong>Estimates:</strong> arrival dates are estimates, not guarantees, and depend on your location and part availability.</li>
+<li><strong>Direct-ship items:</strong> some products ship from suppliers. We will tell you if an item cannot ship promptly.</li>
+<li><strong>Inspect on arrival:</strong> check parts before installation and contact us if anything is wrong or damaged.</li>
+<li><strong>Duties and taxes:</strong> import duties, VAT or brokerage in your country are the buyer&rsquo;s responsibility unless we state otherwise on your order.</li>
 </ul>
-<p>Shipping questions: <a href="mailto:{$email}">{$email}</a> · <a href="https://wa.me/19174375121">Chat on WhatsApp</a>.</p>
+<p>Shipping questions: <a href="mailto:{$email}">{$email}</a> &middot; <a href="https://wa.me/19174375121">Chat on WhatsApp</a>.</p>
 HTML,
         ],
         'cookie-policy' => [

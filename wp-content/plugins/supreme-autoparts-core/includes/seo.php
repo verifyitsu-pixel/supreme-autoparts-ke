@@ -313,8 +313,8 @@ function sa_seo_context(): array
         $title = $virtual[1] . ' | ' . $site;
         $desc = $virtual[2];
     } elseif (is_front_page() || is_home()) {
-        $title = $site . ' | Car Parts, Servicing & Roadside Help in Kenya';
-        $desc  = 'Car and motorcycle parts, riding gear and accessories for Japanese, American, British and European vehicles, searchable by part number or vehicle. Delivery to all 47 counties, a garage in Nairobi, and roadside help.';
+        $title = $site . ' | Car & Motorcycle Parts, Shipped Worldwide';
+        $desc  = 'Car and motorcycle parts, riding gear and accessories for all makes. Search by part number or vehicle. Worldwide delivery and store pickup in Nairobi.';
     } elseif (function_exists('is_product') && is_product()) {
         $product = function_exists('wc_get_product') ? wc_get_product(get_the_ID()) : null;
         $name    = get_the_title();
@@ -443,6 +443,8 @@ function sa_seo_context(): array
             $desc = 'Car and motorcycle parts, vehicle servicing and roadside help from Supreme Autoparts in Nairobi. Shop parts for worldwide delivery.';
         } elseif ($slug === 'shipping-to-kenya') {
             $desc = 'Free delivery across Nairobi and listed nearby towns with no weight limit. Other Kenya courier rates depend on destination and weight. Store pickup is free.';
+        } elseif ($slug === 'shipping-policy') {
+            $desc = 'Worldwide delivery with options and prices shown at checkout for your address. Free local delivery in Nairobi and nearby towns, free store pickup in Nairobi.';
         } elseif ($slug === 'free-shipping') {
             $desc = 'See delivery rules for your destination, including free shipping, local delivery with no weight limit, courier rates and store pickup. Confirm options at checkout.';
         }
@@ -455,6 +457,7 @@ function sa_seo_context(): array
                 'performance-truck-parts' => 'Performance Truck & Off-Road Parts | ' . $site,
                 'guides'            => 'Nairobi Garage Comparison & Parts Guides | ' . $site,
                 'contact'           => 'Contact Us | Phone, WhatsApp & Email | ' . $site,
+                'contact-us'        => 'Contact Us | Phone, WhatsApp & Email | ' . $site,
                 'about-us'          => $site . ' | Parts & Nairobi Garage',
             ];
             if (isset($special[$slug])) {
