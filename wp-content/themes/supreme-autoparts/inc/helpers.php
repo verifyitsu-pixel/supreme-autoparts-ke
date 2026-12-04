@@ -182,7 +182,7 @@ function sa_top_brands(): array
         ['title' => 'EBC Brakes', 'slug' => 'ebc'],
         ['title' => 'Fox Shocks', 'slug' => 'fox'],
         ['title' => 'Garrett', 'slug' => 'garrett'],
-        ['title' => 'King Shocks', 'slug' => 'king'],
+        ['title' => 'King Shocks', 'slug' => 'king-shocks'],
         ['title' => 'Oracle', 'slug' => 'oracle'],
         ['title' => 'Road Armor', 'slug' => 'road-armor'],
         ['title' => 'WeatherTech', 'slug' => 'weathertech'],
