@@ -488,3 +488,15 @@ form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
 .sa-fulfilment-tabs button[aria-pressed=true]{background:#fff!important}
 .sa-fulfilment-tabs button[aria-pressed=true] strong::before{content:none}
 }
+/* Desktop: pill toggle (two equal segments) with one line of detail underneath. */
+.sa-fulfilment-note{display:none;margin:0 16px 16px!important;font-size:14px;line-height:1.4;color:#5f6368}
+@media(min-width:641px){
+.sa-checkout-onepage .sa-fulfilment-tabs,.sa-checkout-refreshed .sa-fulfilment-tabs{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;margin:0 16px 10px!important;padding:4px!important;background:#f1f3f4;border:0!important;border-radius:999px!important}
+.sa-fulfilment-tabs button{flex-direction:row;align-items:center;justify-content:center;min-height:44px!important;padding:8px 16px!important;background:transparent!important;border:0!important;border-radius:999px!important;box-shadow:none!important;text-align:center}
+.sa-fulfilment-tabs button span{display:none!important}
+.sa-fulfilment-tabs button strong{font-size:15px;font-weight:600;color:#3c4043}
+.sa-fulfilment-tabs button[aria-pressed=true]{background:#202124!important;box-shadow:none!important}
+.sa-fulfilment-tabs button[aria-pressed=true] strong{color:#fff}
+.sa-fulfilment-tabs button[aria-pressed=true] strong::before{content:none}
+.sa-fulfilment-note{display:block}
+}
