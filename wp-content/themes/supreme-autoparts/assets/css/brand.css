@@ -272,3 +272,8 @@ body.sa-has-pdp-bar .sa-foot--slim{padding-bottom:calc(var(--sa-sticky-h,72px) +
 .sa-product-card .sa-badge--sale{display:none!important}
 .sa-pct{font-size:var(--sa-b-t-5);font-weight:600;color:var(--sa-b-accent-dark);white-space:nowrap}
 .sa-product-card__price del,.sa-cart-page del{color:var(--sa-b-neutral);font-weight:400}
+
+/* Desktop: gallery stays in view while the buy box scrolls, so no empty column under the photo. */
+@media(min-width:900px){
+body.single-product div.product .woocommerce-product-gallery{position:sticky;top:var(--sa-b-s6);align-self:start}
+}
