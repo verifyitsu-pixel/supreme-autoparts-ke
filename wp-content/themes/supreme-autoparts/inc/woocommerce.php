@@ -787,3 +787,22 @@ add_filter('woocommerce_related_products', static function ($ids, $product_id) {
     return count($out) >= 2 ? $out : [];
 }, 99, 2);
 add_filter('woocommerce_product_related_products_heading', static fn () => 'Similar items');
+
+/* Phone: sticky Add to cart bar once the main buttons scroll out of view. */
+add_action('wp_footer', static function (): void {
+    if (!function_exists('is_product') || !is_product()) {
+        return;
+    }
+    global $product;
+    if (!$product instanceof WC_Product || !$product->is_purchasable() || !$product->is_in_stock()) {
+        return;
+    }
+    ?>
+<div class="sa-sticky" id="sa-sticky" hidden><div class="sa-sticky__price"><?php echo wp_kses_post($product->get_price_html()); ?></div><button type="button" class="sa-sticky__btn">Add to cart</button></div>
+<script>
+(function(){var bar=document.getElementById('sa-sticky'),btn=document.querySelector('.single_add_to_cart_button');if(!bar||!btn||!('IntersectionObserver' in window))return;
+new IntersectionObserver(function(e){var out=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;bar.hidden=!out;document.body.classList.toggle('sa-has-sticky',out)}).observe(btn);
+bar.querySelector('button').addEventListener('click',function(){btn.click()});})();
+</script>
+    <?php
+}, 60);

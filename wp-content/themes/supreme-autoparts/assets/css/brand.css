@@ -165,3 +165,13 @@ body.single-product .summary .sa-geo-currency-note{font-size:var(--sa-b-t-5);col
 .woocommerce-Tabs-panel table{font-size:var(--sa-b-t-5);min-width:60%}
 .woocommerce-Tabs-panel table td,.woocommerce-Tabs-panel table th{padding:var(--sa-b-s2) var(--sa-b-s3)!important;border-bottom:1px solid var(--sa-b-line)!important;text-align:left}
 .woocommerce-Tabs-panel table th{color:var(--sa-b-neutral);font-weight:600}
+
+/* Sticky Add to cart (phone only). */
+.sa-sticky{display:none}
+@media(max-width:700px){
+.sa-sticky:not([hidden]){display:flex;align-items:center;justify-content:space-between;gap:var(--sa-b-s3);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--sa-b-line);padding:var(--sa-b-s3) var(--sa-b-s4);box-shadow:var(--sa-b-shadow)}
+.sa-sticky__price{font-family:var(--sa-b-display);font-size:var(--sa-b-t-3);font-weight:700;color:var(--sa-b-surface-3)}
+.sa-sticky__price del{display:none}
+.sa-sticky__btn{flex:1;max-width:220px;min-height:48px;border:2px solid var(--sa-b-surface-3);background:var(--sa-b-surface-3);color:#fff;border-radius:var(--sa-b-r-pill);font-family:var(--sa-b-ui);font-size:var(--sa-b-t-4);font-weight:700;cursor:pointer}
+.sa-sticky__btn:focus-visible{outline:2px solid var(--sa-b-focus);outline-offset:2px}
+}
