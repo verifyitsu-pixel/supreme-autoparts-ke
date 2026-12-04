@@ -144,7 +144,7 @@ function sa_ai_related_pool(WC_Product $product, array $rule_ids): array
     }
     $model_first = preg_split('/[\s\/,(]+/', trim((string) get_post_meta($pid, '_sa_model', true)), -1, PREG_SPLIT_NO_EMPTY)[0] ?? '';
     $q = new WP_Query([
-        'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 120,
+        'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 250,
         'post__not_in' => [$pid], 'fields' => 'ids', 'no_found_rows' => true, 'orderby' => 'date',
         'meta_query' => [
             'relation' => 'AND',
@@ -155,7 +155,7 @@ function sa_ai_related_pool(WC_Product $product, array $rule_ids): array
     $pool = [];
     foreach ($q->posts as $i) {
         $i = (int) $i;
-        if (count($pool) >= 50) {
+        if (count($pool) >= 120) {
             break;
         }
         if (!sa_ai_same_fitment($pid, $i)) {
