@@ -958,7 +958,7 @@ function sa_theme_more_pool(int $pid): array
 /** Themed, finite sections after the main rows. Each has its own reason; returns ids (min 4 or empty). @return int[] */
 function sa_theme_themed_ids(int $pid, string $kind): array
 {
-    $tk = 'sa_lazy8_' . $kind . '_' . $pid;
+    $tk = 'sa_lazy9_' . $kind . '_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -980,10 +980,14 @@ function sa_theme_themed_ids(int $pid, string $kind): array
     if ($kind === 'liked') {
         // Best sellers inside the same top-level department only (never site-wide), so the row stays on topic.
         if ($spec instanceof WP_Term) {
+            // Scope to the top department, stopping before wrapper roots like Collections and Brands.
             $root = $spec;
             while ($root->parent > 0) {
                 $up = get_term((int) $root->parent, 'product_cat');
                 if (!$up instanceof WP_Term) {
+                    break;
+                }
+                if ($up->parent === 0 && in_array($up->name, ['Collections', 'Brands'], true)) {
                     break;
                 }
                 $root = $up;
