@@ -90,3 +90,10 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 .sa-product-card__actions{display:none}
 .sa-product-card__title{line-height:1.4;max-height:none;padding-bottom:2px;height:auto}
 .sa-product-card__title a{display:inline}
+.woocommerce ul.products li.product .woocommerce-loop-product__title.sa-product-card__title,.sa-product-card__title{font-size:var(--sa-b-t-4)!important;line-height:1.4!important;max-height:calc(2 * 1.4em)!important;font-weight:500!important}
+.sa-product-card__title a{font-weight:500!important}
+@media (max-width:600px){
+  .sa-product-grid,ul.products{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:var(--sa-b-s4) var(--sa-b-s3)!important}
+  .woocommerce ul.products li.product .woocommerce-loop-product__title.sa-product-card__title,.sa-product-card__title{font-size:14px!important}
+  .sa-product-card__price{font-size:var(--sa-b-t-4)}
+}
