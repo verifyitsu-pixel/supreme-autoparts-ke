@@ -398,6 +398,9 @@ function sa_reco_clean_rows(array $rows): array
         $seed = (int) (($pz['p'][0] ?? 0));
     }
     $pdp = function_exists('is_product') && is_product() ? (int) get_queried_object_id() : 0;
+    if ($pdp === 0 && isset($_GET['ctx'], $_GET['pid']) && $_GET['ctx'] === 'product') { // phpcs:ignore WordPress.Security.NonceVerification
+        $pdp = (int) $_GET['pid']; // rows are fetched by the product page through the recs endpoint
+    }
     $out = [];
     foreach ($rows as $r) {
         $ids = array_values(array_filter($r['ids'], static fn ($id) => !sa_reco_is_junk((int) $id)));
