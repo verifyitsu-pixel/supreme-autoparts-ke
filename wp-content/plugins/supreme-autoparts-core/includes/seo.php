@@ -1340,3 +1340,31 @@ add_action('template_redirect', static function (): void {
         exit;
     }
 }, 1);
+
+/**
+ * ItemList for product category pages: the products on the first page of results, in order.
+ */
+add_action('wp_footer', static function (): void {
+    if (is_admin() || !function_exists('is_product_category') || !is_product_category() || sa_seo_should_noindex()) {
+        return;
+    }
+    global $wp_query;
+    $items = [];
+    $pos = 0;
+    foreach ((array) $wp_query->posts as $p) {
+        if (!$p instanceof WP_Post || $p->post_type !== 'product') {
+            continue;
+        }
+        $pos++;
+        $items[] = ['@type' => 'ListItem', 'position' => $pos, 'url' => get_permalink($p), 'name' => wp_strip_all_tags(get_the_title($p))];
+        if ($pos >= 24) {
+            break;
+        }
+    }
+    if (count($items) < 2) {
+        return;
+    }
+    $term = get_queried_object();
+    $data = ['@context' => 'https://schema.org', '@type' => 'ItemList', 'name' => $term instanceof WP_Term ? $term->name : 'Products', 'itemListElement' => $items];
+    echo '<script type="application/ld+json">' . wp_json_encode($data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>' . "\n";
+}, 40);
