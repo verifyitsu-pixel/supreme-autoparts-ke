@@ -475,10 +475,9 @@ function sa_theme_added_sheet(): void
       </div>
       <a class="sa-btn sa-btn--block sa-added__go" href="<?php echo esc_url($cart_url); ?>"><?php esc_html_e('Go to cart', 'supreme-autoparts'); ?></a>
       <?php
-      $related = sa_theme_related_product_ids($product, 8);
-      if (function_exists('sa_ai_related_ids')) {
-          $related = sa_ai_related_ids($product, $related, 8);
-      }
+      $related = function_exists('sa_ai_cached_related')
+          ? sa_ai_cached_related($product, 8)
+          : sa_theme_related_product_ids($product, 8);
       if ($related !== []) :
           ?>
         <h3 class="sa-added__more-title"><?php esc_html_e('More like this', 'supreme-autoparts'); ?></h3>
@@ -541,3 +540,36 @@ add_filter('woocommerce_cart_shipping_method_full_label', static function ($labe
     }
     return '<span class="sa-ship__name">' . esc_html($method->get_label()) . ($sub !== '' ? '<small class="sa-ship__sub">' . esc_html($sub) . '</small>' : '') . '</span><span class="sa-ship__price">' . $price_html . '</span>';
 }, 20, 2);
+
+
+/**
+ * Product page "More for this vehicle" row. Same ranked list as the add-to-cart sheet (AI order when cached,
+ * newest-in-category rules otherwise).
+ */
+function sa_theme_pdp_more_row(): void
+{
+    $product = function_exists('wc_get_product') ? wc_get_product(get_the_ID()) : false;
+    if (!$product instanceof WC_Product || !function_exists('sa_ai_cached_related')) {
+        return;
+    }
+    $ids = sa_ai_cached_related($product, 8);
+    if ($ids === []) {
+        return;
+    }
+    $has_make = (string) get_post_meta($product->get_id(), '_sa_make', true) !== '';
+    echo '<section class="sa-pdp-more" aria-label="' . esc_attr__('More parts', 'supreme-autoparts') . '"><h2 class="sa-pdp-more__title">'
+        . esc_html($has_make ? __('More for this vehicle', 'supreme-autoparts') : __('More like this', 'supreme-autoparts'))
+        . '</h2><ul class="sa-added__row sa-pdp-more__row">';
+    foreach ($ids as $rel_id) {
+        $rel = wc_get_product($rel_id);
+        if (!$rel instanceof WC_Product || !$rel->is_visible()) {
+            continue;
+        }
+        echo '<li class="sa-added__card"><a href="' . esc_url($rel->get_permalink()) . '"><span class="sa-added__card-photo">'
+            . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            . '</span><span class="sa-added__card-name">' . esc_html($rel->get_name()) . '</span><span class="sa-added__card-price">'
+            . wp_kses_post($rel->get_price_html()) . '</span><span class="sa-added__card-meta">' . esc_html(sa_theme_product_card_meta($rel))
+            . '</span></a></li>';
+    }
+    echo '</ul></section>';
+}

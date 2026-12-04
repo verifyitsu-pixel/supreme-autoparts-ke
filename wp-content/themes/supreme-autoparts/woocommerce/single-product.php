@@ -17,6 +17,9 @@ while (have_posts()) {
     echo '<div class="sa-single sa-single--pdp">';
     wc_get_template_part('content', 'single-product');
     echo '</div>';
+    if (function_exists('sa_theme_pdp_more_row')) {
+        sa_theme_pdp_more_row();
+    }
     do_action('woocommerce_after_main_content');
 }
 

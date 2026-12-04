@@ -183,3 +183,24 @@ add_action('sa_ai_related_job', static function (int $product_id, int $limit): v
     $key = 'related|v1|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
     sa_ai_related_fill($product, $pool, $key, $limit);
 }, 10, 2);
+
+/**
+ * Per-product related ids with a short transient so busy product pages stay fast.
+ * AI-ranked lists keep 3 days, rule fallback lists 10 minutes (so the AI order appears after the background fill).
+ * @return list<int>
+ */
+function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
+{
+    $tk = 'sa_rel_' . $product->get_id();
+    $v = get_transient($tk);
+    if (is_array($v)) {
+        return $v;
+    }
+    if (!function_exists('sa_theme_related_product_ids')) {
+        return [];
+    }
+    $rule = sa_theme_related_product_ids($product, $limit);
+    $ids = sa_ai_related_ids($product, $rule, $limit);
+    set_transient($tk, $ids, $ids !== $rule ? 3 * DAY_IN_SECONDS : 600);
+    return $ids;
+}
