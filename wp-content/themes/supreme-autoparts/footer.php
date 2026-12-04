@@ -121,6 +121,7 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
           <?php echo $sa_chev; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
         </summary>
         <ul class="sa-foot__list">
+          <li><a href="<?php echo esc_url(sa_page_url('policies')); ?>"><?php esc_html_e('All policies', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('terms')); ?>"><?php esc_html_e('Terms of Service', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('privacy-policy')); ?>"><?php esc_html_e('Privacy Policy', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('shipping-policy')); ?>"><?php esc_html_e('Shipping Policy', 'supreme-autoparts'); ?></a></li>
