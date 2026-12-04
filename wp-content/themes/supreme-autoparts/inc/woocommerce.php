@@ -678,7 +678,7 @@ add_action('woocommerce_single_product_summary', static function (): void {
     }
     if (!$product->is_in_stock()) {
         echo '<p class="sa-stock sa-stock--out">Out of stock</p>';
-    } elseif ($product->managed_stock() && $product->get_stock_quantity() !== null && $product->get_stock_quantity() > 0 && $product->get_stock_quantity() <= 5) {
+    } elseif ($product->get_manage_stock() && $product->get_stock_quantity() !== null && $product->get_stock_quantity() > 0 && $product->get_stock_quantity() <= 5) {
         echo '<p class="sa-stock">Only ' . (int) $product->get_stock_quantity() . ' left</p>';
     } else {
         echo '<p class="sa-stock">In stock</p>';
