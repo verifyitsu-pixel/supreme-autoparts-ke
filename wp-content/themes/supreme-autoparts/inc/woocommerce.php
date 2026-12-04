@@ -1452,7 +1452,6 @@ function sa_theme_home_explore(): void
     <ul class="sa-homefeed__grid"></ul>
     <div class="sa-more-list sa-homefeed__more" hidden><button type="button" class="sa-more-list__btn"><?php esc_html_e('Load more', 'supreme-autoparts'); ?></button></div>
     <div class="sa-more-list__s sa-homefeed__s" role="status"></div>
-    <p class="sa-homefeed__end" hidden><?php esc_html_e('That is all for now.', 'supreme-autoparts'); ?> <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>"><?php esc_html_e('Browse all parts', 'supreme-autoparts'); ?></a></p>
   </div>
 </section>
 <script>
@@ -1464,7 +1463,7 @@ var ex=(window.saHomeShown||[]).join(',');
 fetch(api+'?kind=feed&seed='+seed+'&page='+(page+1)+'&ex='+ex).then(function(r){return r.json()}).then(function(j){
 if(j&&j.html){var t=document.createElement('ul');t.innerHTML=j.html;[].slice.call(t.children).forEach(function(l){ul.appendChild(l)});page++;auto++;sec.hidden=false}
 if(!j||!j.more){done=true}}).catch(function(){done=true}).then(function(){busy=false;st.textContent='';
-if(done){more.hidden=true;io.disconnect();if(page>0){sec.querySelector('.sa-homefeed__end').hidden=false}return}
+if(done){more.hidden=true;io.disconnect();return}
 if(auto>=MAX){more.hidden=false;io.disconnect()}else{chk()}})}
 function chk(){var r=st.getBoundingClientRect();if(r.top<window.innerHeight+800)load()}
 var io=new IntersectionObserver(function(es){if(es[0].isIntersecting&&auto<MAX)load()},{rootMargin:'800px 0px'});
@@ -1514,7 +1513,7 @@ add_action('rest_api_init', static function (): void {
                 mt_srand($seed);
                 shuffle($pool);
                 mt_srand();
-                $per = 12;
+                $per = 8;
                 $slice = array_slice($pool, ($page - 1) * $per, $per + 12);
                 $ids = sa_theme_row_clean($slice, 0, $per);
                 $more = count($pool) > $page * $per && count($ids) > 0 && $page < 3;
