@@ -443,6 +443,8 @@ function sa_seo_context(): array
             $desc = 'Car and motorcycle parts, vehicle servicing and roadside help from Supreme Autoparts in Nairobi. Shop parts for worldwide delivery.';
         } elseif ($slug === 'shipping-to-kenya') {
             $desc = 'Free delivery across Nairobi and listed nearby towns with no weight limit. Other Kenya courier rates depend on destination and weight. Store pickup is free.';
+        } elseif ($slug === 'contact') {
+            $desc = 'Questions about fitment, delivery or a special order? Contact Supreme Autoparts by WhatsApp, phone or email and our team will help.';
         } elseif ($slug === 'shipping-policy') {
             $desc = 'Worldwide delivery with options and prices shown at checkout for your address. Free local delivery in Nairobi and nearby towns, free store pickup in Nairobi.';
         } elseif ($slug === 'free-shipping') {
@@ -625,7 +627,7 @@ function sa_seo_print_json_ld(array $ctx, array $brand, string $url): void
             'url'   => $brand['logo'],
         ],
         'areaServed'  => $brand['area_served'],
-        'description' => 'Kenya auto parts store for Japanese, American, and British vehicles — plus EVs and motorcycles. Shipping and WhatsApp support.',
+        'description' => 'Car and motorcycle parts for all makes, shipped worldwide, with store pickup in Nairobi and WhatsApp support.',
     ];
     if (!empty($brand['same_as'])) {
         $org['sameAs'] = $brand['same_as'];
@@ -636,7 +638,7 @@ function sa_seo_print_json_ld(array $ctx, array $brand, string $url): void
         '@id'             => $website_id,
         'url'             => $brand['url'],
         'name'            => $brand['name'],
-        'description'     => 'Performance car and motorcycle parts & accessories — US and Kenya.',
+        'description'     => 'Car and motorcycle parts and accessories, shipped worldwide.',
         'publisher'       => ['@id' => $org_id],
         'inLanguage'      => 'en',
         'potentialAction' => [

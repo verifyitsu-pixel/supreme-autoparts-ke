@@ -455,6 +455,20 @@ add_filter('posts_clauses', static function (array $clauses, $query): array {
             '%' . $wpdb->esc_like($needle) . '%',
             '%' . $wpdb->esc_like($needle) . '%'
         );
+        // OE / cross-number match: a part number typed with or without spaces and dashes
+        // (038906051C vs "038 906 051 C") ranks first, in-stock listings before the rest;
+        // among those the newest listing wins. Only for number-like needles.
+        $norm = strtoupper(preg_replace('/[\s\-\/.]+/', '', $needle) ?? '');
+        if (strlen($norm) >= 6 && preg_match('/\d/', $norm)) {
+            $strip = static function (string $col): string {
+                return "UPPER(REPLACE(REPLACE(REPLACE(REPLACE({$col},' ',''),'-',''),'/',''),'.',''))";
+            };
+            $like = '%' . $wpdb->esc_like($norm) . '%';
+            $hit = $wpdb->prepare('(' . $strip($wpdb->posts . '.post_title') . ' LIKE %s OR ' . $strip($sku) . ' LIKE %s)', $like, $like);
+            $stock = strpos($sku, 'wc_product_meta_lookup') === 0 ? 'wc_product_meta_lookup.stock_status' : "'instock'";
+            $rank = "CASE WHEN {$hit} THEN (CASE WHEN {$stock} = 'instock' THEN 0 ELSE 1 END) ELSE 2 END ASC, "
+                . "CASE WHEN {$hit} THEN UNIX_TIMESTAMP({$wpdb->posts}.post_date) ELSE 0 END DESC, " . $rank;
+        }
         $orderby = (string) ($clauses['orderby'] ?? '');
         $clauses['orderby'] = $rank . ($orderby !== '' ? ', ' . $orderby : '');
     }
