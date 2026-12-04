@@ -386,3 +386,23 @@ html,body{overscroll-behavior-x:none}
 /* Roadside art tile: same treatment as the software card icon. */
 .sa-ed-rs__art{box-sizing:content-box;width:48px;height:48px;padding:16px;background:var(--ed-soft);border:1px solid var(--ed-line);border-radius:18px}
 @media(max-width:700px){.sa-ed-rs__art{width:36px;height:36px;padding:12px;border-radius:14px}}
+
+/* Why Supreme: benefit-strip pattern used by large parts retailers (icon left, bold label, one line, hairline dividers, no boxes). */
+.sa-trust .sa-ed-head{text-align:left;margin-bottom:28px}
+.sa-trust-grid{gap:0;border-top:1px solid var(--ed-ink);border-bottom:1px solid var(--ed-line)}
+.sa-trust-card{display:grid;grid-template-columns:44px minmax(0,1fr);column-gap:16px;align-items:start;text-align:left;padding:26px 28px 26px 0;border-bottom:1px solid var(--ed-line)}
+.sa-trust-card:nth-last-child(-n+3){border-bottom:0}
+.sa-trust-card:not(:nth-child(3n+1)){padding-left:28px;border-left:1px solid var(--ed-line)}
+.sa-trust-card svg{grid-row:1/4;width:40px;height:40px;margin:2px 0 0}
+.sa-trust-card h3{font-size:17px;line-height:1.3;margin:0 0 4px}
+.sa-trust-card p{font-size:14px;line-height:1.5;margin:0 0 6px;max-width:none}
+.sa-trust-card a{font-size:13px;padding:2px 0;border-bottom:2px solid var(--ed-amber)}
+@media(max-width:700px){
+ .sa-trust-grid{grid-template-columns:minmax(0,1fr)}
+ .sa-trust-card,.sa-trust-card:not(:nth-child(3n+1)){padding:18px 0;border-left:0;border-bottom:1px solid var(--ed-line);grid-template-columns:36px minmax(0,1fr);column-gap:14px}
+ .sa-trust-card:nth-last-child(-n+3){border-bottom:1px solid var(--ed-line)}
+ .sa-trust-card:last-child{border-bottom:0}
+ .sa-trust-card svg{width:34px;height:34px}
+ .sa-trust-card h3{font-size:16px}
+ .sa-trust-card p{font-size:13.5px}
+}
