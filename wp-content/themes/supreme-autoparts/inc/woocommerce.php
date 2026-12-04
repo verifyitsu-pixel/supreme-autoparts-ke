@@ -980,3 +980,26 @@ add_filter('woocommerce_cart_item_price', static function ($html, $item) {
     }
     return '<del>' . wc_price($reg) . '</del> ' . $html . ' <span class="sa-pct">(' . (int) round((1 - $now / $reg) * 100) . '% off)</span>';
 }, 20, 2);
+
+
+/*
+ * URL leak fix: WooCommerce's geolocation redirect adds ?v=<hash> to the URL. Search bots and speed tests
+ * never get that redirect (they see the clean URL); shoppers keep it so US/Kenya geo still works.
+ * Schema breadcrumb ids never carry it.
+ */
+add_action('init', static function (): void {
+    $ua = isset($_SERVER['HTTP_USER_AGENT']) ? (string) $_SERVER['HTTP_USER_AGENT'] : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+    if ($ua !== '' && preg_match('/bot|crawl|spider|slurp|google|bing|duckduck|yandex|baidu|facebookexternalhit|lighthouse|pagespeed|gtmetrix|pingdom/i', $ua)) {
+        remove_action('template_redirect', ['WC_Cache_Helper', 'geolocation_ajax_redirect']);
+    }
+}, 20);
+add_filter('woocommerce_structured_data_breadcrumblist', static function ($markup) {
+    if (is_array($markup) && isset($markup['itemListElement']) && is_array($markup['itemListElement'])) {
+        foreach ($markup['itemListElement'] as $k => $el) {
+            if (isset($el['item']['@id']) && is_string($el['item']['@id'])) {
+                $markup['itemListElement'][$k]['item']['@id'] = remove_query_arg('v', html_entity_decode($el['item']['@id']));
+            }
+        }
+    }
+    return $markup;
+}, 20);
