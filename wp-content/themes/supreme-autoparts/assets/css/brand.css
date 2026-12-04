@@ -1,0 +1,55 @@
+/* Supreme brand system v1. Tokens first, then one button / card / badge / focus component.
+   Colours come from the existing logo and site (ink, soft grey, amber). Logo and checkout flow are untouched. */
+:root{
+  /* Colour: 60 / 30 / 10 */
+  --sa-b-surface-1:#fff;      /* 60%: pages, cards */
+  --sa-b-surface-2:#f4f4f1;   /* 30%: bands, inputs, image wells */
+  --sa-b-surface-3:#111;      /* ink: header text, primary buttons, footer */
+  --sa-b-neutral:#6b6b6b;     /* secondary text */
+  --sa-b-line:#e4e3de;
+  --sa-b-accent:#f5a623;      /* 10%: one accent (logo gold) */
+  --sa-b-accent-dark:#a35e00; /* accent text on white, passes contrast */
+  /* Type: display + UI, scale 40/28/18/16/13 */
+  --sa-b-display:"Inter Tight","SA Inter",Inter,system-ui,sans-serif;
+  --sa-b-ui:"SA Inter",Inter,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --sa-b-t-1:40px;--sa-b-t-2:28px;--sa-b-t-3:18px;--sa-b-t-4:16px;--sa-b-t-5:13px;
+  /* Space (4px grid), radii, one shadow */
+  --sa-b-s1:4px;--sa-b-s2:8px;--sa-b-s3:12px;--sa-b-s4:16px;--sa-b-s5:24px;--sa-b-s6:32px;
+  --sa-b-r-sm:4px;--sa-b-r-md:8px;--sa-b-r-lg:12px;--sa-b-r-pill:999px;
+  --sa-b-shadow:0 2px 8px rgba(17,17,17,.08);
+  --sa-b-focus:0 0 0 3px rgba(245,166,35,.45);
+  /* Feed the existing component variables */
+  --sa-accent:var(--sa-b-accent);--sa-radius:var(--sa-b-r-md);--sa-radius-lg:var(--sa-b-r-lg);
+  --sa-btn-radius:var(--sa-b-r-md);--sa-input-radius:var(--sa-b-r-md);--sa-r-btn:var(--sa-b-r-md);
+  --sa-btn-primary-bg:var(--sa-b-surface-3);--sa-btn-primary-bg-hover:#2b2b2b;
+  --sa-btn-secondary-border:#cfcfca;--sa-btn-secondary-hover-border:var(--sa-b-surface-3);
+  --sa-focus:var(--sa-b-focus);
+}
+body{font-family:var(--sa-b-ui);font-size:var(--sa-b-t-4);line-height:1.5}
+small,.woocommerce-result-count,.sa-product-card__meta{font-size:var(--sa-b-t-5)}
+h1,.sa-ed-hero h1{font-family:var(--sa-b-display);letter-spacing:-.02em}
+h2,.sa-ed-sec h2{font-family:var(--sa-b-display);font-size:var(--sa-b-t-2);line-height:1.2;letter-spacing:-.015em}
+h3,.sa-ed-sec h3{font-family:var(--sa-b-display);font-size:var(--sa-b-t-3);line-height:1.3}
+@media (min-width:768px){.woocommerce div.product .product_title,.sa-page-title,.page-title{font-size:var(--sa-b-t-1);line-height:1.1}}
+@media (max-width:767px){.woocommerce div.product .product_title,.sa-page-title,.page-title{font-size:var(--sa-b-t-2);line-height:1.15}}
+
+/* Buttons: Primary (ink), Accent (amber), Outline. Hover, focus, disabled. */
+.sa-btn,.single_add_to_cart_button,.checkout-button,#place_order,.sa-mc__btn,.sa-ed-btn,.woocommerce a.button,.woocommerce button.button{
+  border-radius:var(--sa-b-r-md)!important;min-height:44px;font-family:var(--sa-b-ui);font-size:var(--sa-b-t-4);font-weight:600;
+  transition:background-color .15s,border-color .15s,color .15s;box-shadow:none}
+.sa-btn--accent,.sa-btn--primary.sa-btn--accent{background:var(--sa-b-accent)!important;color:var(--sa-b-surface-3)!important;border:1px solid var(--sa-b-accent)!important}
+.sa-btn--accent:hover{background:#e29a1c!important;border-color:#e29a1c!important;color:var(--sa-b-surface-3)!important}
+.sa-btn:focus-visible,.single_add_to_cart_button:focus-visible,.checkout-button:focus-visible,#place_order:focus-visible,.sa-mc__btn:focus-visible,.sa-ed-btn:focus-visible,
+input:focus-visible,select:focus-visible,textarea:focus-visible,.woocommerce a.button:focus-visible{outline:none!important;box-shadow:var(--sa-b-focus)!important}
+.sa-btn[disabled],.sa-btn.disabled,.single_add_to_cart_button:disabled,.single_add_to_cart_button.disabled,#place_order:disabled,button.button:disabled{
+  opacity:.45!important;cursor:not-allowed!important;pointer-events:none}
+
+/* Card: one surface, one radius, one shadow level (hover only). */
+.sa-product-card,.sa-card,.sa-added__card,.sa-ed-svc,.woocommerce ul.products li.product{background:var(--sa-b-surface-1);border-radius:var(--sa-b-r-lg);box-shadow:none}
+.sa-product-card:hover,.sa-card:hover,.woocommerce ul.products li.product:hover{box-shadow:var(--sa-b-shadow)}
+.sa-cart-drawer__panel,.sa-added__sheet{box-shadow:var(--sa-b-shadow)}
+
+/* Badge: pill, 13px, two tones. */
+.sa-badge,.onsale,.woocommerce span.onsale,.sa-added__check{border-radius:var(--sa-b-r-pill)}
+.sa-badge,.onsale,.woocommerce span.onsale{font-size:var(--sa-b-t-5);font-weight:600;line-height:1;padding:6px 10px;min-height:0;min-width:0;background:var(--sa-b-accent);color:var(--sa-b-surface-3)}
+.sa-badge--neutral{background:var(--sa-b-surface-2);color:var(--sa-b-surface-3)}

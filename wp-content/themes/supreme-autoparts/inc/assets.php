@@ -184,6 +184,11 @@ add_action('wp_enqueue_scripts', static function (): void {
     wp_enqueue_style('supreme-autoparts-editorial', SA_THEME_URI . '/assets/css/editorial.css', [], SA_THEME_VERSION . '.trust-20261204d');
 }, 1003);
 
+/* Brand system tokens and components, loaded last. */
+add_action('wp_enqueue_scripts', static function (): void {
+    wp_enqueue_style('supreme-autoparts-brand', SA_THEME_URI . '/assets/css/brand.css', [], SA_THEME_VERSION . '.b1');
+}, 1100);
+
 /* Homepage cinematic hero: live suggestions, vehicle quick-select, scroll reveal. */
 add_action('wp_enqueue_scripts', static function (): void {
     if (!is_front_page()) {
