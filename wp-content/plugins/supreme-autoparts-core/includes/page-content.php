@@ -20,7 +20,7 @@ function sa_core_page_definitions(): array
             'title'   => 'About Us',
             'content' => <<<HTML
 <p>Supreme Autoparts is a trading name of Standard Driveworks.</p>
-<p>Welcome to <strong>Supreme Autoparts</strong> — aftermarket and performance parts built for US drivers and builders. We cover <strong>Japanese, American, and British</strong> cars and trucks, plus <strong>electric vehicles</strong> and <strong>motorcycles</strong>. We ship across the continental United States, with international delivery available.</p>
+<p>Welcome to <strong>Supreme Autoparts</strong> — aftermarket and performance parts for drivers and builders. We cover <strong>most makes</strong> of cars and trucks, plus <strong>electric vehicles</strong> and <strong>motorcycles</strong>. We ship worldwide.</p>
 <p>Whether you drive a JDM daily, a US truck, a UK import, an EV, or a bike, we aim to help you find the right part. If something is not listed online, contact us — odds are we can source it.</p>
 <p>Thanks for reading. We look forward to getting quality parts to you soon.</p>
 <p><em>{$site}</em> · <a href="mailto:{$email}">{$email}</a></p>
@@ -313,7 +313,7 @@ HTML,
         'fitment-guide' => [
             'title'   => 'Fitment Guide',
             'content' => <<<HTML
-<p>Check fitment before you order. Use this guide before you click buy — whether you run a <strong>Japanese</strong>, <strong>US</strong>, or <strong>UK</strong> car, an <strong>EV</strong>, a motorcycle, or a truck/SUV in <strong>Kenya</strong>.</p>
+<p>Check fitment before you order. Use this guide before you click buy — whether you run a car, an <strong>EV</strong>, a motorcycle, or a truck/SUV.</p>
 <h2>Match these fields</h2>
 <ol>
 <li><strong>Year</strong> — cab/chassis changes mid-generation; do not assume “close enough.”</li>

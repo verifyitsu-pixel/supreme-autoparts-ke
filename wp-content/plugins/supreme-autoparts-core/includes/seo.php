@@ -837,20 +837,20 @@ function sa_seo_builtin_faqs(): array
         'fitment-guide' => [
             [
                 'q' => 'How do I confirm a part fits my vehicle?',
-                'a' => 'Match year, make, model, and engine/trim notes on the product title and description. US-spec fitment data is common for trucks and performance builds. If unsure, send us the VIN or exact trim before ordering.',
+                'a' => 'Match year, make, model, and engine/trim notes on the product title and description. If unsure, send us the VIN or exact trim before ordering.',
             ],
             [
                 'q' => 'Are these parts OEM or aftermarket?',
                 'a' => 'We sell aftermarket and performance parts from brands stocked in the catalog (for example suspension, brakes, wheels). Brand and part number are listed on the product page when available.',
             ],
             [
-                'q' => 'I drive in Kenya on a US-spec or import vehicle — will parts fit?',
-                'a' => 'Many popular trucks and SUVs in Kenya share US or global platforms. Confirm year/make/model carefully; contact ' . $email . ' with your vehicle details if the listing is unclear.',
+                'q' => 'I drive an imported vehicle. Will parts fit?',
+                'a' => 'Many popular trucks and SUVs share global platforms. Confirm year/make/model carefully; contact ' . $email . ' with your vehicle details if the listing is unclear.',
             ],
         ],
         'auto-parts-kenya' => [
             [
-                'q' => 'Can I buy US-spec auto parts and have them shipped to Kenya?',
+                'q' => 'Can I order auto parts online and have them shipped to me?',
                 'a' => 'Yes. Shop online, complete checkout, and we arrange shipping per the live Shipping Policy. Local support is available on WhatsApp - use the Chat on WhatsApp button on our site.',
             ],
             [
@@ -864,7 +864,7 @@ function sa_seo_builtin_faqs(): array
                 'a' => 'Browse suspension, brakes, wheels, tires, lighting, drivetrain, exhaust, and exterior accessories — including popular performance brands for trucks and SUVs.',
             ],
             [
-                'q' => 'Do you ship performance parts within the United States?',
+                'q' => 'Do you ship performance parts to my address?',
                 'a' => 'Checkout supports online payment for customers we ship to. Confirm shipping options and rates on the cart/checkout pages for your address.',
             ],
         ],
@@ -1087,7 +1087,7 @@ function sa_seo_seed_page_meta(): void
         ],
         'fitment-guide' => [
             'title' => 'Vehicle Fitment Guide | Year / Make / Model | Supreme Autoparts',
-            'desc'  => 'Confirm year, make and model before you buy, with tips for Japanese and other imported cars. Send us your VIN if you are unsure.',
+            'desc'  => 'Confirm year, make and model before you buy, with tips for imported cars. Send us your VIN if you are unsure.',
         ],
         'auto-parts-kenya' => [
             'title' => 'Buy Car Parts in Kenya | Delivery to All 47 Counties | Supreme Autoparts',
