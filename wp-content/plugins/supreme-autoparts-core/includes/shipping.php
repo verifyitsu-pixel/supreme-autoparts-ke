@@ -87,6 +87,28 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
     return $rates;
 }, 50, 2);
 
+/* Best-first ordering for Kenya: cheapest first, ties broken by the faster
+ * option (free local delivery < Super Metro same-day < Fargo < other couriers < pickup).
+ * WooCommerce preselects the first rate, so this auto-selects the best option. */
+add_filter('woocommerce_package_rates', static function ($rates, $package) {
+    $cc = strtoupper((string) ($package['destination']['country'] ?? ''));
+    if ($cc !== 'KE' || !is_array($rates) || count($rates) < 2) {
+        return $rates;
+    }
+    $rank = ['sa_nairobi_free' => 0, 'sa_super_metro' => 1, 'sa_fargo' => 2, 'sa_g4s' => 3, 'sa_speedaf' => 4, 'local_pickup' => 5];
+    uasort($rates, static function ($a, $b) use ($rank): int {
+        $ca = is_object($a) && method_exists($a, 'get_cost') ? (float) $a->get_cost() : 0.0;
+        $cb = is_object($b) && method_exists($b, 'get_cost') ? (float) $b->get_cost() : 0.0;
+        if (abs($ca - $cb) > 0.0001) {
+            return $ca <=> $cb;
+        }
+        $ra = $rank[is_object($a) && method_exists($a, 'get_method_id') ? $a->get_method_id() : ''] ?? 9;
+        $rb = $rank[is_object($b) && method_exists($b, 'get_method_id') ? $b->get_method_id() : ''] ?? 9;
+        return $ra <=> $rb;
+    });
+    return $rates;
+}, 120, 2);
+
 /** Current delivery policy: Kenya uses its calculated couriers, including Nairobi.
  * No zone/options migration is needed: this final gate also overrides old cached configuration.
  */

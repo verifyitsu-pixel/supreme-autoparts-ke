@@ -563,6 +563,15 @@ add_action('woocommerce_single_product_summary', static function (): void {
     $county = function_exists('sa_fargo_county_name') ? (sa_fargo_county_name($state) ?: 'Nairobi') : 'Nairobi';
     $lead = sa_ff_lead_days($product);
     $pk = sa_pk_first_label($lead);
-    echo '<div class="sa-ff-pdp"><div><strong>Delivery to ' . esc_html($county) . '</strong><span>Fargo Courier: ' . esc_html(sa_ff_fargo_eta($state, $city, $lead)) . '</span>'
-        . '<span>' . (function_exists('sa_sm_serves_county') && sa_sm_serves_county($state) ? 'Super Metro: flat KES 250, collect at their stage in ' . esc_html((sa_sm_destination($state, $city)['town']) ?? $county) . '. ' : '') . 'Store pickup: readiness will be confirmed after your order is checked.</span>' . '<small>Estimates, not guaranteed. Change your county at checkout.</small></div></div>';
+    $freeLocal = function_exists('sa_local_free_delivery_area') && sa_local_free_delivery_area(['country' => 'KE', 'state' => $state, 'city' => $city]);
+    if ($freeLocal) {
+        $bestLine = 'Free local delivery: ' . sa_ff_fargo_eta($state, $city, $lead);
+    } elseif (function_exists('sa_sm_serves_county') && sa_sm_serves_county($state)) {
+        $smDest = function_exists('sa_sm_destination') ? sa_sm_destination($state, $city) : null;
+        $bestLine = 'Super Metro: flat KES 250, collect at their ' . ($smDest['town'] ?? $county) . ' stage. Same day when dropped before noon';
+    } else {
+        $bestLine = 'Fargo Courier: ' . sa_ff_fargo_eta($state, $city, $lead);
+    }
+    echo '<div class="sa-ff-pdp"><div><strong>Delivery to ' . esc_html($county) . '</strong><span>' . esc_html($bestLine) . '</span>'
+        . '<span>Store pickup and other options shown at checkout.</span>' . '<small>Estimates, not guaranteed. Change your county at checkout.</small></div></div>';
 }, 34);
