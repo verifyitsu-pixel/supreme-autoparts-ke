@@ -83,3 +83,8 @@ fetch(api+'?ids='+ids.join(','),{credentials:'same-origin'}).then(function(r){re
 </script>
     <?php
 }, 6);
+
+/* Prices are never underlined in order emails either; the old price keeps its strike-through. */
+add_filter('woocommerce_email_styles', static function ($css) {
+    return (string) $css . ' ins,ins .amount{text-decoration:none !important;}';
+}, 99);
