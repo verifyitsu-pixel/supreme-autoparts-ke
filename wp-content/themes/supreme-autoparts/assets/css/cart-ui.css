@@ -515,3 +515,5 @@ form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
 @media(max-width:640px){.sa-variant-pills{max-width:none}}
 .woocommerce div.product .woocommerce-variation-price,.woocommerce div.product .woocommerce-variation-price .price{margin:0 0 1rem}
 .woocommerce div.product .woocommerce-variation-price .price,.woocommerce div.product .woocommerce-variation-price .price .amount,.woocommerce div.product .woocommerce-variation-price .price bdi{color:#191919!important;font-size:1.65rem!important;font-weight:700!important;line-height:1.25}
+.sa-ship-badge{display:inline-block;width:max-content;margin-top:6px;padding:2px 8px;font-size:11px;font-weight:600;line-height:1.4;letter-spacing:.02em;color:#0a7a33;background:#e6f4ea;border-radius:999px;white-space:nowrap}
+@media(max-width:767px){.sa-checkout-refreshed #shipping_method li label{grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important}.sa-checkout-refreshed #shipping_method .sa-ship__price{grid-column:3;grid-row:1;justify-self:end!important;align-self:start}.sa-checkout-refreshed #shipping_method .sa-ship__name{grid-column:2;grid-row:1}}

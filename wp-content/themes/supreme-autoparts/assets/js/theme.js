@@ -516,7 +516,7 @@
       var chg=document.createElement('button');chg.type='button';chg.className='sa-ship-change';chg.textContent='Change';chg.hidden=couriers.length<2;
       chg.addEventListener('click',function(){collapsed=!collapsed;chg.textContent=collapsed?'Change':'Hide other options';show(curPickup,false);});
       lists[0].after(chg);
-      if(couriers[0]){var fl=couriers[0].querySelector('label');if(fl&&!fl.querySelector('.sa-ship-badge')){var bg=document.createElement('small');bg.className='sa-ship-badge';bg.textContent='Best option';fl.appendChild(bg);}}
+      if(couriers[0]){var fn=couriers[0].querySelector('.sa-ship__name');if(fn&&!fn.querySelector('.sa-ship-badge')){var bg=document.createElement('small');bg.className='sa-ship-badge';bg.textContent='Best option';fn.appendChild(bg);}}
       var card=document.querySelector('[data-sa-checkout-panel="contact"]'),old=document.querySelector('.sa-fulfilment-tabs');if(old)old.remove();buttons.classList.add('sa-fulfilment-tabs');buttons.dataset.pkAddr=pkAddr.replace(/Ground floor,\s*/i,'');var oldNote=document.querySelector('.sa-fulfilment-note');if(oldNote)oldNote.remove();var fnote=document.createElement('p');fnote.className='sa-fulfilment-note';fnote.setAttribute('aria-live','polite');if(card)card.insertBefore(buttons,card.firstChild);else container.insertBefore(buttons,container.firstChild);buttons.after(fnote);show(!!(chosen&&chosen.dataset.saPickup),false);
     }
     function moveFinal(fresh){
