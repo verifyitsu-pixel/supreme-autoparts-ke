@@ -43,7 +43,7 @@ add_action('woocommerce_before_shop_loop', static function (): void {
     $url = $on ? remove_query_arg(['instock', 'paged']) : add_query_arg('instock', '1', remove_query_arg('paged'));
     ?>
 <div class="sa-shopx">
-  <div class="sa-shopx__chips"><a class="sa-chip<?php echo $on ? ' is-on' : ''; ?>" href="<?php echo esc_url($url); ?>" aria-pressed="<?php echo $on ? 'true' : 'false'; ?>"><?php esc_html_e('In stock', 'supreme-autoparts'); ?></a></div>
+  <?php if (!$on) : /* when on, the active-filter chip above already shows it with an x */ ?><div class="sa-shopx__chips"><a class="sa-chip" href="<?php echo esc_url($url); ?>" aria-pressed="<?php echo $on ? 'true' : 'false'; ?>"><?php esc_html_e('In stock', 'supreme-autoparts'); ?></a></div><?php endif; ?>
   <section class="sa-rv" data-sa-rv hidden aria-label="<?php esc_attr_e('Recently viewed', 'supreme-autoparts'); ?>">
     <h2 class="sa-rv__h"><?php esc_html_e('Recently viewed', 'supreme-autoparts'); ?></h2>
     <ul class="sa-rv__list"></ul>
