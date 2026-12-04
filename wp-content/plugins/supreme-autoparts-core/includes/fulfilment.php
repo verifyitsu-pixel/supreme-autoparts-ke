@@ -541,13 +541,31 @@ add_action('sa_pk_reminders', static function (): void {
 /* =========================================================
  * Product page estimate (county remembered from the customer, default Nairobi)
  * ======================================================= */
+/** Date range only ("Tue 8 – Wed 9 Dec") for a country, same working-day maths as the estimate; '' when unknown. */
+function sa_ff_delivery_range_only(string $country, int $lead = 0): string
+{
+    $country = strtoupper($country);
+    if (!in_array($country, ['KE', 'US'], true)) {
+        return '';
+    }
+    $origin = sa_ff_delivery_origin($country, null);
+    if (!$origin) {
+        return '';
+    }
+    $ready = $lead > 0 ? sa_ff_delivery_add_workdays($origin, $lead) : $origin;
+    return sa_ff_range_label(sa_ff_delivery_add_workdays($ready, 1), sa_ff_delivery_add_workdays($ready, $country === 'US' ? 3 : 2));
+}
+
 add_action('woocommerce_single_product_summary', static function (): void {
     global $product;
     if (!$product instanceof WC_Product || !$product->needs_shipping() || !function_exists('WC') || !WC()->customer) {
         return;
     }
+    $row = static function (string $k, string $v, string $extra = ''): string {
+        return '<div class="sa-ff-row"><dt>' . esc_html($k) . '</dt><dd>' . $v . $extra . '</dd></div>';
+    };
     if (sa_ff_unknown_special_order($product)) {
-        echo '<div class="sa-ff-pdp"><div><strong>' . esc_html(sa_ff_unknown_order_label([['data'=>$product]])) . '</strong><span>Delivery and collection dates are not confirmed.</span></div></div>';
+        echo '<div class="sa-ff-pdp"><dl>' . $row('Delivery', esc_html(sa_ff_unknown_order_label([['data' => $product]])), '') . '</dl></div>';
         return;
     }
     $c = WC()->customer;
@@ -555,23 +573,53 @@ add_action('woocommerce_single_product_summary', static function (): void {
     if ($country === '' && class_exists('WC_Geolocation')) {
         $country = (string) (WC_Geolocation::geolocate_ip()['country'] ?? '');
     }
-    if ($country !== 'KE') {
-        return;
-    }
-    $state = $c->get_shipping_state() ?: $c->get_billing_state() ?: 'KE30';
-    $city = $c->get_shipping_city() ?: $c->get_billing_city() ?: 'Nairobi';
-    $county = function_exists('sa_fargo_county_name') ? (sa_fargo_county_name($state) ?: 'Nairobi') : 'Nairobi';
+    $country = strtoupper((string) $country);
     $lead = sa_ff_lead_days($product);
-    $pk = sa_pk_first_label($lead);
-    $freeLocal = function_exists('sa_local_free_delivery_area') && sa_local_free_delivery_area(['country' => 'KE', 'state' => $state, 'city' => $city]);
-    if ($freeLocal) {
-        $bestLine = 'Free local delivery: ' . sa_ff_fargo_eta($state, $city, $lead);
-    } elseif (function_exists('sa_sm_serves_county') && sa_sm_serves_county($state)) {
-        $smDest = function_exists('sa_sm_destination') ? sa_sm_destination($state, $city) : null;
-        $bestLine = 'Super Metro: flat KES 250, collect at their ' . ($smDest['town'] ?? $county) . ' stage. Same day when dropped before noon';
+    $change = ' <a class="sa-ff-change" href="' . esc_url(wc_get_checkout_url()) . '">Change</a>';
+    $rows = '';
+    $pay = ['Card', 'Apple Pay', 'Google Pay'];
+    if ($country === 'KE') {
+        $state = $c->get_shipping_state() ?: $c->get_billing_state() ?: 'KE30';
+        $city = $c->get_shipping_city() ?: $c->get_billing_city() ?: 'Nairobi';
+        $county = function_exists('sa_fargo_county_name') ? (sa_fargo_county_name($state) ?: 'Nairobi') : 'Nairobi';
+        $range = sa_ff_delivery_range_only('KE', $lead);
+        $freeLocal = function_exists('sa_local_free_delivery_area') && sa_local_free_delivery_area(['country' => 'KE', 'state' => $state, 'city' => $city]);
+        $when = $range !== '' ? 'Estimated ' . $range : 'Date shown at checkout';
+        if ($freeLocal) {
+            $rows .= $row('Shipping', '<strong>Free</strong>');
+            $rows .= $row('Delivery', esc_html($when . ' to ' . $county), $change);
+        } elseif (function_exists('sa_sm_serves_county') && sa_sm_serves_county($state)) {
+            $smDest = function_exists('sa_sm_destination') ? sa_sm_destination($state, $city) : null;
+            $rows .= $row('Shipping', '<strong>KES 250</strong> flat');
+            $rows .= $row('Delivery', esc_html('Collect at ' . ($smDest['town'] ?? $county) . ' stage'), $change);
+        } else {
+            $fee = '';
+            if (function_exists('sa_fargo_destination') && function_exists('sa_fargo_fee_kes')) {
+                $dest = sa_fargo_destination($state, $city);
+                if (is_array($dest) && isset($dest['kes'], $dest['excess'])) {
+                    $fee = 'KES ' . number_format(sa_fargo_fee_kes($dest, sa_fargo_item_kg($product)));
+                }
+            }
+            $rows .= $row('Shipping', $fee !== '' ? '<strong>' . esc_html($fee) . '</strong>' : 'Calculated at checkout');
+            $rows .= $row('Delivery', esc_html($when . ' to ' . $county), $change);
+        }
+        if (sa_pk_first_label($lead) !== '') {
+            $rows .= $row('Pickup', '<strong>Free</strong> store pickup in Nairobi');
+        }
+        $pay[] = 'M-Pesa';
+    } elseif ($country === 'US') {
+        $range = sa_ff_delivery_range_only('US', $lead);
+        $rows .= $row('Shipping', '<strong>Free</strong>');
+        $rows .= $row('Delivery', esc_html($range !== '' ? 'Estimated ' . $range : 'Date shown at checkout'), $change);
     } else {
-        $bestLine = 'Fargo Courier: ' . sa_ff_fargo_eta($state, $city, $lead);
+        $rows .= $row('Shipping', 'Calculated at checkout');
+        $rows .= $row('Delivery', 'Estimate shown at checkout', $change);
     }
-    echo '<div class="sa-ff-pdp"><div><strong>Delivery to ' . esc_html($county) . '</strong><span>' . esc_html($bestLine) . '</span>'
-        . '<span>Store pickup and other options shown at checkout.</span>' . '<small>Estimates, not guaranteed. Change your county at checkout.</small></div></div>';
+    $rows .= $row('Returns', '15 days');
+    $chips = '';
+    foreach ($pay as $m) {
+        $chips .= '<span class="sa-ff-chip">' . esc_html($m) . '</span>';
+    }
+    $rows .= $row('Payments', '<span class="sa-ff-chips">' . $chips . '</span>');
+    echo '<div class="sa-ff-pdp"><dl>' . $rows . '</dl></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }, 34);
