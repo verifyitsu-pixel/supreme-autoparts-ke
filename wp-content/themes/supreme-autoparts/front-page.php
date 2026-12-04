@@ -73,17 +73,14 @@ if (!$sa_is_ke) {
 <section class="sa-ed-sec sa-sw" aria-labelledby="sa-sw-h">
   <div class="sa-container">
     <div class="sa-ed-head"><h2 id="sa-sw-h">Software and diagnostics</h2><a href="<?php echo esc_url(home_url('/pricing/#automotive-software')); ?>">See prices &rarr;</a></div>
-    <nav class="sa-ed-svc sa-sw__list" aria-label="Software and diagnostics services">
+    <nav class="sa-sw__list" aria-label="Software and diagnostics services">
       <?php foreach ([
         ['ECU programming', 'Flash, clone or replace an ECU.'],
         ['Vehicle coding', 'Switch on options your car already supports.'],
         ['Software updates', 'Current module software for your make.'],
         ['Diagnostics', 'Read faults on every module and tell you what we find.'],
       ] as $sw) : ?>
-        <a class="sa-ed-svc__item" href="<?php echo esc_url(home_url('/pricing/#automotive-software')); ?>">
-          <span class="sa-ed-svc__t"><strong><?php echo esc_html($sw[0]); ?></strong><small><?php echo esc_html($sw[1]); ?></small></span>
-          <i aria-hidden="true">&rarr;</i>
-        </a>
+        <a class="sa-sw__item" href="<?php echo esc_url(home_url('/pricing/#automotive-software')); ?>"><strong><?php echo esc_html($sw[0]); ?></strong><span><?php echo esc_html($sw[1]); ?></span></a>
       <?php endforeach; ?>
     </nav>
     <p class="sa-sw__note">We check your vehicle first and quote before any work starts.</p>

@@ -334,5 +334,9 @@ ins,ins .amount,.price ins,.price ins *,[class*="price"] ins,[class*="price"] in
 html,body{max-width:100%}
 
 .sa-sw__note{margin:var(--sa-b-s3) 0 0;font-size:var(--sa-b-t-4);color:var(--sa-b-surface-3)}
-.sa-sw__list.sa-ed-svc{grid-template-columns:repeat(4,1fr)}
-@media(max-width:700px){.sa-sw__list.sa-ed-svc{grid-template-columns:repeat(2,1fr)}}
+.sa-sw__list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--sa-b-s3)}
+.sa-sw__item{display:block;padding:var(--sa-b-s4);background:var(--sa-b-surface-1);border:1px solid var(--sa-b-line);border-radius:var(--sa-b-r-md);color:var(--sa-b-surface-3);text-decoration:none}
+.sa-sw__item strong{display:block;font-size:var(--sa-b-t-4);font-weight:700;margin-bottom:var(--sa-b-s1)}
+.sa-sw__item span{display:block;font-size:var(--sa-b-t-5);line-height:1.4;color:var(--sa-b-neutral)}
+.sa-sw__item:hover strong{text-decoration:underline}
+@media(max-width:700px){.sa-sw__list{grid-template-columns:repeat(2,minmax(0,1fr))}}
