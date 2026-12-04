@@ -800,8 +800,11 @@ add_action('wp_footer', static function (): void {
     ?>
 <div class="sa-sticky" id="sa-sticky" hidden><div class="sa-sticky__price"><?php echo wp_kses_post($product->get_price_html()); ?></div><button type="button" class="sa-sticky__btn">Add to cart</button></div>
 <script>
-(function(){var bar=document.getElementById('sa-sticky'),btn=document.querySelector('.single_add_to_cart_button');if(!bar||!btn||!('IntersectionObserver' in window))return;
-new IntersectionObserver(function(e){var out=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;bar.hidden=!out;document.body.classList.toggle('sa-has-sticky',out)}).observe(btn);
+(function(){var bar=document.getElementById('sa-sticky'),btn=document.querySelector('.single_add_to_cart_button'),ft=document.querySelector('.sa-foot--full,.sa-foot'),out=false,fin=false;if(!bar||!btn||!('IntersectionObserver' in window))return;
+document.body.classList.add('sa-has-pdp-bar');document.documentElement.style.setProperty('--sa-sticky-h','72px');
+function up(){var show=out&&!fin;bar.hidden=!show;document.body.classList.toggle('sa-has-sticky',show)}
+new IntersectionObserver(function(e){out=!e[0].isIntersecting&&e[0].boundingClientRect.top<0;up()}).observe(btn);
+if(ft)new IntersectionObserver(function(e){fin=e[0].isIntersecting;up()}).observe(ft);
 bar.querySelector('button').addEventListener('click',function(){btn.click()});})();
 </script>
     <?php
@@ -821,6 +824,20 @@ function up(){var m=list.scrollWidth>list.clientWidth+4;p.classList.toggle('is-o
 list.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);setTimeout(up,300);setTimeout(up,1500)}
 function scan(){document.querySelectorAll('.sa-reco__list,.related ul.products,.sa-pdp-more__row').forEach(wire)}
 scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});})();
+</script>
+    <?php
+}, 61);
+
+
+/* Round back-to-top button on long pages. */
+add_action('wp_footer', static function (): void {
+    if (function_exists('is_checkout') && (is_checkout() || is_cart())) {
+        return;
+    }
+    ?>
+<button type="button" class="sa-totop" id="sa-totop" hidden aria-label="Back to top"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg></button>
+<script>
+(function(){var b=document.getElementById('sa-totop');if(!b)return;function t(){b.hidden=window.scrollY<(window.innerHeight*2)}window.addEventListener('scroll',t,{passive:true});t();b.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})})})();
 </script>
     <?php
 }, 61);
