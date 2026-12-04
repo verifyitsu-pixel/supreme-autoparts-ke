@@ -78,6 +78,60 @@ if (!preg_match('/^[A-Z]{2}$/', $sa_pc_cc) || $sa_pc_cc === 'XX' || $sa_pc_cc ==
     }
 }
 
+// Cookie-less visitors (first visit, crawlers) used to land in the never-served XX
+// bucket, so every one of them paid a full PHP render. Two safe fallbacks:
+// 1) verified-by-UA search crawlers render as US (their IPs resolve to US in the
+//    geo detector), so they share the US bucket; they ignore cookies.
+// 2) a human whose IP the geo detector already resolved (12h transient in
+//    wp_options) is filed under that country, exactly as the detector would.
+$sa_pc_ip = '';
+$sa_pc_is_bot = false;
+$sa_pc_ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+if ($sa_pc_cc === 'XX') {
+    if (preg_match('~Googlebot|AdsBot-Google|Mediapartners-Google|Google-InspectionTool|GoogleOther|bingbot|BingPreview|DuckDuckBot~i', $sa_pc_ua)) {
+        $sa_pc_cc = 'US';
+        $sa_pc_is_bot = true;
+    } else {
+        foreach ([$_SERVER['HTTP_CF_CONNECTING_IP'] ?? '', $_SERVER['HTTP_X_FORWARDED_FOR'] ?? '', $_SERVER['REMOTE_ADDR'] ?? ''] as $sa_pc_raw) {
+            if (!is_string($sa_pc_raw) || $sa_pc_raw === '') {
+                continue;
+            }
+            foreach (array_map('trim', explode(',', $sa_pc_raw)) as $sa_pc_part) {
+                if (filter_var($sa_pc_part, FILTER_VALIDATE_IP)) {
+                    $sa_pc_ip = $sa_pc_part;
+                    break 2;
+                }
+            }
+        }
+        if ($sa_pc_ip !== '' && defined('DB_HOST') && function_exists('mysqli_init')) {
+            try {
+                $sa_pc_db = mysqli_init();
+                $sa_pc_db->options(MYSQLI_OPT_CONNECT_TIMEOUT, 1);
+                if (@$sa_pc_db->real_connect(DB_HOST, DB_USER, DB_PASSWORD, DB_NAME)) {
+                    $sa_pc_tp = isset($table_prefix) ? (string) $table_prefix : 'wp_';
+                    $sa_pc_k  = md5($sa_pc_ip);
+                    $sa_pc_n1 = $sa_pc_db->real_escape_string('_transient_sa_geo_ip_' . $sa_pc_k);
+                    $sa_pc_n2 = $sa_pc_db->real_escape_string('_transient_timeout_sa_geo_ip_' . $sa_pc_k);
+                    $sa_pc_r  = $sa_pc_db->query("SELECT option_name, option_value FROM `" . preg_replace('/[^A-Za-z0-9_]/', '', $sa_pc_tp) . "options` WHERE option_name IN ('$sa_pc_n1','$sa_pc_n2')");
+                    $sa_pc_v = ''; $sa_pc_t = 0;
+                    if ($sa_pc_r) {
+                        while ($sa_pc_row = $sa_pc_r->fetch_row()) {
+                            if ($sa_pc_row[0] === '_transient_sa_geo_ip_' . $sa_pc_k) { $sa_pc_v = (string) $sa_pc_row[1]; }
+                            else { $sa_pc_t = (int) $sa_pc_row[1]; }
+                        }
+                    }
+                    $sa_pc_db->close();
+                    if ($sa_pc_t > time() && preg_match('/^[A-Z]{2}$/', $sa_pc_v) && $sa_pc_v !== 'XX' && $sa_pc_v !== 'T1') {
+                        $sa_pc_cc = $sa_pc_v;
+                    }
+                }
+            } catch (\Throwable $sa_pc_e) {
+                // fall through to a normal render
+            }
+        }
+    }
+}
+
 $sa_pc_host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? 'unknown'));
 $sa_pc_dir  = (defined('SA_PAGE_CACHE_DIR') ? SA_PAGE_CACHE_DIR : WP_CONTENT_DIR . '/cache') . '/sa-page';
 $sa_pc_key  = $sa_pc_host . '|' . $sa_pc_cc . '|' . $sa_pc_path . '|' . http_build_query($sa_pc_query);
@@ -93,6 +147,17 @@ if ($sa_pc_cc !== 'XX' && is_file($sa_pc_file) && filemtime($sa_pc_file) + $sa_p
     if ($sa_pc_body !== false && $sa_pc_body !== '') {
         header('Content-Type: text/html; charset=UTF-8');
         header('X-SA-Cache: HIT age=' . (time() - filemtime($sa_pc_file)));
+        if (!$sa_pc_is_bot) {
+            $sa_pc_secure = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+            if (!isset($_COOKIE['sm_wid']) || !preg_match('/^[A-Za-z0-9]{16,64}$/', (string) $_COOKIE['sm_wid'])) {
+                setcookie('sm_wid', substr(str_replace(['+', '/', '='], '', base64_encode(random_bytes(24))), 0, 24), ['expires' => time() + 365 * 86400, 'path' => '/', 'secure' => $sa_pc_secure, 'httponly' => true]);
+            }
+            if ($sa_pc_ip !== '' && !isset($_COOKIE['sa_geo_cc'])) {
+                $sa_pc_o = ['expires' => time() + 7200, 'path' => '/', 'secure' => $sa_pc_secure, 'httponly' => true, 'samesite' => 'Lax'];
+                setcookie('sa_geo_cc', $sa_pc_cc, $sa_pc_o);
+                setcookie('sa_geo_ip', substr(hash('sha256', 'sa-geo|' . $sa_pc_ip), 0, 12), $sa_pc_o);
+            }
+        }
         header('Vary: CF-IPCountry, X-Country-Code');
         if ($sa_pc_method === 'HEAD') {
             header('Content-Length: ' . strlen($sa_pc_body));
@@ -117,7 +182,7 @@ ob_start(static function (string $sa_pc_html) use ($sa_pc_file, $sa_pc_dir, $sa_
                     $sa_pc_set_cc = strtoupper($sa_pc_m[1]);
                     continue;
                 }
-                if (stripos($sa_pc_h, 'Set-Cookie: sa_geo_ip=') === 0) {
+                if (stripos($sa_pc_h, 'Set-Cookie: sa_geo_ip=') === 0 || stripos($sa_pc_h, 'Set-Cookie: sm_wid=') === 0) {
                     continue;
                 }
                 $sa_pc_store = false;
