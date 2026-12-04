@@ -954,8 +954,8 @@ function sa_theme_themed_ids(int $pid, string $kind): array
         return [];
     }
     $base = [
-        'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids', 'no_found_rows' => true, 'posts_per_page' => 80,
-        'post__not_in' => [$pid], 'meta_query' => [['key' => '_stock_status', 'value' => 'instock'], ['key' => '_thumbnail_id', 'compare' => 'EXISTS']],
+        'post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids', 'no_found_rows' => true, 'posts_per_page' => 150,
+        'post__not_in' => [$pid], 'meta_query' => [['key' => '_stock_status', 'value' => 'instock']],
     ];
     $br = sa_theme_row_brand($product);
     $terms = get_the_terms($pid, 'product_cat');
@@ -968,7 +968,7 @@ function sa_theme_themed_ids(int $pid, string $kind): array
         $ids = array_map('intval', $q->posts);
         $ids = array_merge($ids, array_slice(sa_theme_more_pool($pid), 0, 40));
     } elseif ($kind === 'brands' && $spec instanceof WP_Term) {
-        $q = new WP_Query($base + ['orderby' => 'rand', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$spec->term_id], 'include_children' => true]]]);
+        $q = new WP_Query($base + ['orderby' => 'date', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$spec->term_id], 'include_children' => false]]]);
         $seen = [];
         $mine = $br instanceof WP_Term ? strtolower($br->name) : '';
         foreach ($q->posts as $i) {
@@ -993,7 +993,7 @@ function sa_theme_themed_ids(int $pid, string $kind): array
             $ids[] = $i;
         }
     } elseif ($kind === 'samecat' && $spec instanceof WP_Term) {
-        $q = new WP_Query($base + ['orderby' => 'date', 'order' => 'DESC', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$spec->term_id], 'include_children' => true]]]);
+        $q = new WP_Query($base + ['orderby' => 'date', 'order' => 'DESC', 'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$spec->term_id], 'include_children' => false]]]);
         $ids = array_map('intval', $q->posts);
     }
     $ids = sa_theme_row_clean($ids, $pid, 40);
