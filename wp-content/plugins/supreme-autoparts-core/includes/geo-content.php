@@ -210,7 +210,9 @@ add_action('template_redirect', static function (): void {
     $slug = (string) get_query_var('sa_svc'); $svc = sa_svc_catalog()[$slug] ?? null;
     if (!$svc) { return; }
     global $wp_query; $wp_query->is_404 = false; $wp_query->is_page = true; status_header(200);
-    add_filter('pre_get_document_title', static fn () => $svc['name'] . ' | Supreme Autoparts', 99);
+    $sa_ov = function_exists('sa_seo_service_override') ? sa_seo_service_override($slug) : null;
+    $sa_t = $sa_ov !== null ? $sa_ov[0] : $svc['name'];
+    add_filter('pre_get_document_title', static fn () => $sa_t . ' | Supreme Autoparts', 99);
     get_header();
     echo '<main class="sa-journey sa-container"><nav class="sa-svc-crumbs"><a href="' . esc_url(home_url('/pricing/')) . '">Service pricing</a> / ' . esc_html($svc['name']) . '</nav><div class="sa-journey-grid"><article><p class="sa-ed-kicker">Supreme Autoparts · Nairobi garage</p><h1>' . esc_html($svc['name']) . '</h1><p class="sa-journey-lead">' . esc_html($svc['summary']) . '</p><div class="sa-journey-mobile-summary">' . sa_gc_journey_summary($slug) . '<a class="sa-card-button sa-journey-book" href="' . esc_url(sa_svc_book_url($slug)) . '">' . (!empty($svc['assessment']) ? 'Book an assessment' : 'Book this service') . '</a></div><section class="sa-journey-panel"><h2>What is included</h2><ul>';
     foreach ($svc['includes'] as $item) { echo '<li>' . esc_html($item) . '</li>'; }
