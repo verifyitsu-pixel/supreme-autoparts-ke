@@ -897,7 +897,7 @@ function sa_theme_lazy_row_ids(int $pid, string $kind): array
     if (!$product instanceof WC_Product) {
         return [];
     }
-    $tk = 'sa_lazy2_' . $kind . '_' . $pid;
+    $tk = 'sa_lazy3_' . $kind . '_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -933,7 +933,15 @@ function sa_theme_lazy_row_ids(int $pid, string $kind): array
             }
             $args['tax_query'] = [['taxonomy' => $br->taxonomy, 'field' => 'term_id', 'terms' => [$br->term_id]]];
         } else {
-            $args['tax_query'] = [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $cats, 'include_children' => false]];
+            // Most specific category first (smallest count), never the brand category; keeps the row on the same kind of part.
+            $br = sa_theme_row_brand($product);
+            $terms = get_the_terms($pid, 'product_cat');
+            $terms = is_array($terms) ? array_filter($terms, static fn ($t) => !($br instanceof WP_Term && $t->term_id === $br->term_id) && $t->count >= 3) : [];
+            usort($terms, static fn ($a, $b) => $a->count <=> $b->count);
+            if ($terms === []) {
+                return [];
+            }
+            $args['tax_query'] = [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => [$terms[0]->term_id], 'include_children' => false]];
         }
         $top = new WP_Query($args + ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC']);
         $found = array_map('intval', $top->posts);
@@ -1031,8 +1039,8 @@ add_action('rest_api_init', static function (): void {
                 $map[$x][$y] = (int) ($map[$x][$y] ?? 0) + 1;
             }
             update_option('sa_coview_pairs', $map, false);
-            delete_transient('sa_lazy2_coviewed_' . $a);
-            delete_transient('sa_lazy2_coviewed_' . $b);
+            delete_transient('sa_lazy3_coviewed_' . $a);
+            delete_transient('sa_lazy3_coviewed_' . $b);
             return new WP_REST_Response(['ok' => true], 200);
         },
     ]);
