@@ -1402,9 +1402,22 @@ function sa_theme_home_pool(string $kind, string $dept = ''): array
         $sql = "SELECT p.ID {$join} {$where} ORDER BY RAND() LIMIT 700";
     }
     $ids = array_map('intval', (array) $wpdb->get_col($sql)); // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
-    set_transient($tk, $ids, $ids === [] ? 300 : 30 * MINUTE_IN_SECONDS);
+    set_transient($tk, $ids, $ids === [] ? 300 : 6 * HOUR_IN_SECONDS);
     return $ids;
 }
+
+/* Rebuild the home pools hourly in the background so no shopper ever waits for a cold build (each takes 3 to 15 seconds). */
+add_action('sa_home_pool_warm', static function (): void {
+    foreach (sa_theme_home_rows_def() as [, $pk, $dept]) {
+        delete_transient('sa_homepool2_' . $pk . '_' . $dept);
+        sa_theme_home_pool($pk, $dept);
+    }
+});
+add_action('init', static function (): void {
+    if (!wp_next_scheduled('sa_home_pool_warm')) {
+        wp_schedule_event(time() + 3000, 'hourly', 'sa_home_pool_warm');
+    }
+});
 
 function sa_theme_home_rows_def(): array
 {
