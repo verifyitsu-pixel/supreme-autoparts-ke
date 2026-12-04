@@ -475,3 +475,16 @@ body:has(.sa-purchase-header) .woocommerce-message[hidden]{display:none!importan
 /* Store pickup needs no delivery address: hide those rows (kept in the form, values untouched). */
 form.checkout.sa-pickup-mode #billing_country_field,form.checkout.sa-pickup-mode #billing_address_1_field,form.checkout.sa-pickup-mode #billing_address_2_field,form.checkout.sa-pickup-mode #billing_city_field,form.checkout.sa-pickup-mode #billing_state_field,form.checkout.sa-pickup-mode #billing_postcode_field,form.checkout.sa-pickup-mode .woocommerce-shipping-fields,form.checkout.sa-pickup-mode .sa-addr-suggest,form.checkout.sa-pickup-mode .sa-addr-hint{display:none!important}
 form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
+/* Phone: plain stacked radio rows, no fill, no heavy boxes. */
+@media(max-width:640px){
+.sa-checkout-onepage .sa-fulfilment-tabs,.sa-checkout-refreshed .sa-fulfilment-tabs{display:block!important;margin:0 16px 16px!important;border:1px solid #c4c7ce!important;border-radius:6px!important;overflow:hidden}
+.sa-fulfilment-tabs button{position:relative;display:block!important;width:100%;min-height:0!important;padding:14px 16px 14px 46px!important;border:0!important;border-radius:0!important;background:#fff!important;text-align:left;box-shadow:none!important}
+.sa-fulfilment-tabs button+button{border-top:1px solid #dadce0!important}
+.sa-fulfilment-tabs button::before{content:"";position:absolute;left:16px;top:50%;width:18px;height:18px;margin-top:-9px;border:2px solid #80868b;border-radius:50%;box-sizing:border-box;background:#fff}
+.sa-fulfilment-tabs button[aria-pressed=true]::before{border-color:#202124;background:radial-gradient(circle,#202124 0 4px,#fff 5px)}
+.sa-fulfilment-tabs button strong,.sa-fulfilment-tabs button span{display:block;font-size:15px;line-height:1.35}
+.sa-fulfilment-tabs button strong{font-weight:600}
+.sa-fulfilment-tabs button span{font-size:14px;font-weight:400;color:#5f6368;margin-top:1px}
+.sa-fulfilment-tabs button[aria-pressed=true]{background:#fff!important}
+.sa-fulfilment-tabs button[aria-pressed=true] strong::before{content:none}
+}
