@@ -23,7 +23,9 @@ function sa_core_product_image_on_hold($product): bool
 /** Exact SKUs whose primary photo carries a baked-in "image shown is generic" style disclaimer (OCR-verified 2026-12-04). Presentation hold only; the products stay on sale. */
 function sa_core_image_hold_skus(): array
 {
-    return ['EBCBSD7801','EBCUSR1200','EBCDP2369/2','EBCBLA7395-4L','EBCBLA7117-2L','EBCUSR7865','EBCGD7231','EBCRK1228','EBCDP42444R','EBCBSD1340','EBCBBK054R-1F','EBCBBK056YEL-1','EBCBBK056RED-1','EBCBBK056BLK-1','EBCRK2122XD','EBCUSR7801','EBCRK7801','EBCUSR578','EBCRK425','EBCRK1043','EBCGD7768','EBCBSD7013','EBCEFA1019'];
+    $base = ['EBCBSD7801','EBCUSR1200','EBCDP2369/2','EBCBLA7395-4L','EBCBLA7117-2L','EBCUSR7865','EBCGD7231','EBCRK1228','EBCDP42444R','EBCBSD1340','EBCBBK054R-1F','EBCBBK056YEL-1','EBCBBK056RED-1','EBCBBK056BLK-1','EBCRK2122XD','EBCUSR7801','EBCRK7801','EBCUSR578','EBCRK425','EBCRK1043','EBCGD7768','EBCBSD7013','EBCEFA1019'];
+    $extra = get_option('sa_image_hold_extra', []);
+    return is_array($extra) ? array_values(array_unique(array_merge($base, array_map('strtoupper', array_map('strval', $extra))))) : $base;
 }
 
 // Lightweight URL check if import helpers not loaded yet.
