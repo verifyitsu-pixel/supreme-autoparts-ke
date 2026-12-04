@@ -53,3 +53,19 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,.woocommerce a.b
 .sa-badge,.onsale,.woocommerce span.onsale,.sa-added__check{border-radius:var(--sa-b-r-pill)}
 .sa-badge,.onsale,.woocommerce span.onsale{font-size:var(--sa-b-t-5);font-weight:600;line-height:1;padding:6px 10px;min-height:0;min-width:0;background:var(--sa-b-accent);color:var(--sa-b-surface-3)}
 .sa-badge--neutral{background:var(--sa-b-surface-2);color:var(--sa-b-surface-3)}
+
+/* One grey: page background and bands use surface 2. */
+:root{--sa-bg:var(--sa-b-surface-2);--sa-bg-alt:var(--sa-b-surface-2);--ed-soft:var(--sa-b-surface-2);--ed-amber:var(--sa-b-accent)}
+body,.sa-site{background-color:var(--sa-b-surface-1)}
+
+/* Why Supreme: palette only (white, soft grey, ink, amber), cards on the grey band. */
+.sa-ed-why.sa-trust{background:var(--sa-b-surface-2)}
+.sa-trust-card{background:var(--sa-b-surface-1);border:1px solid var(--sa-b-line);border-radius:var(--sa-b-r-lg);padding:var(--sa-b-s5) var(--sa-b-s4)}
+.sa-trust-card svg{stroke:var(--sa-b-surface-3)}
+.sa-trust-card svg .sa-trust-accent,.sa-ed-rs__art .sa-trust-accent{stroke:var(--sa-b-accent)}
+.sa-trust-card h3{font-size:var(--sa-b-t-3)}
+.sa-trust-card p{font-size:var(--sa-b-t-4);color:var(--sa-b-neutral)}
+.sa-trust-card a{font-size:var(--sa-b-t-5);text-decoration:underline;text-decoration-color:var(--sa-b-accent);text-decoration-thickness:2px;text-underline-offset:5px}
+.sa-trust-card a:focus-visible{outline:none;box-shadow:var(--sa-b-focus)}
+.sa-trust-grid{gap:var(--sa-b-s4)}
+@media(max-width:700px){.sa-trust-card{padding:var(--sa-b-s4) var(--sa-b-s3)}.sa-trust-card p{font-size:var(--sa-b-t-5)}.sa-trust-grid{gap:var(--sa-b-s3)}}
