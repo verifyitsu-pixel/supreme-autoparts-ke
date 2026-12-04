@@ -15,8 +15,9 @@ function sa_email_footer_business(string $country = ''): array
         : $country === 'KE';
     $business = function_exists('sa_geo_business') ? sa_geo_business($africa ? 'KE' : 'US') : [
         'one_line' => $africa ? 'Ground Floor, Midax Plaza, Kangundo Rd, Njiru, Nairobi, Kenya' : '12800 NE Sandy Blvd, Portland, OR 97230',
-        'phone_display' => $africa ? '' : '+1 917 437 5121',
-        'whatsapp' => $africa ? '254714498451' : '19174375121',
+        'phone_display' => '',
+        'whatsapp' => '19174375121',
+        'zone' => $africa ? 'KE' : 'US',
     ];
     // Email presentation only: keep regional addresses and website contacts unchanged.
     if ($africa) {
@@ -30,7 +31,7 @@ function sa_email_sender_address(string $country = '', bool $commercial = false)
 {
     $business = sa_email_footer_business($country);
     // The user's request names the Midax-to-Nairobi line, not the US postal address.
-    $kenya = (string)($business['whatsapp'] ?? '') === '254714498451';
+    $kenya = (string)($business['zone'] ?? '') === 'KE';
     return $kenya && !$commercial ? '' : (string)$business['one_line'];
 }
 
@@ -76,7 +77,7 @@ function sa_email_footer_html(string $country = '', bool $commercial = true): st
     $logo = home_url('/wp-content/themes/supreme-autoparts/assets/logo-email.png');
     $logo_dm = home_url('/wp-content/themes/supreme-autoparts/assets/logo-email-dark.png');
     $link = 'color:#555555;text-decoration:underline;';
-    return '<!--sa-email-footer--><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;border-collapse:collapse" data-sa-email-region="' . ($business['whatsapp'] === '254714498451' ? 'KE' : 'US') . '">'
+    return '<!--sa-email-footer--><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;margin:0 auto;border-collapse:collapse" data-sa-email-region="' . (($business['zone'] ?? '') === 'KE' ? 'KE' : 'US') . '">'
         . '<tr><td class="sa-ft-t" style="padding:20px 28px 28px;color:#737373;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.7;text-align:center">'
         . '<div class="sa-ft-b" style="border-top:1px solid #dedede;padding-top:20px">'
         . '<p style="margin:0 0 12px;font-size:13px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#111111;line-height:28px"><img class="sa-lm" src="' . esc_url($logo) . '" alt="Supreme Autoparts" width="180" height="28" border="0" style="display:block;margin:0 auto;width:180px;height:28px;max-width:100%;border:0;outline:none;text-decoration:none;font-size:13px;font-weight:700;color:#111111"><img class="sa-dm" src="' . esc_url($logo_dm) . '" alt="" width="180" height="28" border="0" style="display:none;margin:0 auto;width:180px;height:28px;max-width:100%;border:0;outline:none;mso-hide:all"></p>'
@@ -182,13 +183,13 @@ function sa_email_help_html(string $country = '', string $ctx = 'generic'): stri
     $reply = $ctx === 'contact';
     // Roadside rescue is a Nairobi service: mention it only in African-region help blocks on order emails.
     $roadside = '';
-    if ($business['whatsapp'] === '254714498451' && in_array($ctx, ['order', 'pickup_order', 'pickup', 'delivery', 'delivered'], true)) {
+    if (($business['zone'] ?? '') === 'KE' && in_array($ctx, ['order', 'pickup_order', 'pickup', 'delivery', 'delivered'], true)) {
         $roadside = '<div style="margin-top:10px;padding-top:10px;border-top:1px solid #e4e4e0">Car trouble? <a href="' . esc_url(home_url('/roadside/')) . '" style="color:#333333;text-decoration:underline">Request roadside help</a>.</div>';
     }
     return '<!--sa-email-help--><div class="sa-help" style="margin:20px 0 4px;padding:16px 0 0;border-top:1px solid #e4e4e0;font-family:Arial,Helvetica,sans-serif;font-size:13px;line-height:1.65;color:#555555">'
         . '<div>' . esc_html(sa_email_help_lead($ctx))
         . ($reply ? '' : '<br><a href="mailto:calvin@supremeautoparts.co.ke" style="color:#333333;text-decoration:underline">Email us</a> or '
-            . '<a href="' . esc_url(function_exists('sa_whatsapp_url') ? sa_whatsapp_url() : 'https://wa.me/254714498451') . '" style="color:#333333;text-decoration:underline">chat on WhatsApp</a>.')
+            . '<a href="' . esc_url(function_exists('sa_whatsapp_url') ? sa_whatsapp_url() : 'https://wa.me/19174375121') . '" style="color:#333333;text-decoration:underline">chat on WhatsApp</a>.')
         . '</div>' . $roadside
         . '</div><!--/sa-email-help-->';
 }

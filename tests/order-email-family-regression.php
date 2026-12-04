@@ -10,7 +10,7 @@ function wp_date($f){return '2026';}
 function add_action(...$args){}
 function add_filter(...$args){}
 function WC(){return (object)['countries'=>new class{function get_continent_code_for_country($c){return in_array($c,['KE','UG','TZ'])?'AF':'NA';}}];}
-function sa_geo_business($c){return ['one_line'=>$c==='KE'?'Nairobi, Kenya':'12800 NE Sandy Blvd, Portland, OR 97230','phone_display'=>$c==='KE'?'+254 714 498 451':'+1 917 437 5121','whatsapp'=>$c==='KE'?'254714498451':'19174375121'];}
+function sa_geo_business($c){return ['one_line'=>$c==='KE'?'Nairobi, Kenya':'12800 NE Sandy Blvd, Portland, OR 97230','phone_display'=>$c==='KE'?'+254 714 498 451':'','whatsapp'=>'19174375121','zone'=>$c==='KE'?'KE':'US'];}
 require __DIR__.'/../wp-content/plugins/supreme-autoparts-core/includes/email-footer.php';
 function sa_rcpt_order_data($o){if(isset($GLOBALS['sa_test_receipt']))return $GLOBALS['sa_test_receipt'];return ['date'=>'04 November 2026','bill'=>['Test Customer','Nairobi, Kenya'],'ship'=>['Test Customer','Nairobi, Kenya'],'view_url'=>home_url('/track-order/')];}
 function sa_rcpt_lines($lines,$html=true){return implode('<br>',array_map('esc_html',$lines));}
@@ -72,7 +72,7 @@ foreach(['KE','UG','US'] as $country){
  $b=sa_email_footer_business($country);
  // Fallback without WC treats KE as African; actual WC continent lookup is covered below.
  if(in_array($country,['KE','UG']) && $b['phone_display']!=='')throw new Exception('KE business phone retained');
- if($country==='US' && $b['phone_display']!=='+1 917 437 5121')throw new Exception('US phone removed');
+ if($country==='US' && $b['phone_display']!=='')throw new Exception('US display phone not hidden');
  foreach(['order','pickup_order','delivery','delivered','generic','contact'] as $ctx){
   $h=sa_email_help_html($country,$ctx).sa_email_footer_html($country);
   if(strpos($h,'+254')!==false||strpos($h,'tel:+254')!==false)throw new Exception('Kenyan phone in shared footer/help');
@@ -80,7 +80,8 @@ foreach(['KE','UG','US'] as $country){
  }
 }
 $us=sa_customer_mail_layout('Your update','<p>Existing details</p>','','','Update','','US');
-if(strpos($us,'+1 917 437 5121')===false||strpos($us,'12800 NE Sandy Blvd')===false)throw new Exception('US contacts changed');
+if(strpos($us,'917 437')!==false||strpos($us,'(917)')!==false)throw new Exception('US number printed');
+if(strpos($us,'12800 NE Sandy Blvd')===false)throw new Exception('US address changed');
 $ke=sa_customer_mail_layout('Your update','<p>Existing details</p>','','','Update','','KE');
 if(strpos($ke,'+254')!==false||strpos($ke,'Nairobi, Kenya')!==false)throw new Exception('KE presentation changed beyond phone');
 if(getenv('SA_EMAIL_RENDER_DIR')){file_put_contents(getenv('SA_EMAIL_RENDER_DIR').'/us-companion.html',$us);file_put_contents(getenv('SA_EMAIL_RENDER_DIR').'/ke-companion.html',$ke);file_put_contents(getenv('SA_EMAIL_RENDER_DIR').'/ke-help.html',sa_email_help_html('KE','order').sa_email_footer_html('KE'));}

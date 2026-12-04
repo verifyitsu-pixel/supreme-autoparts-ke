@@ -17,6 +17,7 @@ if (!defined('ABSPATH')) {
 const SA_RS_VER = '1';
 const SA_RS_PHONE = '+254714498451';
 const SA_RS_PHONE_LABEL = '+254 714 498 451';
+const SA_RS_WHATSAPP = '+19174375121';
 
 function sa_rs_catalog(): array
 {
@@ -54,7 +55,7 @@ function sa_rs_status_text(string $s): string
 
 function sa_rs_wa_url(string $text = ''): string
 {
-    return 'https://wa.me/' . ltrim(SA_RS_PHONE, '+') . ($text !== '' ? '?text=' . rawurlencode($text) : '');
+    return 'https://wa.me/' . ltrim(SA_RS_WHATSAPP, '+') . ($text !== '' ? '?text=' . rawurlencode($text) : '');
 }
 
 function sa_rs_url(string $path = ''): string
@@ -569,7 +570,7 @@ function sa_rs_render_index(): void
           <p class="sa-svc-eyebrow">Roadside Rescue &amp; Assistance</p>
           <h1>Stuck on the road? We'll come to you.</h1>
           <p class="sa-svc-lead">Towing, jump-starts, flat tyres, fuel, lockouts, winching and small fixes on the spot. Send your location in under a minute, no account needed, and follow your responder live.</p>
-          <?php $sa_rs_cc = sa_rs_country(); if ($sa_rs_cc !== '' && $sa_rs_cc !== 'KE') : ?><div class="sa-svc-alert sa-rs-us">This service only covers Nairobi, Kenya. We can't send help to you where you are. If you're arranging help for someone in Nairobi, you can still send a request. For parts and fitment questions, <a href="https://wa.me/254714498451" rel="noopener">chat with us on WhatsApp</a>.</div><?php endif; ?>
+          <?php $sa_rs_cc = sa_rs_country(); if ($sa_rs_cc !== '' && $sa_rs_cc !== 'KE') : ?><div class="sa-svc-alert sa-rs-us">This service only covers Nairobi, Kenya. We can't send help to you where you are. If you're arranging help for someone in Nairobi, you can still send a request. For parts and fitment questions, <a href="https://wa.me/19174375121" rel="noopener">chat with us on WhatsApp</a>.</div><?php endif; ?>
           <div class="sa-svc-cta">
             <a class="sa-svc-btn sa-svc-btn--primary sa-rs-btn--big" href="<?php echo esc_url($req); ?>"><?php echo sa_rs_icon('locate'); ?> Request help now</a>
             <a class="sa-svc-btn sa-svc-btn--ghost" href="tel:<?php echo esc_attr(SA_RS_PHONE); ?>"><?php echo sa_rs_icon('phone'); ?> Call us</a>

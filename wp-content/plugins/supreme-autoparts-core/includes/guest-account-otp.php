@@ -413,7 +413,7 @@ function sa_core_email_login_otp(WP_User $user, string $code): bool
         ? (string) wc_get_page_permalink('myaccount')
         : home_url('/my-account/');
     $store_email = function_exists('sa_core_store_email') ? sa_core_store_email() : 'calvin@supremeautoparts.co.ke';
-    $wa_display = '+1 917 437 5121';
+    $wa_display = '';
     if (function_exists('sa_enquire_contact')) {
         $c = sa_enquire_contact();
         if (!empty($c['phone_display'])) {
@@ -492,7 +492,7 @@ function sa_core_otp_email_html(array $ctx): string
     $mins = (int) ($ctx['mins'] ?? 10);
     $url  = esc_url((string) ($ctx['account_url'] ?? ''));
     $email = esc_html((string) ($ctx['store_email'] ?? 'calvin@supremeautoparts.co.ke'));
-    $wa = esc_html((string) ($ctx['wa_display'] ?? '+1 917 437 5121'));
+    $wa = esc_html((string) ($ctx['wa_display'] ?? ''));
 
     $inner = '<div class="sa-otp-mail" style="font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif;color:#18181b;">'
         . '<p style="margin:0 0 12px;font-size:15px;line-height:1.5;">' . $greet . '</p>'

@@ -25,9 +25,12 @@ function sa_svc_address_html(bool $compact = false, ?string $contact_country = n
 {
     if ($contact_country !== null) {
         $b = sa_geo_business($contact_country);
+        $contact_link = $b['phone_display'] !== ''
+            ? '<a href="tel:' . esc_attr($b['phone']) . '">' . esc_html($b['phone_display']) . '</a>'
+            : '<a href="' . esc_url(function_exists('sa_whatsapp_url') ? sa_whatsapp_url() : 'https://wa.me/19174375121') . '" target="_blank" rel="noopener">Chat on WhatsApp</a>';
         return '<div class="sa-svc-addr' . ($compact ? ' sa-svc-addr--compact' : '') . '">' . sa_svc_icon('pin')
             . '<div><strong>Supreme Autoparts</strong><span>' . esc_html($b['street']) . '</span><span>' . esc_html($b['city'] . ', ' . $b['region'] . ' ' . $b['postal']) . '</span>'
-            . '<span><a href="tel:' . esc_attr($b['phone']) . '">' . esc_html($b['phone_display']) . '</a> · <a href="mailto:' . esc_attr($b['email']) . '">' . esc_html($b['email']) . '</a></span>'
+            . '<span>' . $contact_link . ' · <a href="mailto:' . esc_attr($b['email']) . '">' . esc_html($b['email']) . '</a></span>'
             . '<a href="' . esc_url(sa_geo_map_url($contact_country)) . '" target="_blank" rel="noopener">Open in Google Maps →</a></div></div>';
     }
     return '<div class="sa-svc-addr' . ($compact ? ' sa-svc-addr--compact' : '') . '">' . sa_svc_icon('pin')
@@ -300,7 +303,7 @@ function sa_svc_handle_booking(): void
     $sa_fw = function_exists('sa_fw_validate_request') ? sa_fw_validate_request($date, $fail) : null;
     if ($sa_fw === null && sa_svc_fee_usd() === null) $fail('Online booking is temporarily unavailable (currency rate missing). Please contact us on WhatsApp.');
     if ($p('name') === '' || $p('phone') === '') $fail('Please enter your name and phone number.');
-    if (!preg_match('/^\+?[0-9][0-9 ()\-]{7,18}$/', trim($p('phone')))) $fail('Please enter a valid phone number, for example 0712 345 678 or +1 917 437 5121.');
+    if (!preg_match('/^\+?[0-9][0-9 ()\-]{7,18}$/', trim($p('phone')))) $fail('Please enter a valid phone number, for example 0712 345 678 or +254 712 345 678.');
     if ($p('make') === '' || $p('model') === '') $fail('Please enter your vehicle make and model.');
     $mode = $p('mode') === 'pickup' ? 'pickup' : 'dropoff';
     if ($mode === 'pickup' && $loc === 'usa') $mode = 'dropoff';
@@ -1190,7 +1193,7 @@ add_action('wp_footer', static function (): void {
     $acct = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('myaccount') : home_url('/my-account/');
     $ep = static fn(string $e): string => function_exists('wc_get_account_endpoint_url') ? wc_get_account_endpoint_url($e) : $acct;
     $shop = function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/');
-    $wa = 'https://wa.me/254714498451';
+    $wa = 'https://wa.me/19174375121';
     $user = wp_get_current_user();
     $cats = function_exists('sa_megamenu_tree') ? sa_megamenu_tree() : [];
     $link = static fn(string $u, string $i, string $l, string $sub = '', string $extra = ''): string =>
@@ -1216,7 +1219,7 @@ add_action('wp_footer', static function (): void {
         . $link(sa_rs_url('request'), 'truck', 'Request roadside help', 'Towing, battery, tyre, fuel, lockout')
         . $link(sa_rs_url('track'), 'pin', 'Track a roadside request')
         . ($user->ID ? $link($ep('roadside'), 'box', 'My roadside requests') : '')
-        . $link('tel:+254714498451', 'chat', 'Call roadside', '+254 714 498 451')
+        . $link('tel:+254714498451', 'chat', 'Call roadside', 'Call us')
         . '</nav>' : '') . '<nav class="sa-side__sec"><h4>Shop by category</h4><div class="sa-side__cats"><a href="' . esc_url(home_url('/categories/')) . '"><strong>All categories</strong></a>';
     foreach ($cats as $m) {
         $u = get_term_link($m['slug'], 'product_cat');
@@ -1437,7 +1440,7 @@ add_action('woocommerce_single_product_summary', static function (): void {
         $msg = 'Hi, I need fitment help for ' . $product->get_name() . ($sku !== '' ? ' (part # ' . $sku . ')' : '') . '. My vehicle is: ';
         echo '<div class="sa-svc-fit">' . sa_svc_icon('service') . '<div><strong>Not sure it fits?</strong><span>'
             . 'Send us your year, make, model and VIN and we will check the part number for you before you order. Fitting is done by your own mechanic or shop.</span></div>'
-            . '<a class="sa-svc-btn sa-svc-btn--sm sa-svc-btn--primary" href="' . esc_url('https://wa.me/254714498451?text=' . rawurlencode($msg)) . '" rel="noopener">Ask about fitment</a></div>';
+            . '<a class="sa-svc-btn sa-svc-btn--sm sa-svc-btn--primary" href="' . esc_url('https://wa.me/19174375121?text=' . rawurlencode($msg)) . '" rel="noopener">Ask about fitment</a></div>';
         return;
     }
     $svc = sa_svc_for_product((int) $product->get_id());

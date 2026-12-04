@@ -351,7 +351,7 @@ add_action('get_footer', static function (): void {
     } elseif ($svc === 'confirmed') {
         echo sa_sf_next_steps('booking'); // phpcs:ignore
     } elseif ($svc !== '') {
-        echo '<p class="sa-container sa-rsline">Car won’t start or can’t be driven? <a href="' . esc_url(home_url('/roadside/')) . '">Request roadside help</a> or call <a href="tel:+254714498451">+254 714 498 451</a>.</p>'; // phpcs:ignore
+        echo '<p class="sa-container sa-rsline">Car won’t start or can’t be driven? <a href="' . esc_url(home_url('/roadside/')) . '">Request roadside help</a> or <a href="tel:+254714498451">call us</a>.</p>'; // phpcs:ignore
     }
 });
 /* Rock 2026-10-17 ("a lot of unnecessary buttons" on the thank-you page): the "What next?"

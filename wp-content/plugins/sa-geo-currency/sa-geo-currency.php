@@ -190,9 +190,8 @@ function sa_geo_is_kenya(): bool
 /** Storefront copy only. Never use this preference for currency, delivery or order data. */
 function sa_storefront_country(): string
 {
-    $view = $_GET['sa_view'] ?? ($_COOKIE['sa_storefront_view'] ?? null);
-    if (is_string($view) && in_array($view, ['ke', 'us'], true)) return $view === 'us' ? 'US' : 'KE';
-    // First visit follows verified detection for US/KE. Other countries retain the previous Kenya fallback.
+    // Automatic per the owner (2026-12-04): the storefront follows verified detection,
+    // no manual Kenya/US switch. US visitors get US copy; everyone else keeps the Kenya fallback.
     return sa_geo_country() === 'US' ? 'US' : 'KE';
 }
 
@@ -201,92 +200,12 @@ function sa_storefront_is_kenya(): bool
     return sa_storefront_country() === 'KE';
 }
 
-add_action('init', static function (): void {
-    $view = $_GET['sa_view'] ?? null;
-    if (is_string($view) && in_array($view, ['ke', 'us'], true)) {
-        if (!headers_sent()) {
-            setcookie('sa_storefront_view', $view, ['expires' => time() + 30 * DAY_IN_SECONDS, 'path' => '/', 'secure' => is_ssl(), 'httponly' => true, 'samesite' => 'Lax']);
-        }
-        $_COOKIE['sa_storefront_view'] = $view;
-    }
-    // A selected view must not be served as another visitor's cached HTML.
-    if (isset($_COOKIE['sa_storefront_view']) || isset($_GET['sa_view'])) {
-        if (!defined('DONOTCACHEPAGE')) { define('DONOTCACHEPAGE', true); }
-    }
-}, 1);
-
-function sa_storefront_switch(): void
-{
-    $view = sa_storefront_country();
-    echo '<nav class="sa-view-switch" aria-label="Storefront view"><div class="sa-container sa-view-switch__in"><span>Store view</span>';
-    foreach (['KE' => 'Kenya', 'US' => 'US'] as $cc => $label) {
-        echo '<a href="' . esc_url(add_query_arg('sa_view', strtolower($cc))) . '"' . ($view === $cc ? ' aria-current="true"' : '') . '>' . esc_html($label) . '</a>';
-    }
-    echo '</div></nav>';
-}
-
 /** Cache-key fragment so any cached HTML containing prices/zone copy never crosses zones. */
 function sa_geo_zone_key(): string
 {
     $cur = class_exists('SA_Geo_Detector') ? SA_Geo_Detector::display_currency() : 'USD';
     return sa_geo_country() . '|' . $cur . '|view:' . sa_storefront_country();
 }
-
-/**
- * Safety net for Kenyan visitors: any hard-coded US support line left in page copy,
- * seeded pages or emails is swapped for the Kenyan line. (Content is gated per zone
- * at the source; this catches stragglers so Kenya never sees +1 917.)
- */
-function sa_geo_ke_swap(string $html): string
-{
-    return strtr($html, [
-        '+1 917 437 5121' => '+254 714 498 451',
-        '+1&nbsp;917&nbsp;437&nbsp;5121' => '+254&nbsp;714&nbsp;498&nbsp;451',
-        '+19174375121'    => '+254714498451',
-        '19174375121'     => '254714498451',
-        '(917) 437-5121'  => '+254 714 498 451',
-    ]);
-}
-
-/** Displayed support contacts follow the selected view, not the delivery address or raw IP.
- * The separate email filter keeps its actual-country behavior.
- */
-function sa_geo_ke_web_swap(string $html): string
-{
-    if (!sa_storefront_is_kenya()) { return $html; }
-    // An explicitly labelled US contact is factual in both views, not a regional default.
-    // Encode its spaces in HTML before the legacy catch-all swap; the visible value is unchanged.
-    $html = str_replace('+1 917 437 5121 (US)', '+1&#32;917&#32;437&#32;5121 (US)', $html);
-    return sa_geo_ke_swap($html);
-}
-
-add_action('template_redirect', static function (): void {
-    if (is_admin() || wp_doing_ajax() || is_feed() || (defined('REST_REQUEST') && REST_REQUEST) || is_robots()) {
-        return;
-    }
-    if (!sa_storefront_is_kenya()) {
-        return;
-    }
-    ob_start('sa_geo_ke_web_swap');
-}, 0);
-
-// Woo cart/checkout fragments and our REST recs are HTML too.
-add_filter('woocommerce_add_to_cart_fragments', static function ($f) {
-    if (!is_array($f) || !sa_storefront_is_kenya()) { return $f; }
-    return array_map(static fn ($v) => is_string($v) ? sa_geo_ke_web_swap($v) : $v, $f);
-}, 999);
-add_filter('woocommerce_update_order_review_fragments', static function ($f) {
-    if (!is_array($f) || !sa_storefront_is_kenya()) { return $f; }
-    return array_map(static fn ($v) => is_string($v) ? sa_geo_ke_web_swap($v) : $v, $f);
-}, 999);
-
-add_filter('wp_mail', static function (array $a): array {
-    // Customer emails sent while a Kenyan visitor is checking out / booking.
-    if (!is_admin() && !wp_doing_cron() && sa_geo_is_kenya() && isset($a['message']) && is_string($a['message'])) {
-        $a['message'] = sa_geo_ke_swap($a['message']);
-    }
-    return $a;
-}, 999);
 
 add_action('send_headers', static function (): void {
     if (!headers_sent()) {
@@ -311,7 +230,7 @@ function sa_geo_business(?string $cc = null): array
             'country' => 'KE', 'country_name' => 'Kenya',
             'one_line' => 'Ground Floor, Midax Plaza, Kangundo Rd, Njiru, Nairobi, Kenya',
             'map_q' => 'Midax Plaza, Kangundo Rd, Njiru, Nairobi',
-            'phone' => '+254714498451', 'phone_display' => '+254 714 498 451', 'whatsapp' => '254714498451', 'email' => $email,
+            'phone' => '+254714498451', 'phone_display' => '+254 714 498 451', 'whatsapp' => '19174375121', 'email' => $email,
         ];
     }
     return [
@@ -320,7 +239,7 @@ function sa_geo_business(?string $cc = null): array
         'country' => 'US', 'country_name' => 'United States',
         'one_line' => '12800 NE Sandy Blvd, Portland, OR 97230',
         'map_q' => '12800 NE Sandy Blvd, Portland, OR 97230',
-        'phone' => '+19174375121', 'phone_display' => '+1 (917) 437-5121', 'whatsapp' => '19174375121', 'email' => $email,
+        'phone' => '+19174375121', 'phone_display' => '', 'whatsapp' => '19174375121', 'email' => $email,
     ];
 }
 
@@ -329,11 +248,12 @@ function sa_geo_map_url(?string $cc = null): string
     return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(sa_geo_business($cc)['map_q']);
 }
 
-/* Customer-facing WhatsApp links use the confirmed business number.
+/* Customer-facing WhatsApp links use the confirmed business number (owner, 2026-12-04:
+   every WhatsApp request routes here, shown only as a button, never as printed digits).
    Keep the existing helper name for caller compatibility; tel links are unchanged. */
 if (!function_exists('sa_whatsapp_username')) {
     function sa_whatsapp_username(): string {
-        return '254714498451';
+        return '19174375121';
     }
 }
 if (!function_exists('sa_whatsapp_url')) {
@@ -361,5 +281,9 @@ if (!function_exists('sa_instagram_icon')) {
 
 /** Correct legacy links in existing saved page bodies without rewriting content. */
 add_filter('the_content', static function (string $content): string {
-    return str_replace('https://wa.me/' . 'supremeautopart', 'https://wa.me/254714498451', $content);
+    $new = 'https://wa.me/19174375121';
+    return strtr($content, [
+        'https://wa.me/' . 'supremeautopart' => $new,
+        'https://wa.me/' . '254714498451' => $new,
+    ]);
 }, 99);

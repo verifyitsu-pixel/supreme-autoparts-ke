@@ -315,7 +315,7 @@ function sa_theme_product_card_meta(WC_Product $product): string
     $stock = $product->is_on_backorder(1)
         ? __('Available on backorder', 'supreme-autoparts')
         : __('In stock', 'supreme-autoparts');
-    return $stock . ' · ' . __('Ships across Kenya and the US', 'supreme-autoparts');
+    return $stock . ' · ' . __('Ships worldwide', 'supreme-autoparts');
 }
 
 /**

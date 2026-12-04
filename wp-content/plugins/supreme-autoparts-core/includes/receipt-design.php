@@ -63,7 +63,7 @@ function sa_rcpt_seller(string $cc): array
     $city = $b['zone'] === 'KE' ? $b['city'] . ', ' . $b['country_name'] : $b['city'] . ', ' . $b['region'] . ' ' . $b['postal'];
     return [
         'zone'  => $b['zone'],
-        'lines' => ['Supreme Autoparts', $b['street'], $city, $b['phone_display'], $b['email']],
+        'lines' => array_values(array_filter(['Supreme Autoparts', $b['street'], $city, (string) $b['phone_display'], $b['email']])),
         'paper' => $b['zone'] === 'KE' ? 'A4' : 'letter',
     ];
 }

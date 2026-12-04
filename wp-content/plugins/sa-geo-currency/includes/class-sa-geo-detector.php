@@ -328,8 +328,9 @@ final class SA_Geo_Detector
             && !(function_exists('is_account_page') && is_account_page())
             && !(function_exists('is_cart') && is_cart())
             && empty($_GET['sa_market']);
-        if ($catalog && function_exists('sa_storefront_country')) {
-            return sa_storefront_country() === 'KE' ? 'KES' : 'USD';
+        if ($catalog && function_exists('sa_geo_country')) {
+            // Owner 2026-12-04: display currency follows detected location (KES in Kenya, USD elsewhere).
+            return sa_geo_country() === 'KE' ? 'KES' : 'USD';
         }
         $market = $_GET['sa_market'] ?? '';
         if (is_string($market) && $market === 'ke') {

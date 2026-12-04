@@ -5,7 +5,7 @@ class WC_Product {public $stock=true; public $backorder=false; function is_in_st
 $s=file_get_contents(__DIR__.'/../wp-content/themes/supreme-autoparts/inc/woocommerce.php');
 $start=strpos($s,'function sa_theme_product_card_meta(');$end=strpos($s,"\n}",$start)+2;
 eval(substr($s,$start,$end-$start));
-$p=new WC_Product;assert(sa_theme_product_card_meta($p)==='In stock · Ships across Kenya and the US');
-$p->backorder=true;assert(sa_theme_product_card_meta($p)==='Available on backorder · Ships across Kenya and the US');
+$p=new WC_Product;assert(sa_theme_product_card_meta($p)==='In stock · Ships worldwide');
+$p->backorder=true;assert(sa_theme_product_card_meta($p)==='Available on backorder · Ships worldwide');
 $p->stock=false;assert(sa_theme_product_card_meta($p)==='Out of stock');
 echo "PASS stock/backorder shipping reach and out-of-stock preservation\n";

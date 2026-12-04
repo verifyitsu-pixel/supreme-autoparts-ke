@@ -9,11 +9,11 @@ defined('ABSPATH') || exit;
 
 $email   = 'calvin@supremeautoparts.co.ke';
 $contact = function_exists('sa_enquire_contact') ? sa_enquire_contact() : [
-    'phone_display' => '+1 917 437 5121',
+    'phone_display' => '',
     'whatsapp'      => '19174375121',
     'email'         => $email,
 ];
-$wa      = function_exists('sa_whatsapp_url') ? sa_whatsapp_url() : 'https://wa.me/254714498451';
+$wa      = function_exists('sa_whatsapp_url') ? sa_whatsapp_url() : 'https://wa.me/19174375121';
 $policies = [
     ['slug' => 'shipping-policy', 'label' => __('Shipping policy', 'supreme-autoparts')],
     ['slug' => 'refund-policy', 'label' => __('Refund policy', 'supreme-autoparts')],
@@ -39,13 +39,7 @@ $policies = [
       <span><?php esc_html_e('Message us on WhatsApp during business hours.', 'supreme-autoparts'); ?></span>
     </div>
     <a class="sa-btn" href="<?php echo esc_url($wa); ?>" target="_blank" rel="noopener noreferrer">
-      <?php
-      printf(
-          /* translators: %s: phone display */
-          esc_html__('WhatsApp %s', 'supreme-autoparts'),
-          'supremeautopart'
-      );
-      ?>
+      <?php esc_html_e('Chat on WhatsApp', 'supreme-autoparts'); ?>
     </a>
   </div>
 
@@ -57,7 +51,7 @@ $policies = [
         <li>
           <strong><?php esc_html_e('WhatsApp / SMS', 'supreme-autoparts'); ?></strong>
           <a href="<?php echo esc_url($wa); ?>" target="_blank" rel="noopener noreferrer">
-            supremeautopart
+            <?php esc_html_e('Chat on WhatsApp', 'supreme-autoparts'); ?>
           </a>
         </li>
         <li>

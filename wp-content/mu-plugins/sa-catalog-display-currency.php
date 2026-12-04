@@ -3,7 +3,7 @@
 declare(strict_types=1);
 defined('ABSPATH') || exit;
 function sa_catalog_display_currency(): string {
-    $cur = function_exists('sa_storefront_country') && sa_storefront_country() === 'KE' ? 'KES' : 'USD';
+    $cur = function_exists('sa_geo_country') && sa_geo_country() === 'KE' ? 'KES' : 'USD';
     return $cur === 'KES' && class_exists('SA_FX_Rates') && SA_FX_Rates::rate_for('KES') > 0 ? 'KES' : 'USD';
 }
 function sa_catalog_price_from_usd(float $usd): float {

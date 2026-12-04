@@ -18,7 +18,7 @@ $fail = 0;
 function expect(string $name, bool $got, bool $want) { global $fail; if ($got === $want) { echo "PASS $name\n"; } else { echo "FAIL $name\n"; $fail++; } }
 expect('plain guest GET participates in cache', ac_run([]), true);
 expect('geo cookie only (country bucket) participates', ac_run(['sa_geo_cc' => 'KE']), true);
-foreach (['sa_pz', 'sa_couriers_preview', 'sa_rs_pt', 'sm_email', 'woocommerce_items_in_cart', 'woocommerce_cart_hash', 'wp_woocommerce_session_abc', 'wordpress_logged_in_abc', 'comment_author_abc', 'sa_storefront_view', 'sa_merchant_usd'] as $c) {
+foreach (['sa_pz', 'sa_couriers_preview', 'sa_rs_pt', 'sm_email', 'woocommerce_items_in_cart', 'woocommerce_cart_hash', 'wp_woocommerce_session_abc', 'wordpress_logged_in_abc', 'comment_author_abc', 'sa_merchant_usd'] as $c) {
     expect("cookie $c bypasses cache", ac_run([$c => '1']), false);
 }
 foreach (['/cart', '/checkout/', '/my-account/orders', '/wp-admin/', '/wp-login.php', '/wp-json/x'] as $path) {
