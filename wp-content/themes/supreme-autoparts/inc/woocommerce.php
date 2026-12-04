@@ -806,3 +806,21 @@ bar.querySelector('button').addEventListener('click',function(){btn.click()});})
 </script>
     <?php
 }, 60);
+
+/* Carousel arrows for product-page rows (desktop). */
+add_action('wp_footer', static function (): void {
+    if (!function_exists('is_product') || !is_product()) {
+        return;
+    }
+    ?>
+<script>
+(function(){function wire(list){if(list.dataset.car)return;list.dataset.car='1';var host=list.parentElement;host.style.position='relative';
+function mk(c,t,d){var b=document.createElement('button');b.type='button';b.className='sa-car-arrow '+c;b.setAttribute('aria-label',d>0?'Next':'Previous');b.textContent=t;b.onclick=function(){list.scrollBy({left:d*list.clientWidth*.8,behavior:'smooth'})};host.appendChild(b);return b}
+var p=mk('sa-car-arrow--prev','\u2039',-1),n=mk('sa-car-arrow--next','\u203A',1);
+function up(){var m=list.scrollWidth>list.clientWidth+4;p.classList.toggle('is-on',m&&list.scrollLeft>4);n.classList.toggle('is-on',m&&list.scrollLeft+list.clientWidth<list.scrollWidth-4)}
+list.addEventListener('scroll',up,{passive:true});window.addEventListener('resize',up);setTimeout(up,300);setTimeout(up,1500)}
+function scan(){document.querySelectorAll('.sa-reco__list,.related ul.products,.sa-pdp-more__row').forEach(wire)}
+scan();new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});})();
+</script>
+    <?php
+}, 61);
