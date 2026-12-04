@@ -130,3 +130,7 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 .single-product form.cart .single_add_to_cart_button:hover,.single-product form.cart .sa-wish:hover{background:var(--sa-b-surface-2)!important}
 .single-product form.cart .sa-wish.is-on{border-color:var(--sa-b-surface-3)}
 .single-product form.cart button:focus-visible,.single-product form.cart a:focus-visible{outline:2px solid var(--sa-b-focus);outline-offset:2px}
+body.single-product .summary form.cart a.button.sa-btn.sa-btn--buy{background:var(--sa-b-surface-3)!important;color:#fff!important;border:2px solid var(--sa-b-surface-3)!important;font-size:var(--sa-b-t-4)!important;min-height:48px!important;border-radius:var(--sa-b-r-pill)!important}
+body.single-product .summary form.cart a.button.sa-btn.sa-btn--buy:hover{background:var(--sa-b-accent)!important;border-color:var(--sa-b-accent)!important;color:var(--sa-b-surface-3)!important}
+body.single-product .summary form.cart button.single_add_to_cart_button{font-size:var(--sa-b-t-4)!important;min-height:48px!important;border-radius:var(--sa-b-r-pill)!important}
+body.single-product .summary form.cart .quantity{justify-content:flex-start!important;width:100%}
