@@ -474,3 +474,4 @@ body:has(.sa-purchase-header) .woocommerce-message[hidden]{display:none!importan
 .sa-fulfilment-tabs button .sa-fulfilment-addr{font-size:13px;font-weight:400;color:#202124;line-height:1.3}
 /* Store pickup needs no delivery address: hide those rows (kept in the form, values untouched). */
 form.checkout.sa-pickup-mode #billing_country_field,form.checkout.sa-pickup-mode #billing_address_1_field,form.checkout.sa-pickup-mode #billing_address_2_field,form.checkout.sa-pickup-mode #billing_city_field,form.checkout.sa-pickup-mode #billing_state_field,form.checkout.sa-pickup-mode #billing_postcode_field,form.checkout.sa-pickup-mode .woocommerce-shipping-fields,form.checkout.sa-pickup-mode .sa-addr-suggest,form.checkout.sa-pickup-mode .sa-addr-hint{display:none!important}
+form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
