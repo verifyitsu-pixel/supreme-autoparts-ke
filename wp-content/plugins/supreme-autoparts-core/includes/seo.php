@@ -420,12 +420,17 @@ function sa_seo_context(): array
         $title   = $name . ' | ' . $site;
         if ($product instanceof WC_Product) {
             $type = 'product';
-            $raw  = $product->get_short_description() ?: $product->get_description();
-            if (is_string($raw) && $raw !== '') {
-                $desc = sa_seo_clip($raw, 158);
-            } else {
-                $desc = sa_seo_clip($name . '. Check the part number, then order with worldwide delivery.', 158);
+            // Built from the product's own data only (name, part number, stock). Vendor copy is
+            // often cut mid-sentence and repeats across sellers, so it is not used for the snippet.
+            $sku_txt = trim((string) $product->get_sku());
+            $tail    = ($product->is_in_stock() ? 'In stock now.' : 'Ask us about availability.') . ' Check fitment by vehicle before you order. Delivery to your door.';
+            $mid     = $sku_txt !== '' ? ' Part no. ' . $sku_txt . '.' : '';
+            $room    = 158 - strlen($mid) - strlen($tail) - 2;
+            $nm      = html_entity_decode(wp_strip_all_tags($name), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            if (strlen($nm) > $room) {
+                $nm = rtrim(substr($nm, 0, max(20, $room - 1)), " ,-/(") . '…';
             }
+            $desc = $nm . '.' . $mid . ' ' . $tail;
             $thumb = (int) $product->get_image_id();
             if ($thumb > 0) {
                 $src = wp_get_attachment_image_url($thumb, 'large');
