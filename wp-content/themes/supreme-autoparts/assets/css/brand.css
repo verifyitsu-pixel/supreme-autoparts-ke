@@ -247,3 +247,5 @@ body.single-product .sa-pdp-more__row .sa-added__card-photo,
 body.single-product .woocommerce-product-gallery,body.single-product .woocommerce-product-gallery .woocommerce-product-gallery__wrapper,body.single-product div.images{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
 .sa-lazyrow:not(.is-on){height:1px;margin:0;overflow:hidden;visibility:hidden}
 .sa-lazyrow.is-on{display:block;margin-top:var(--sa-b-s5)}
+body.single-product .sa-pdp-more__row .sa-added__card-name{padding:0!important;margin-bottom:0}
+.sa-product-card__media,.sa-product-card__thumb{background:transparent!important}
