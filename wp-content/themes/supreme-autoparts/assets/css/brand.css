@@ -281,3 +281,5 @@ body.single-product .woocommerce-tabs .wc-tabs li.active{border-bottom:2px solid
 body.single-product .woocommerce-tabs .wc-tabs li::before,body.single-product .woocommerce-tabs .wc-tabs li::after{display:none!important}
 body.single-product .woocommerce-tabs .woocommerce-Tabs-panel{border:0!important;padding:0!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
 body.single-product .woocommerce-tabs .woocommerce-Tabs-panel>h2:first-child{display:none}
+body.single-product .sa-lazyrow:not(.is-on){display:none}
+body.single-product .sa-pdp-more__note{margin:calc(-1 * var(--sa-b-s2)) 0 var(--sa-b-s3);font-size:var(--sa-b-t-4);color:var(--sa-b-surface-3)}

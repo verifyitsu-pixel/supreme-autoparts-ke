@@ -852,6 +852,44 @@ function sa_theme_row_card_html(WC_Product $rel): string
         . wp_kses_post($rel->get_price_html()) . '</span></a></li>';
 }
 
+/** Brand label: product_brand term, else a category whose name starts the title (for example BBK). */
+function sa_theme_row_brand(WC_Product $product): ?WP_Term
+{
+    $terms = get_the_terms($product->get_id(), 'product_brand');
+    if (is_array($terms) && $terms !== []) {
+        return reset($terms);
+    }
+    $title = strtolower(wp_strip_all_tags($product->get_name()));
+    $cats = get_the_terms($product->get_id(), 'product_cat');
+    foreach (is_array($cats) ? $cats : [] as $c) {
+        $n = strtolower($c->name);
+        if (strlen($n) >= 2 && strpos($title, $n . ' ') === 0 && $c->count >= 2) {
+            return $c;
+        }
+    }
+    return null;
+}
+
+/** @return int[] visible, in-stock candidate ids */
+function sa_theme_row_clean(array $ids, int $pid, int $limit = 12): array
+{
+    $out = [];
+    foreach ($ids as $i) {
+        $i = (int) $i;
+        if ($i < 1 || $i === $pid || in_array($i, $out, true)) {
+            continue;
+        }
+        $r = wc_get_product($i);
+        if ($r instanceof WC_Product && $r->is_visible() && $r->is_in_stock()) {
+            $out[] = $i;
+        }
+        if (count($out) >= $limit) {
+            break;
+        }
+    }
+    return $out;
+}
+
 /** @return int[] */
 function sa_theme_lazy_row_ids(int $pid, string $kind): array
 {
@@ -859,56 +897,83 @@ function sa_theme_lazy_row_ids(int $pid, string $kind): array
     if (!$product instanceof WC_Product) {
         return [];
     }
-    $shown = function_exists('sa_ai_cached_related') ? sa_ai_cached_related($product, 8) : [];
-    $shown[] = $pid;
-    $tk = 'sa_lazy1_' . $kind . '_' . $pid;
+    $tk = 'sa_lazy2_' . $kind . '_' . $pid;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
     }
+    global $wpdb;
     $has_fit = (string) get_post_meta($pid, '_sa_make', true) !== '' && function_exists('sa_ai_same_fitment');
     $ids = [];
-    if ($kind === 'fitment' && $has_fit && function_exists('sa_ai_related_pool')) {
-        foreach (array_keys(sa_ai_related_pool($product, [])) as $i) {
-            if (!in_array((int) $i, $shown, true)) {
-                $ids[] = (int) $i;
+    $cats = array_map('intval', $product->get_category_ids());
+    if ($kind === 'bought') {
+        $t = $wpdb->prefix . 'wc_order_product_lookup';
+        $rows = $wpdb->get_col($wpdb->prepare(
+            "SELECT b.product_id FROM {$t} a JOIN {$t} b ON a.order_id=b.order_id AND b.product_id<>a.product_id WHERE a.product_id=%d GROUP BY b.product_id ORDER BY COUNT(*) DESC LIMIT 24",
+            $pid
+        ));
+        $ids = sa_theme_row_clean($rows, $pid);
+    } elseif ($kind === 'coviewed') {
+        $map = get_option('sa_coview_pairs', []);
+        $m = is_array($map[$pid] ?? null) ? $map[$pid] : [];
+        arsort($m);
+        $ids = sa_theme_row_clean(array_keys($m), $pid);
+    } elseif ($kind === 'fitment' && $has_fit && function_exists('sa_ai_related_pool')) {
+        $ids = sa_theme_row_clean(array_keys(sa_ai_related_pool($product, [])), $pid);
+        $ids = array_values(array_filter($ids, static fn ($i) => sa_ai_same_fitment($pid, (int) $i)));
+    } elseif (($kind === 'category' || $kind === 'brand') && ($kind === 'brand' || $cats !== [])) {
+        $args = [
+            'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 40, 'fields' => 'ids', 'no_found_rows' => true,
+            'post__not_in' => [$pid], 'meta_query' => [['key' => '_stock_status', 'value' => 'instock']],
+        ];
+        if ($kind === 'brand') {
+            $br = sa_theme_row_brand($product);
+            if (!$br instanceof WP_Term) {
+                return [];
             }
-            if (count($ids) >= 12) {
-                break;
+            $args['tax_query'] = [['taxonomy' => $br->taxonomy, 'field' => 'term_id', 'terms' => [$br->term_id]]];
+        } else {
+            $args['tax_query'] = [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $cats, 'include_children' => false]];
+        }
+        $top = new WP_Query($args + ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC']);
+        $found = array_map('intval', $top->posts);
+        $new = new WP_Query($args + ['orderby' => 'date', 'order' => 'DESC']);
+        $pool = array_values(array_unique(array_merge($found, array_map('intval', $new->posts))));
+        $ids = sa_theme_row_clean($pool, $pid, 24);
+        // Gemini orders the candidates when its cached answer exists; otherwise the order stays by sales then newest.
+        if (count($ids) > 3 && function_exists('sa_ai_cached')) {
+            $rk = 'rowrank|v1|' . $kind . '|' . $pid . '|' . md5(implode(',', $ids));
+            $c = sa_ai_cached($rk);
+            if ($c !== null) {
+                $ranked = array_values(array_intersect(array_map('intval', $c), $ids));
+                $ids = array_merge($ranked, array_diff($ids, $ranked));
+            } elseif (function_exists('sa_ai_queue')) {
+                sa_ai_queue('sa_theme_row_rank_job', [$pid, $kind, $ids]);
             }
         }
-        if (count($ids) < 4) {
-            $ids = [];
-        }
-    } elseif ($kind === 'popular') {
-        $cats = array_map('intval', $product->get_category_ids());
-        if ($cats !== []) {
-            $q = new WP_Query([
-                'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 60, 'fields' => 'ids',
-                'no_found_rows' => true, 'post__not_in' => $shown, 'meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC',
-                'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $cats, 'include_children' => false]],
-            ]);
-            foreach ($q->posts as $i) {
-                $i = (int) $i;
-                if ($has_fit && !sa_ai_same_fitment($pid, $i)) {
-                    continue;
-                }
-                $r = wc_get_product($i);
-                if ($r instanceof WC_Product && $r->is_visible() && (int) get_post_meta($i, 'total_sales', true) > 0) {
-                    $ids[] = $i;
-                }
-                if (count($ids) >= 12) {
-                    break;
-                }
-            }
-            if (count($ids) < 4) {
-                $ids = [];
-            }
-        }
+        $ids = array_slice($ids, 0, 12);
     }
-    set_transient($tk, $ids, 6 * HOUR_IN_SECONDS);
+    set_transient($tk, $ids, $ids === [] ? 600 : 3 * HOUR_IN_SECONDS);
     return $ids;
 }
+
+add_action('sa_theme_row_rank_job', static function (int $pid, string $kind, array $ids): void {
+    $product = wc_get_product($pid);
+    if (!$product instanceof WC_Product || !function_exists('sa_ai_json')) {
+        return;
+    }
+    $lines = [];
+    foreach ($ids as $i) {
+        $r = wc_get_product((int) $i);
+        if ($r instanceof WC_Product) {
+            $lines[] = $i . ' | ' . wp_strip_all_tags($r->get_name()) . ' | $' . $r->get_price();
+        }
+    }
+    $prompt = "An auto parts shop shows a row of related products under this item: " . wp_strip_all_tags($product->get_name())
+        . "\nOrder the candidates so the most useful and most relevant to this item come first (same part family and same job before others). "
+        . "Use only the ids listed, each once. Reply with a JSON array of ids only.\n\nCandidates (id | title | price):\n" . implode("\n", $lines);
+    sa_ai_json('rowrank|v1|' . $kind . '|' . $pid . '|' . md5(implode(',', $ids)), $prompt, 7 * DAY_IN_SECONDS, 15);
+}, 10, 3);
 
 add_action('rest_api_init', static function (): void {
     register_rest_route('sa/v1', '/rows', [
@@ -917,29 +982,58 @@ add_action('rest_api_init', static function (): void {
         'callback' => static function (WP_REST_Request $req) {
             $pid = absint($req->get_param('pid'));
             $kind = (string) $req->get_param('kind');
-            if (!in_array($kind, ['fitment', 'popular', 'viewed'], true) || $pid < 1) {
-                return new WP_REST_Response(['html' => ''], 200);
+            if (!in_array($kind, ['bought', 'coviewed', 'fitment', 'category', 'brand', 'viewed'], true) || $pid < 1) {
+                return new WP_REST_Response(['html' => '', 'ids' => []], 200);
             }
+            $seen = array_values(array_diff(array_map('absint', explode(',', (string) $req->get_param('ids'))), [0, $pid]));
+            $ex = array_map('absint', explode(',', (string) $req->get_param('ex')));
             if ($kind === 'viewed') {
-                $ids = array_slice(array_values(array_diff(array_map('absint', explode(',', (string) $req->get_param('ids'))), [0, $pid])), 0, 12);
+                $ids = array_slice($seen, 0, 12);
             } else {
                 $ids = sa_theme_lazy_row_ids($pid, $kind);
             }
+            $ids = array_slice(array_values(array_diff($ids, $ex, [$pid])), 0, 12);
             $html = '';
-            $n = 0;
+            $got = [];
             foreach ($ids as $i) {
                 $p = wc_get_product($i);
                 if ($p instanceof WC_Product && $p->is_visible()) {
                     $html .= sa_theme_row_card_html($p);
-                    $n++;
+                    $got[] = (int) $i;
                 }
             }
-            if ($n < ($kind === 'viewed' ? 2 : 4)) {
-                $html = '';
+            $title = '';
+            if ($kind === 'brand' && $got !== []) {
+                $br = sa_theme_row_brand(wc_get_product($pid));
+                $title = $br instanceof WP_Term ? sprintf(__('More from %s', 'supreme-autoparts'), $br->name) : '';
             }
-            $res = new WP_REST_Response(['html' => $html], 200);
-            $res->header('Cache-Control', $kind === 'viewed' ? 'no-store' : 'public, max-age=1800');
+            $res = new WP_REST_Response(['html' => $got === [] ? '' : $html, 'ids' => $got, 'title' => $title], 200);
+            $res->header('Cache-Control', $kind === 'viewed' ? 'no-store' : 'public, max-age=900');
             return $res;
+        },
+    ]);
+    // Aggregated co-view counts: product ids only, no visitor data stored.
+    register_rest_route('sa/v1', '/coview', [
+        'methods' => 'POST',
+        'permission_callback' => '__return_true',
+        'callback' => static function (WP_REST_Request $req) {
+            $a = absint($req->get_param('a'));
+            $b = absint($req->get_param('b'));
+            if ($a < 1 || $b < 1 || $a === $b || get_post_type($a) !== 'product' || get_post_type($b) !== 'product') {
+                return new WP_REST_Response(['ok' => false], 200);
+            }
+            $map = get_option('sa_coview_pairs', []);
+            $map = is_array($map) ? $map : [];
+            if (count($map) > 3000) {
+                $map = array_slice($map, -2000, null, true);
+            }
+            foreach ([[$a, $b], [$b, $a]] as [$x, $y]) {
+                $map[$x][$y] = (int) ($map[$x][$y] ?? 0) + 1;
+            }
+            update_option('sa_coview_pairs', $map, false);
+            delete_transient('sa_lazy2_coviewed_' . $a);
+            delete_transient('sa_lazy2_coviewed_' . $b);
+            return new WP_REST_Response(['ok' => true], 200);
         },
     ]);
 });
@@ -947,21 +1041,30 @@ add_action('rest_api_init', static function (): void {
 function sa_theme_pdp_lazy_rows(): void
 {
     $pid = get_the_ID();
-    $rows = ['fitment' => __('More for this vehicle', 'supreme-autoparts'), 'popular' => __('Popular in this category', 'supreme-autoparts'), 'viewed' => __('Recently viewed', 'supreme-autoparts')];
-    echo '<div class="sa-lazyrows" data-pid="' . (int) $pid . '" data-api="' . esc_url(rest_url('sa/v1/rows')) . '">';
-    foreach ($rows as $k => $title) {
-        echo '<section class="sa-pdp-more sa-lazyrow" data-kind="' . esc_attr($k) . '"><h2 class="sa-pdp-more__title">' . esc_html($title)
-            . '</h2><ul class="sa-added__row sa-pdp-more__row"></ul></section>';
+    $rows = [
+        'bought'   => [__('Frequently bought together', 'supreme-autoparts'), ''],
+        'coviewed' => [__('Customers also viewed', 'supreme-autoparts'), ''],
+        'fitment'  => [__('More for this vehicle', 'supreme-autoparts'), ''],
+        'category' => [__('Top sellers in this category', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
+        'brand'    => [__('More from this brand', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
+        'viewed'   => [__('Recently viewed', 'supreme-autoparts'), ''],
+    ];
+    echo '<div class="sa-lazyrows" data-pid="' . (int) $pid . '" data-api="' . esc_url(rest_url('sa/v1/rows')) . '" data-co="' . esc_url(rest_url('sa/v1/coview')) . '">';
+    foreach ($rows as $k => [$title, $note]) {
+        echo '<section class="sa-pdp-more sa-lazyrow" data-kind="' . esc_attr($k) . '"><h2 class="sa-pdp-more__title">' . esc_html($title) . '</h2>'
+            . ($note !== '' ? '<p class="sa-pdp-more__note">' . esc_html($note) . '</p>' : '')
+            . '<ul class="sa-added__row sa-pdp-more__row"></ul></section>';
     }
     echo '</div>';
     ?>
 <script>
-(function(){var h=document.querySelector('.sa-lazyrows');if(!h)return;var pid=h.dataset.pid,api=h.dataset.api,v=[];
+(function(){var h=document.querySelector('.sa-lazyrows');if(!h)return;var pid=h.dataset.pid,api=h.dataset.api,v=[],shown=[];
 try{v=JSON.parse(localStorage.getItem('sa_viewed')||'[]').filter(function(x){return x!=pid});var n=[pid].concat(v).slice(0,20);localStorage.setItem('sa_viewed',JSON.stringify(n))}catch(e){}
-function load(s){if(s.dataset.done)return;s.dataset.done='1';var k=s.dataset.kind,u=api+(api.indexOf('?')>-1?'&':'?')+'pid='+pid+'&kind='+k+(k==='viewed'?'&ids='+v.slice(0,12).join(','):'');
-fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.html){s.querySelector('ul').innerHTML=j.html;s.classList.add('is-on')}else{s.remove()}}).catch(function(){s.remove()})}
-var secs=h.querySelectorAll('.sa-lazyrow');if(!('IntersectionObserver' in window)){secs.forEach(load);return}
-var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){io.unobserve(e.target);load(e.target)}})},{rootMargin:'500px 0px'});secs.forEach(function(s){io.observe(s)});})();
+try{if(v.length&&!sessionStorage.getItem('sa_co_'+pid+'_'+v[0])){sessionStorage.setItem('sa_co_'+pid+'_'+v[0],'1');var f=new FormData();f.append('a',pid);f.append('b',v[0]);fetch(h.dataset.co,{method:'POST',body:f})}}catch(e){}
+var secs=[].slice.call(h.querySelectorAll('.sa-lazyrow')),i=0,busy=false;
+function next(){if(busy||i>=secs.length)return;var s=secs[i];var r=s.getBoundingClientRect();if(r.top>window.innerHeight+900&&i>0)return;busy=true;i++;var k=s.dataset.kind,u=api+(api.indexOf('?')>-1?'&':'?')+'pid='+pid+'&kind='+k+'&ex='+shown.join(',')+(k==='viewed'?'&ids='+v.slice(0,12).join(','):'');
+fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.html){s.querySelector('ul').innerHTML=j.html;if(j.title){s.querySelector('h2').textContent=j.title}s.classList.add('is-on');shown=shown.concat(j.ids||[])}else{s.remove()}}).catch(function(){s.remove()}).then(function(){busy=false;next()})}
+window.addEventListener('scroll',next,{passive:true});next();setTimeout(next,1500);})();
 </script>
     <?php
 }
