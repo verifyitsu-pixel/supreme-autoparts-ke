@@ -303,7 +303,7 @@ function sa_seo_context(): array
 
     // Meta is the same for every visitor (crawlers and link previews fetch from datacentres
     // with no real geo), so it is written Kenya-first and neutral, never US-only.
-    $default_desc = 'Car and motorcycle parts for Japanese, American, British and European vehicles. Search by part number or vehicle. Delivery across Kenya, store pickup in Nairobi, and international shipping.';
+    $default_desc = 'Car and motorcycle parts for Japanese, American, British and European vehicles. Search by part number or vehicle. Worldwide delivery and store pickup in Nairobi.';
 
     $title = $site;
     $desc  = $default_desc;
@@ -325,7 +325,7 @@ function sa_seo_context(): array
             if (is_string($raw) && $raw !== '') {
                 $desc = sa_seo_clip($raw, 158);
             } else {
-                $desc = sa_seo_clip($name . '. Check the part number, then order with delivery across Kenya or international shipping.', 158);
+                $desc = sa_seo_clip($name . '. Check the part number, then order with worldwide delivery.', 158);
             }
             $thumb = (int) $product->get_image_id();
             if ($thumb > 0) {
@@ -373,12 +373,12 @@ function sa_seo_context(): array
                 );
                 if (in_array($term->slug, $sa_moto_slugs, true)) {
                     $desc = sa_seo_clip(
-                        'Shop ' . $term->name . ' for motorcycles at Supreme Autoparts. Parts, gear and accessories for sport, cruiser and dirt bikes, delivered across Kenya.',
+                        'Shop ' . $term->name . ' for motorcycles at Supreme Autoparts. Parts, gear and accessories for sport, cruiser and dirt bikes, shipped worldwide.',
                         158
                     );
                 } else {
                     $desc = sa_seo_clip(
-                        'Shop ' . $term->name . ' for cars, trucks and SUVs at Supreme Autoparts. Search by part number or vehicle, with delivery across Kenya and international shipping.',
+                        'Shop ' . $term->name . ' for cars, trucks and SUVs at Supreme Autoparts. Search by part number or vehicle, with worldwide delivery.',
                         158
                     );
                 }
@@ -400,11 +400,11 @@ function sa_seo_context(): array
         $term = get_queried_object();
         if ($term instanceof WP_Term) {
             $title = $term->name . ' Parts | ' . $site;
-            $desc  = sa_seo_clip('Shop ' . $term->name . ' parts at Supreme Autoparts. Search by part number or vehicle, with delivery across Kenya and international shipping.', 158);
+            $desc  = sa_seo_clip('Shop ' . $term->name . ' parts at Supreme Autoparts. Search by part number or vehicle, with worldwide delivery.', 158);
         }
     } elseif (function_exists('is_shop') && is_shop()) {
         $title = 'Shop Car Parts Online | Brakes, Suspension, Wheels & More | ' . $site;
-        $desc  = 'Browse brakes, suspension, wheels, lighting and more. Search by part number, brand or vehicle. Delivery across Kenya and international shipping.';
+        $desc  = 'Browse brakes, suspension, wheels, lighting and more. Search by part number, brand or vehicle. Worldwide delivery.';
     } elseif (is_singular(['page', 'post'])) {
         $id    = get_the_ID();
         $name  = get_the_title();
@@ -440,7 +440,7 @@ function sa_seo_context(): array
             $title = 'Nairobi Garage Comparison & Parts Guides | ' . $site;
             $desc = 'Compare AutoXpress, Kingsway Tyres, CFAO, AutoFast and Insignia Bosch service lists with Supreme. Get vehicle-specific quotes and parts-ordering help.';
         } elseif ($slug === 'about-us') {
-            $desc = 'Car and motorcycle parts, vehicle servicing and roadside help from Supreme Autoparts in Nairobi. Shop parts for delivery across Kenya and the US.';
+            $desc = 'Car and motorcycle parts, vehicle servicing and roadside help from Supreme Autoparts in Nairobi. Shop parts for worldwide delivery.';
         } elseif ($slug === 'shipping-to-kenya') {
             $desc = 'Free delivery across Nairobi and listed nearby towns with no weight limit. Other Kenya courier rates depend on destination and weight. Store pickup is free.';
         } elseif ($slug === 'free-shipping') {
