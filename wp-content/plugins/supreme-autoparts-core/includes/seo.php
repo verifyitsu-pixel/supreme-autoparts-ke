@@ -1000,7 +1000,7 @@ function sa_seo_builtin_faqs(): array
         'contact' => [
             [
                 'q' => 'What is the fastest way to reach Supreme Autoparts?',
-                'a' => 'Chat with us on WhatsApp or SMS (buttons on our site) for quick fitment and order questions. Email ' . $email . ' for RMA, invoices, and detailed requests. Hours: Monday–Friday, Africa/Nairobi business hours.',
+                'a' => 'Chat with us on WhatsApp or SMS (buttons on our site) for quick fitment and order questions. Email ' . $email . ' for RMA, invoices, and detailed requests. Hours: Monday–Saturday, 7:30am–5:30pm (Africa/Nairobi).',
             ],
         ],
         'free-shipping' => [

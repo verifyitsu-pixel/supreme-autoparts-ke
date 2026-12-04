@@ -34,7 +34,7 @@ HTML,
 <li><strong>Website:</strong> {$site}</li>
 <li><strong>WhatsApp:</strong> <a href="https://wa.me/19174375121">Chat on WhatsApp</a></li>
 <li><strong>Email:</strong> <a href="mailto:{$email}">{$email}</a></li>
-<li><strong>Hours:</strong> Monday–Friday, business hours</li>
+<li><strong>Hours:</strong> Monday–Saturday, 7:30am–5:30pm</li>
 </ul>
 <p>Looking for a part that is not listed? Use our <a href="/enquire/">Can&rsquo;t find a part?</a> form.</p>
 <p>For order issues, include your order number and vehicle year/make/model.</p>
