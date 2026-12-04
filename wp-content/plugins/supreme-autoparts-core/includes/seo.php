@@ -116,6 +116,15 @@ function sa_seo_bing_verification(): string
 }
 
 /** Known virtual routes have no queried page object. Never canonicalise them to home. */
+/** Search-led title and meta for individual service pages. @return array{0:string,1:string}|null */
+function sa_seo_service_override(string $slug): ?array
+{
+    $m = [
+        'ac-service' => ['Car AC Gas Refill & Recharge', 'Full AC recover, vacuum and recharge with leak and outlet-temperature check. Book online.'],
+    ];
+    return $m[$slug] ?? null;
+}
+
 function sa_seo_virtual_context(): ?array
 {
     $svc = (string) get_query_var('sa_svc_view');
@@ -136,6 +145,11 @@ function sa_seo_virtual_context(): ?array
             $name = (string) $catalog[$slug]['name'];
             $summary = trim((string) ($catalog[$slug]['summary'] ?? ''));
             $description = $summary !== '' ? $name . '. ' . $summary : 'Read the service details and request a booking with Supreme Autoparts.';
+            $ov = sa_seo_service_override($slug);
+            if ($ov !== null) {
+                $name = $ov[0];
+                $description = $ov[1];
+            }
             return ['services/' . $slug . '/', $name, $description, false];
         }
         return null;
@@ -303,7 +317,8 @@ add_filter('woocommerce_structured_data_product', 'sa_seo_product_schema_image',
 function sa_seo_top_category_copy(WP_Term $term, string $site): ?array
 {
     $map = [
-        'brake-pads'    => 'Brake Pads',
+        'brake-pads'    => '4x4 Brake Pads',
+        'cat-back-exhaust' => 'Cat-Back Exhaust',
         'headlights'    => 'Headlights',
         'fox'           => 'Fox Shocks',
         'shocks-struts' => 'Shocks & Struts',
@@ -314,7 +329,7 @@ function sa_seo_top_category_copy(WP_Term $term, string $site): ?array
         'coilovers'     => 'Coilovers',
         'ngk'           => 'NGK Spark Plugs',
     ];
-    if (!isset($map[$term->slug]) || $term->taxonomy !== 'product_cat') {
+    if (!isset($map[$term->slug]) || !in_array($term->taxonomy, ['product_cat', 'product_brand'], true)) {
         return null;
     }
     $phrase = $map[$term->slug];
@@ -322,7 +337,7 @@ function sa_seo_top_category_copy(WP_Term $term, string $site): ?array
     $min = get_transient($key);
     if ($min === false) {
         global $wpdb;
-        $ttid = (int) $wpdb->get_var($wpdb->prepare("SELECT term_taxonomy_id FROM {$wpdb->term_taxonomy} WHERE term_id=%d AND taxonomy='product_cat'", $term->term_id));
+        $ttid = (int) $wpdb->get_var($wpdb->prepare("SELECT term_taxonomy_id FROM {$wpdb->term_taxonomy} WHERE term_id=%d AND taxonomy=%s", $term->term_id, $term->taxonomy));
         $min = (float) $wpdb->get_var($wpdb->prepare(
             "SELECT MIN(l.min_price) FROM {$wpdb->prefix}wc_product_meta_lookup l JOIN {$wpdb->term_relationships} r ON r.object_id=l.product_id WHERE r.term_taxonomy_id=%d AND l.stock_status='instock' AND l.min_price>=5",
             $ttid
@@ -335,7 +350,7 @@ function sa_seo_top_category_copy(WP_Term $term, string $site): ?array
     if (strlen($title) > 60) {
         $title = $phrase . $from . ' | ' . $site;
     }
-    $desc = sa_seo_clip('Shop ' . $phrase . $from . '. In stock now. Search by part number or vehicle and check fitment before you order. Delivery to your door.', 155);
+    $desc = sa_seo_clip('Shop ' . $phrase . $from . '. In stock now. Check fitment by vehicle before you order. Delivery to your door.', 155);
     return [$title, $desc];
 }
 
@@ -358,7 +373,7 @@ function sa_seo_context(): array
         $title = $virtual[1] . ' | ' . $site;
         $desc = $virtual[2];
     } elseif (is_front_page() || is_home()) {
-        $title = $site . ' | Car & Motorcycle Parts, Shipped Worldwide';
+        $title = 'Supreme Auto Parts | Car & Motorcycle Parts, Shipped Worldwide';
         $desc  = 'Car and motorcycle parts, riding gear and accessories for all makes. Search by part number or vehicle. Worldwide delivery and store pickup in Nairobi.';
     } elseif (function_exists('is_product') && is_product()) {
         $product = function_exists('wc_get_product') ? wc_get_product(get_the_ID()) : null;

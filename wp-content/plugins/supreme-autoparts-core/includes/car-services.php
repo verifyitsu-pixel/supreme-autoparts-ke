@@ -582,6 +582,12 @@ add_action('template_redirect', static function (): void {
     status_header(200);
     $titles = ['manage' => 'Manage booking', 'terms' => 'Booking Terms & Policies', 'track' => 'Track your order', 'index' => 'Car Services & Repairs', 'book' => 'Book a Service', 'confirmed' => 'Booking confirmed'];
     $title = $view === 'detail' ? sa_svc_catalog()[(string) get_query_var('sa_svc')]['name'] : $titles[$view] ?? 'Services';
+    if ($view === 'detail' && function_exists('sa_seo_service_override')) {
+        $sa_ov = sa_seo_service_override((string) get_query_var('sa_svc'));
+        if ($sa_ov !== null) {
+            $title = $sa_ov[0];
+        }
+    }
     add_filter('pre_get_document_title', static fn() => $title . ' | ' . get_bloginfo('name'), 99);
     if (in_array($view, ['confirmed', 'book', 'track', 'manage'], true)) {
         add_filter('wp_robots', static fn(array $r) => array_merge($r, ['noindex' => true]));
