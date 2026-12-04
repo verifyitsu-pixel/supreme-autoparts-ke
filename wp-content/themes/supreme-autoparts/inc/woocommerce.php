@@ -476,6 +476,9 @@ function sa_theme_added_sheet(): void
       <a class="sa-btn sa-btn--block sa-added__go" href="<?php echo esc_url($cart_url); ?>"><?php esc_html_e('Go to cart', 'supreme-autoparts'); ?></a>
       <?php
       $related = sa_theme_related_product_ids($product, 8);
+      if (function_exists('sa_ai_related_ids')) {
+          $related = sa_ai_related_ids($product, $related, 8);
+      }
       if ($related !== []) :
           ?>
         <h3 class="sa-added__more-title"><?php esc_html_e('More like this', 'supreme-autoparts'); ?></h3>

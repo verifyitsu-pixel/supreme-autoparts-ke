@@ -1,0 +1,180 @@
+<?php
+/**
+ * Optional AI layer (Gemini free tier). Server-side only, catalog text only (no customer data).
+ * Every caller has a fixed-rule fallback and never waits on the API: results are cached and
+ * filled after the response is sent. Key lives in the DB option sa_gemini_key (never in source).
+ */
+if (!defined('ABSPATH')) {
+    exit;
+}
+
+const SA_AI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
+const SA_AI_DAILY_CAP = 600; // well under the free tier; stops calls when reached
+
+function sa_ai_enabled(): bool
+{
+    return get_option('sa_ai_enabled', '1') === '1' && (string) get_option('sa_gemini_key', '') !== '';
+}
+
+/** Cached JSON result for a task key, or null when not cached. */
+function sa_ai_cached(string $key)
+{
+    $v = get_transient('sa_ai_' . md5($key));
+    return is_array($v) ? $v : null;
+}
+
+/**
+ * Call Gemini and return decoded JSON (array) or null. Cached; circuit breaker and daily cap apply.
+ * Only call this after the response was flushed (see sa_ai_after_response).
+ */
+function sa_ai_json(string $key, string $prompt, int $ttl = 604800): ?array
+{
+    $hit = sa_ai_cached($key);
+    if ($hit !== null) {
+        return $hit;
+    }
+    if (!sa_ai_enabled() || get_transient('sa_ai_down')) {
+        return null;
+    }
+    $day = gmdate('Ymd');
+    $cnt = get_option('sa_ai_count_' . $day, 0);
+    if ((int) $cnt >= SA_AI_DAILY_CAP) {
+        return null;
+    }
+    update_option('sa_ai_count_' . $day, (int) $cnt + 1, false);
+    $api_key = (string) get_option('sa_gemini_key', '');
+    foreach (SA_AI_MODELS as $model) {
+        $res = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent', [
+            'timeout' => 8,
+            'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => $api_key],
+            'body'    => wp_json_encode([
+                'contents'         => [['parts' => [['text' => $prompt]]]],
+                'generationConfig' => ['temperature' => 0.2, 'responseMimeType' => 'application/json'],
+            ]),
+        ]);
+        if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) {
+            continue;
+        }
+        $body = json_decode((string) wp_remote_retrieve_body($res), true);
+        $text = $body['candidates'][0]['content']['parts'][0]['text'] ?? '';
+        $out = json_decode((string) $text, true);
+        if (is_array($out)) {
+            set_transient('sa_ai_' . md5($key), $out, $ttl);
+            update_option('sa_ai_last_ok', time(), false);
+            return $out;
+        }
+    }
+    set_transient('sa_ai_down', 1, 300);
+    update_option('sa_ai_last_fail', time(), false);
+    return null;
+}
+
+/** Run $fn after the response has gone to the browser, so visitors never wait on the API. */
+function sa_ai_after_response(callable $fn): void
+{
+    add_action('shutdown', static function () use ($fn): void {
+        if (function_exists('fastcgi_finish_request')) {
+            fastcgi_finish_request();
+        }
+        try {
+            $fn();
+        } catch (\Throwable $e) {
+            // never surface
+        }
+    }, 0);
+}
+
+/**
+ * Candidate pool for "more like this": same category plus same vehicle make, deduped.
+ * @return array<int,array{id:int,t:string,p:string}>
+ */
+function sa_ai_related_pool(WC_Product $product, array $rule_ids): array
+{
+    $pid = $product->get_id();
+    $ids = $rule_ids;
+    $make = (string) get_post_meta($pid, '_sa_make', true);
+    if ($make !== '') {
+        $q = new WP_Query([
+            'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 30,
+            'post__not_in' => [$pid], 'fields' => 'ids', 'no_found_rows' => true, 'orderby' => 'date',
+            'meta_query' => [['key' => '_sa_make', 'value' => $make]],
+        ]);
+        foreach ($q->posts as $i) {
+            $ids[] = (int) $i;
+        }
+    }
+    $pool = [];
+    foreach (array_slice(array_values(array_unique($ids)), 0, 50) as $i) {
+        $p = wc_get_product($i);
+        if ($p instanceof WC_Product && $p->is_visible() && $i !== $pid) {
+            $pool[$i] = ['id' => $i, 't' => mb_substr(wp_strip_all_tags($p->get_name()), 0, 110), 'p' => (string) $p->get_price()];
+        }
+    }
+    return $pool;
+}
+
+/**
+ * Ranked related ids for the add-to-cart sheet. Returns the AI order from cache when present,
+ * otherwise the rule order, and schedules an after-response fill so the next view is smarter.
+ * @param list<int> $rule_ids
+ * @return list<int>
+ */
+function sa_ai_related_ids(WC_Product $product, array $rule_ids, int $limit = 8): array
+{
+    if (!sa_ai_enabled()) {
+        return $rule_ids;
+    }
+    $pool = sa_ai_related_pool($product, $rule_ids);
+    if (count($pool) < 4) {
+        return $rule_ids;
+    }
+    $key = 'related|v1|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
+    $hit = sa_ai_cached($key);
+    if ($hit === null) {
+        sa_ai_after_response(static function () use ($product, $pool, $key, $limit): void {
+            sa_ai_related_fill($product, $pool, $key, $limit);
+        });
+        return $rule_ids;
+    }
+    $ids = sa_ai_related_validate($hit, $pool, $limit);
+    return $ids !== [] ? $ids : $rule_ids;
+}
+
+function sa_ai_related_validate(array $raw, array $pool, int $limit): array
+{
+    $ids = [];
+    foreach ($raw as $v) {
+        $i = (int) (is_array($v) ? ($v['id'] ?? 0) : $v);
+        if ($i > 0 && isset($pool[$i]) && !in_array($i, $ids, true)) {
+            $ids[] = $i;
+        }
+    }
+    return array_slice($ids, 0, $limit);
+}
+
+function sa_ai_related_prompt(WC_Product $product, array $pool, int $limit): string
+{
+    $lines = [];
+    foreach ($pool as $c) {
+        $lines[] = $c['id'] . ' | ' . $c['t'] . ' | $' . $c['p'];
+    }
+    return "You rank auto parts for an online shop. A customer just added this part to the cart:\n"
+        . wp_strip_all_tags($product->get_name()) . "\n\n"
+        . "Pick the " . $limit . " best items from the candidate list to show next, most useful first. Rules: "
+        . "prefer parts that fit the SAME vehicle (make, model, year range); then parts that are commonly bought together with it "
+        . "(for example gaskets, sensors, filters, fluids or hardware that go with the same job); "
+        . "skip near-duplicates of the added part and anything for a different make unless nothing else fits. "
+        . "Use only ids from the list. Reply with a JSON array of ids only, for example [12,7,31].\n\n"
+        . "Candidates (id | title | price):\n" . implode("\n", $lines);
+}
+
+function sa_ai_related_fill(WC_Product $product, array $pool, string $key, int $limit): void
+{
+    $out = sa_ai_json($key, sa_ai_related_prompt($product, $pool, $limit));
+    if ($out === null) {
+        return;
+    }
+    if (sa_ai_related_validate($out, $pool, $limit) === []) {
+        delete_transient('sa_ai_' . md5($key)); // unusable answer, do not keep it
+    }
+}
