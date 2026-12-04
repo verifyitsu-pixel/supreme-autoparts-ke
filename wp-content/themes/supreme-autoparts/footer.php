@@ -26,6 +26,53 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
     <span class="sa-foot__copy">Supreme Autoparts is a trading name of Standard Driveworks.<br />&copy; <?php echo esc_html(gmdate('Y')); ?> Supreme Autoparts</span>
   </div>
 </footer>
+<?php elseif (!is_front_page()) : ?>
+<footer class="sa-foot sa-foot--slim" role="contentinfo">
+  <div class="sa-container">
+    <div class="sa-foot__slimacc">
+      <details class="sa-foot__acc"><summary class="sa-foot__acc-sum"><span><?php esc_html_e('Help', 'supreme-autoparts'); ?></span><?php echo $sa_chev; // phpcs:ignore ?></summary>
+        <ul class="sa-foot__list">
+          <li><a href="<?php echo esc_url(sa_page_url('about-us')); ?>"><?php esc_html_e('About Us', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(function_exists('sa_enquire_page_url') ? sa_enquire_page_url() : home_url('/enquire/')); ?>"><?php esc_html_e('Can\'t find a part?', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('price-match')); ?>"><?php esc_html_e('Price Match', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('guides')); ?>"><?php esc_html_e('Guides', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('how-to-order')); ?>"><?php esc_html_e('How to order', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('fitment-guide')); ?>"><?php esc_html_e('Fitment guide', 'supreme-autoparts'); ?></a></li>
+        </ul></details>
+      <details class="sa-foot__acc"><summary class="sa-foot__acc-sum"><span><?php esc_html_e('Policies', 'supreme-autoparts'); ?></span><?php echo $sa_chev; // phpcs:ignore ?></summary>
+        <ul class="sa-foot__list">
+          <li><a href="<?php echo esc_url(sa_page_url('terms')); ?>"><?php esc_html_e('Terms of Service', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('privacy-policy')); ?>"><?php esc_html_e('Privacy Policy', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('shipping-policy')); ?>"><?php esc_html_e('Shipping Policy', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('refund-policy')); ?>"><?php esc_html_e('Refund Policy', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('chargeback-policy')); ?>"><?php esc_html_e('Chargeback & Disputes', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('cookie-policy')); ?>"><?php esc_html_e('Cookie Policy', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(home_url('/booking-terms/')); ?>"><?php esc_html_e('Booking Terms', 'supreme-autoparts'); ?></a></li>
+        </ul></details>
+      <details class="sa-foot__acc"><summary class="sa-foot__acc-sum"><span><?php esc_html_e('Shop', 'supreme-autoparts'); ?></span><?php echo $sa_chev; // phpcs:ignore ?></summary>
+        <ul class="sa-foot__list">
+          <?php if (function_exists('sa_product_types')) : foreach (array_slice(sa_product_types(), 0, 6) as $type) : ?>
+          <li><a href="<?php echo esc_url(sa_term_link('product_cat', $type['slug'])); ?>"><?php echo esc_html($type['title']); ?></a></li>
+          <?php endforeach; endif; ?>
+          <li><a href="<?php echo esc_url($sa_shop); ?>"><?php esc_html_e('Shop all parts', 'supreme-autoparts'); ?></a></li>
+        </ul></details>
+      <details class="sa-foot__acc"><summary class="sa-foot__acc-sum"><span><?php esc_html_e('Contact', 'supreme-autoparts'); ?></span><?php echo $sa_chev; // phpcs:ignore ?></summary>
+        <ul class="sa-foot__list">
+          <li><a href="<?php echo esc_url(sa_page_url('contact')); ?>"><?php esc_html_e('Contact us', 'supreme-autoparts'); ?></a></li>
+          <li><a href="mailto:calvin@supremeautoparts.co.ke">calvin@supremeautoparts.co.ke</a></li>
+          <li><a href="<?php echo esc_url($sa_wa); ?>" rel="noopener"><?php esc_html_e('WhatsApp', 'supreme-autoparts'); ?></a></li>
+        </ul></details>
+    </div>
+    <nav class="sa-foot__slimlinks" aria-label="<?php esc_attr_e('Policies', 'supreme-autoparts'); ?>">
+      <a href="<?php echo esc_url(sa_page_url('terms')); ?>"><?php esc_html_e('Terms', 'supreme-autoparts'); ?></a>
+      <a href="<?php echo esc_url(sa_page_url('privacy-policy')); ?>"><?php esc_html_e('Privacy', 'supreme-autoparts'); ?></a>
+      <a href="<?php echo esc_url(sa_page_url('refund-policy')); ?>"><?php esc_html_e('Refunds', 'supreme-autoparts'); ?></a>
+      <a href="<?php echo esc_url(sa_page_url('shipping-policy')); ?>"><?php esc_html_e('Shipping', 'supreme-autoparts'); ?></a>
+      <a href="<?php echo esc_url(sa_page_url('contact')); ?>"><?php esc_html_e('Contact', 'supreme-autoparts'); ?></a>
+    </nav>
+    <p class="sa-foot__slimid">Supreme Autoparts is a trading name of Standard Driveworks. &copy; <?php echo esc_html(gmdate('Y')); ?></p>
+  </div>
+</footer>
 <?php else : ?>
 <footer class="sa-foot sa-foot--full" role="contentinfo">
   <div class="sa-foot__accent" aria-hidden="true"></div>
