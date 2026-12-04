@@ -166,7 +166,7 @@ function sa_ff_delivery_estimate(string $country, int $lead = 0, ?DateTimeImmuta
     $range = sa_ff_range_label(sa_ff_delivery_add_workdays($ready, 1), sa_ff_delivery_add_workdays($ready, $last));
     $clock = sa_ff_delivery_clock($country, $now);
     $basis = (int) $clock->format('G') >= 15
-        ? 'count starts next weekday after 3pm ' . ($country === 'US' ? 'EST' : 'Kenya time')
+        ? 'count starts next weekday after 3pm local time'
         : 'from order, excluding weekends';
     return 'Estimated arrival ' . $range . ' · ' . $days . ' working days ' . $basis;
 }
