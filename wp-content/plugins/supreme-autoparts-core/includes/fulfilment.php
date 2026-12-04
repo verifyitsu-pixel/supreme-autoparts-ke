@@ -577,7 +577,7 @@ add_action('woocommerce_single_product_summary', static function (): void {
     $lead = sa_ff_lead_days($product);
     $change = ' <a class="sa-ff-change" href="' . esc_url(wc_get_checkout_url()) . '">Change</a>';
     $rows = '';
-    $pay = ['Card', 'Apple Pay', 'Google Pay'];
+    $pay = ['visa', 'mc', 'apple', 'google'];
     if ($country === 'KE') {
         $state = $c->get_shipping_state() ?: $c->get_billing_state() ?: 'KE30';
         $city = $c->get_shipping_city() ?: $c->get_billing_city() ?: 'Nairobi';
@@ -606,7 +606,7 @@ add_action('woocommerce_single_product_summary', static function (): void {
         if (sa_pk_first_label($lead) !== '') {
             $rows .= $row('Pickup', '<strong>Free</strong> store pickup in Nairobi');
         }
-        $pay[] = 'M-Pesa';
+        $pay[] = 'mpesa';
     } elseif ($country === 'US') {
         $range = sa_ff_delivery_range_only('US', $lead);
         $rows .= $row('Shipping', '<strong>Free</strong>');
@@ -616,9 +616,16 @@ add_action('woocommerce_single_product_summary', static function (): void {
         $rows .= $row('Delivery', 'Estimate shown at checkout', $change);
     }
     $rows .= $row('Returns', '15 days');
+    $marks = [
+        'visa'   => ['Visa', '<svg viewBox="0 0 48 30" role="img" aria-label="Visa"><rect width="48" height="30" rx="4" fill="#fff"/><text x="24" y="21" text-anchor="middle" font-family="Arial,sans-serif" font-size="15" font-weight="900" font-style="italic" fill="#1A1F71">VISA</text></svg>'],
+        'mc'     => ['Mastercard', '<svg viewBox="0 0 48 30" role="img" aria-label="Mastercard"><rect width="48" height="30" rx="4" fill="#fff"/><circle cx="19" cy="15" r="9" fill="#EB001B"/><circle cx="29" cy="15" r="9" fill="#F79E1B"/><path d="M24 7.8a9 9 0 0 1 0 14.4 9 9 0 0 1 0-14.4z" fill="#FF5F00"/></svg>'],
+        'apple'  => ['Apple Pay', '<svg viewBox="0 0 48 30" role="img" aria-label="Apple Pay"><rect width="48" height="30" rx="4" fill="#000"/><text x="24" y="20" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#fff">Apple Pay</text></svg>'],
+        'google' => ['Google Pay', '<svg viewBox="0 0 48 30" role="img" aria-label="Google Pay"><rect width="48" height="30" rx="4" fill="#fff"/><text x="9" y="20" font-family="Arial,sans-serif" font-size="13" font-weight="700"><tspan fill="#4285F4">G</tspan></text><text x="20" y="20" font-family="Arial,sans-serif" font-size="11" font-weight="700" fill="#5F6368">Pay</text></svg>'],
+        'mpesa'  => ['M-Pesa', '<svg viewBox="0 0 48 30" role="img" aria-label="M-Pesa"><rect width="48" height="30" rx="4" fill="#4CAF50"/><text x="24" y="20" text-anchor="middle" font-family="Arial,sans-serif" font-size="11" font-weight="800" fill="#fff">M-PESA</text></svg>'],
+    ];
     $chips = '';
     foreach ($pay as $m) {
-        $chips .= '<span class="sa-ff-chip">' . esc_html($m) . '</span>';
+        $chips .= '<span class="sa-ff-chip" title="' . esc_attr($marks[$m][0]) . '">' . $marks[$m][1] . '</span>';
     }
     $rows .= $row('Payments', '<span class="sa-ff-chips">' . $chips . '</span>');
     echo '<div class="sa-ff-pdp"><dl>' . $rows . '</dl></div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

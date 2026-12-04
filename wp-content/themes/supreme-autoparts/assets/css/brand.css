@@ -111,3 +111,6 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 .sa-ff-pdp .sa-ff-change{margin-left:var(--sa-b-s2);font-size:var(--sa-b-t-5);font-weight:600;color:var(--sa-b-surface-3);text-decoration:underline;text-decoration-color:var(--sa-b-accent);text-underline-offset:3px}
 .sa-ff-chips{display:flex;flex-wrap:wrap;gap:var(--sa-b-s1) var(--sa-b-s2)}
 .sa-ff-chip{border:1px solid #cfcfca;background:#fff;border-radius:var(--sa-b-r-sm);padding:2px 8px;font-size:var(--sa-b-t-5);font-weight:600}
+.sa-ff-chip{border:1px solid #cfcfca;background:#fff;border-radius:var(--sa-b-r-sm);padding:0;width:48px;height:30px;overflow:hidden;display:inline-block;line-height:0}
+.sa-ff-chip svg{width:48px;height:30px;display:block}
+.sa-ff-pdp .sa-ff-chips{gap:var(--sa-b-s2)}
