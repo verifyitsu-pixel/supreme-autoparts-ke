@@ -573,3 +573,44 @@ function sa_theme_pdp_more_row(): void
     }
     echo '</ul></section>';
 }
+
+/**
+ * Cart page upsell row: parts that go with the latest item in the cart (same ranked list as the product page,
+ * AI order when cached, rules otherwise), minus anything already in the cart.
+ */
+add_action('woocommerce_after_cart', static function (): void {
+    if (!function_exists('WC') || !WC()->cart || WC()->cart->is_empty() || !function_exists('sa_ai_cached_related')) {
+        return;
+    }
+    $in_cart = [];
+    $seed = null;
+    foreach (WC()->cart->get_cart() as $item) {
+        $pid = (int) ($item['product_id'] ?? 0);
+        $in_cart[] = $pid;
+        $p = wc_get_product($pid);
+        if ($p instanceof WC_Product) {
+            $seed = $p; // last line wins: the newest addition
+        }
+    }
+    if (!$seed instanceof WC_Product) {
+        return;
+    }
+    $ids = array_values(array_diff(sa_ai_cached_related($seed, 8), $in_cart));
+    $ids = array_slice($ids, 0, 6);
+    if ($ids === []) {
+        return;
+    }
+    echo '<section class="sa-pdp-more sa-cart-more" aria-label="' . esc_attr__('Parts that go with your order', 'supreme-autoparts') . '"><h2 class="sa-pdp-more__title">'
+        . esc_html__('Often added with this', 'supreme-autoparts') . '</h2><ul class="sa-added__row sa-pdp-more__row">';
+    foreach ($ids as $rel_id) {
+        $rel = wc_get_product($rel_id);
+        if (!$rel instanceof WC_Product || !$rel->is_visible()) {
+            continue;
+        }
+        echo '<li class="sa-added__card"><a href="' . esc_url($rel->get_permalink()) . '"><span class="sa-added__card-photo">'
+            . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            . '</span><span class="sa-added__card-name">' . esc_html($rel->get_name()) . '</span><span class="sa-added__card-price">'
+            . wp_kses_post($rel->get_price_html()) . '</span></a></li>';
+    }
+    echo '</ul></section>';
+}, 20);
