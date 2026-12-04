@@ -11,9 +11,160 @@ if (!defined('ABSPATH')) {
 const SA_AI_MODELS = ['gemini-3.1-flash-lite', 'gemini-3.5-flash-lite'];
 const SA_AI_DAILY_CAP = 600; // well under the free tier; stops calls when reached
 
+/* ---------- Engine router ----------
+ * Free-tier engines share the work: one engine per request in round-robin order, each with its own daily cap.
+ * An engine is skipped when it has no key, is over its cap, is cooling down after an error or limit, or (for photo jobs)
+ * cannot read images. Keys live only in DB options (sa_gemini_key, sa_cf_ai_token + sa_cf_ai_account, sa_groq_key, sa_openrouter_key).
+ * Prompts carry catalogue text and search words only, never customer personal data. Bots never reach this code (sa_ai_is_bot gate in callers).
+ */
+const SA_AI_ENGINES = [
+    'gemini' => ['vision' => true,  'cap' => SA_AI_DAILY_CAP],
+    'cf'     => ['vision' => true,  'cap' => 100],
+    'groq'   => ['vision' => false, 'cap' => 500],
+    'or'     => ['vision' => true,  'cap' => 40],
+];
+
+function sa_ai_engine_ready(string $e): bool
+{
+    switch ($e) {
+        case 'gemini':
+            return (string) get_option('sa_gemini_key', '') !== '';
+        case 'cf':
+            return (string) get_option('sa_cf_ai_token', '') !== '' && (string) get_option('sa_cf_ai_account', '') !== '';
+        case 'groq':
+            return (string) get_option('sa_groq_key', '') !== '';
+        case 'or':
+            return (string) get_option('sa_openrouter_key', '') !== '';
+    }
+    return false;
+}
+
+/** Calls used today by an engine (Gemini keeps its original counter option). */
+function sa_ai_engine_count(string $e): int
+{
+    $day = gmdate('Ymd');
+    return (int) get_option($e === 'gemini' ? 'sa_ai_count_' . $day : 'sa_ai_cnt_' . $e . '_' . $day, 0);
+}
+
+function sa_ai_engine_bump(string $e): void
+{
+    $day = gmdate('Ymd');
+    update_option($e === 'gemini' ? 'sa_ai_count_' . $day : 'sa_ai_cnt_' . $e . '_' . $day, sa_ai_engine_count($e) + 1, false);
+}
+
+/** Engines that may take this job now, in round-robin order starting after the last one used. */
+function sa_ai_engine_order(bool $vision, int $text_reserve): array
+{
+    $names = array_keys(SA_AI_ENGINES);
+    $last = (int) get_option('sa_ai_rr', -1);
+    $order = [];
+    for ($i = 1; $i <= count($names); $i++) {
+        $e = $names[($last + $i) % count($names)];
+        $cap = SA_AI_ENGINES[$e]['cap'] - ($e === 'gemini' ? $text_reserve : 0);
+        if (($vision && !SA_AI_ENGINES[$e]['vision']) || !sa_ai_engine_ready($e) || get_transient('sa_ai_skip_' . $e) || sa_ai_engine_count($e) >= $cap) {
+            continue;
+        }
+        $order[] = $e;
+    }
+    return $order;
+}
+
+function sa_ai_decode(string $text): ?array
+{
+    $text = trim(preg_replace('/^```(?:json)?\s*|\s*```$/i', '', trim($text)) ?? '');
+    $out = json_decode($text, true);
+    if (is_array($out) && count($out) === 1 && is_array(reset($out)) && array_is_list(reset($out))) {
+        $out = reset($out); // json_object engines wrap a list as {"ids":[...]}
+    }
+    return is_array($out) ? $out : null;
+}
+
+/** One engine call. Returns decoded JSON array or null; sets the engine's cooldown on a limit or error. */
+function sa_ai_engine_call(string $e, string $prompt, ?array $image, int $timeout): ?array
+{
+    $json = ['Content-Type' => 'application/json'];
+    $res = null;
+    $text = '';
+    if ($e === 'gemini') {
+        $parts = [['text' => $prompt]];
+        if ($image) {
+            $parts[] = ['inlineData' => ['mimeType' => $image['mime'], 'data' => base64_encode($image['bytes'])]];
+        }
+        foreach (SA_AI_MODELS as $model) {
+            $res = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent', [
+                'timeout' => $timeout, 'headers' => $json + ['x-goog-api-key' => (string) get_option('sa_gemini_key', '')],
+                'body' => wp_json_encode(['contents' => [['parts' => $parts]], 'generationConfig' => ['temperature' => 0.2, 'responseMimeType' => 'application/json']]),
+            ]);
+            if (!is_wp_error($res) && (int) wp_remote_retrieve_response_code($res) === 200) {
+                $b = json_decode((string) wp_remote_retrieve_body($res), true);
+                $text = (string) ($b['candidates'][0]['content']['parts'][0]['text'] ?? '');
+                break;
+            }
+        }
+    } else {
+        $content = $image
+            ? [['type' => 'text', 'text' => $prompt], ['type' => 'image_url', 'image_url' => ['url' => 'data:' . $image['mime'] . ';base64,' . base64_encode($image['bytes'])]]]
+            : $prompt;
+        $msgs = [['role' => 'user', 'content' => $content]];
+        if ($e === 'cf') {
+            $url = 'https://api.cloudflare.com/client/v4/accounts/' . rawurlencode((string) get_option('sa_cf_ai_account', '')) . '/ai/v1/chat/completions';
+            $payload = ['model' => '@cf/meta/llama-4-scout-17b-16e-instruct', 'messages' => $msgs, 'temperature' => 0.2, 'max_tokens' => 700];
+            $auth = (string) get_option('sa_cf_ai_token', '');
+        } elseif ($e === 'groq') {
+            $url = 'https://api.groq.com/openai/v1/chat/completions';
+            $payload = ['model' => 'openai/gpt-oss-120b', 'messages' => $msgs, 'temperature' => 0.2, 'max_tokens' => 1500, 'response_format' => ['type' => 'json_object']];
+            $auth = (string) get_option('sa_groq_key', '');
+        } else {
+            $url = 'https://openrouter.ai/api/v1/chat/completions';
+            $payload = ['model' => (string) get_option('sa_or_model', 'nvidia/nemotron-3.5-super-vl:free'), 'messages' => $msgs, 'temperature' => 0.2, 'max_tokens' => 700];
+            $auth = (string) get_option('sa_openrouter_key', '');
+        }
+        $res = wp_remote_post($url, ['timeout' => $timeout, 'headers' => $json + ['Authorization' => 'Bearer ' . $auth], 'body' => wp_json_encode($payload)]);
+        if (!is_wp_error($res) && (int) wp_remote_retrieve_response_code($res) === 200) {
+            $b = json_decode((string) wp_remote_retrieve_body($res), true);
+            $b = $b['result'] ?? $b;
+            $text = (string) ($b['choices'][0]['message']['content'] ?? '');
+        }
+    }
+    $out = $text !== '' ? sa_ai_decode($text) : null;
+    if ($out === null) {
+        $code = is_wp_error($res) ? 0 : (int) wp_remote_retrieve_response_code($res);
+        set_transient('sa_ai_skip_' . $e, 1, $code === 429 ? HOUR_IN_SECONDS : 5 * MINUTE_IN_SECONDS); // auto-skip after a limit or error
+        update_option('sa_ai_fail_' . $e, time() . ':' . $code, false);
+    }
+    return $out;
+}
+
+/**
+ * Route one job. Tries the next engine in rotation; if it fails, falls through to the next one (at most $tries engines).
+ * $text_reserve keeps the last Gemini calls of the day for photo search, as before.
+ */
+function sa_ai_route(string $prompt, ?array $image, int $timeout, int $text_reserve, int $tries = 2): ?array
+{
+    $names = array_keys(SA_AI_ENGINES);
+    foreach (array_slice(sa_ai_engine_order($image !== null, $text_reserve), 0, $tries) as $e) {
+        update_option('sa_ai_rr', (int) array_search($e, $names, true), false);
+        sa_ai_engine_bump($e);
+        $out = sa_ai_engine_call($e, $prompt, $image, $timeout);
+        if ($out !== null) {
+            update_option('sa_ai_last_engine', $e, false);
+            return $out;
+        }
+    }
+    return null;
+}
+
 function sa_ai_enabled(): bool
 {
-    return get_option('sa_ai_enabled', '1') === '1' && (string) get_option('sa_gemini_key', '') !== '';
+    if (get_option('sa_ai_enabled', '1') !== '1') {
+        return false;
+    }
+    foreach (array_keys(SA_AI_ENGINES) as $e) {
+        if (sa_ai_engine_ready($e)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 /** Cached JSON result for a task key, or null when not cached. */
@@ -36,33 +187,11 @@ function sa_ai_json(string $key, string $prompt, int $ttl = 604800, int $timeout
     if (!sa_ai_enabled() || get_transient('sa_ai_down')) {
         return null;
     }
-    $day = gmdate('Ymd');
-    $cnt = get_option('sa_ai_count_' . $day, 0);
-    if ((int) $cnt >= (strpos($key, 'photo|') === 0 ? SA_AI_DAILY_CAP : SA_AI_DAILY_CAP - 100)) {
-        return null; // the last 100 calls of the day are reserved for photo search
-    }
-    update_option('sa_ai_count_' . $day, (int) $cnt + 1, false);
-    $api_key = (string) get_option('sa_gemini_key', '');
-    foreach (SA_AI_MODELS as $model) {
-        $res = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent', [
-            'timeout' => $timeout,
-            'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => $api_key],
-            'body'    => wp_json_encode([
-                'contents'         => [['parts' => [['text' => $prompt]]]],
-                'generationConfig' => ['temperature' => 0.2, 'responseMimeType' => 'application/json'],
-            ]),
-        ]);
-        if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) {
-            continue;
-        }
-        $body = json_decode((string) wp_remote_retrieve_body($res), true);
-        $text = $body['candidates'][0]['content']['parts'][0]['text'] ?? '';
-        $out = json_decode((string) $text, true);
-        if (is_array($out)) {
-            set_transient('sa_ai_' . md5($key), $out, $ttl);
-            update_option('sa_ai_last_ok', time(), false);
-            return $out;
-        }
+    $out = sa_ai_route($prompt, null, $timeout, strpos($key, 'photo|') === 0 ? 0 : 100, 2); // the last 100 Gemini calls of the day are reserved for photo search
+    if (is_array($out)) {
+        set_transient('sa_ai_' . md5($key), $out, $ttl);
+        update_option('sa_ai_last_ok', time(), false);
+        return $out;
     }
     // One slow or failed call must not shut the AI off: trip the breaker after 3 failures within a minute.
     $fails = (int) get_transient('sa_ai_fails') + 1;
@@ -514,34 +643,10 @@ function sa_ai_photo_identify(string $bytes, string $mime): ?array
     if (!sa_ai_enabled() || get_transient('sa_ai_down')) {
         return null;
     }
-    $day = gmdate('Ymd');
-    $cnt = (int) get_option('sa_ai_count_' . $day, 0);
-    if ($cnt >= SA_AI_DAILY_CAP) {
-        return null;
-    }
-    update_option('sa_ai_count_' . $day, $cnt + 1, false);
     $prompt = 'You identify one automotive or motorcycle part in a photo for a parts shop catalogue search. Reply with JSON only: '
         . '{"is_part":true|false,"part_type":"short generic part name such as brake caliper or cold air intake","brand":"brand only if its text is visible, else empty","part_numbers":["part number text clearly visible on the part or box"],"keywords":["2 to 4 plain search words"]}. '
         . 'Use only what is visible. Do not guess a brand or part number. If the photo is not an auto part, set is_part to false.';
-    foreach (SA_AI_MODELS as $model) {
-        $res = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent', [
-            'timeout' => 20,
-            'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => (string) get_option('sa_gemini_key', '')],
-            'body'    => wp_json_encode([
-                'contents'         => [['parts' => [['text' => $prompt], ['inlineData' => ['mimeType' => $mime, 'data' => base64_encode($bytes)]]]]],
-                'generationConfig' => ['temperature' => 0.1, 'responseMimeType' => 'application/json'],
-            ]),
-        ]);
-        if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) {
-            continue;
-        }
-        $body = json_decode((string) wp_remote_retrieve_body($res), true);
-        $out = json_decode((string) ($body['candidates'][0]['content']['parts'][0]['text'] ?? ''), true);
-        if (is_array($out)) {
-            return $out;
-        }
-    }
-    return null;
+    return sa_ai_route($prompt, ['mime' => $mime, 'bytes' => $bytes], 20, 0, 2);
 }
 
 function sa_ai_photo_count(string $q): int
