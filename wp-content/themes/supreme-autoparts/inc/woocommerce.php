@@ -543,7 +543,7 @@ add_filter('woocommerce_cart_shipping_method_full_label', static function ($labe
 
 
 /**
- * Product page "More for this vehicle" row. Same ranked list as the add-to-cart sheet (AI order when cached,
+ * Product page "You may also like" row. Same ranked list as the add-to-cart sheet (AI order when cached,
  * newest-in-category rules otherwise).
  */
 function sa_theme_pdp_more_row(): void
@@ -558,7 +558,7 @@ function sa_theme_pdp_more_row(): void
     }
     $has_make = (string) get_post_meta($product->get_id(), '_sa_make', true) !== '';
     echo '<section class="sa-pdp-more" aria-label="' . esc_attr__('More parts', 'supreme-autoparts') . '"><h2 class="sa-pdp-more__title">'
-        . esc_html($has_make ? __('More for this vehicle', 'supreme-autoparts') : __('More like this', 'supreme-autoparts'))
+        . esc_html($has_make ? __('You may also like', 'supreme-autoparts') : __('More like this', 'supreme-autoparts'))
         . '</h2><ul class="sa-added__row sa-pdp-more__row">';
     foreach ($ids as $rel_id) {
         $rel = wc_get_product($rel_id);
@@ -747,3 +747,43 @@ add_action('woocommerce_after_add_to_cart_button', static function (): void {
     $msg = "Hi, I'd like to make an offer on: " . wp_strip_all_tags($product->get_name()) . ($product->get_sku() ? ' (SKU ' . $product->get_sku() . ')' : '') . ' - ' . get_permalink($product->get_id()) . ' - My offer: ';
     echo '<a class="sa-offer" target="_blank" rel="noopener" href="' . esc_url('https://wa.me/19174375121?text=' . rawurlencode($msg)) . '">Make an offer</a>';
 }, 32);
+
+/* Similar items: same make, same model, overlapping years, same category. Fewer or none beats padding. */
+add_filter('woocommerce_related_products', static function ($ids, $product_id) {
+    if (!function_exists('sa_ai_same_fitment')) {
+        return [];
+    }
+    $make = (string) get_post_meta($product_id, '_sa_make', true);
+    $model = (string) get_post_meta($product_id, '_sa_model', true);
+    if ($make === '' || $model === '') {
+        return [];
+    }
+    $first = preg_split('/[\s\/,(]+/', trim($model), -1, PREG_SPLIT_NO_EMPTY)[0] ?? '';
+    $cats = wp_get_post_terms($product_id, 'product_cat', ['fields' => 'ids']);
+    $leaf = [];
+    foreach ((array) $cats as $c) {
+        if (!get_term_children($c, 'product_cat')) {
+            $leaf[] = (int) $c;
+        }
+    }
+    if (!$leaf) {
+        return [];
+    }
+    $q = new WP_Query([
+        'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 60, 'fields' => 'ids', 'no_found_rows' => true,
+        'post__not_in' => [(int) $product_id], 'orderby' => 'rand',
+        'meta_query' => [['key' => '_sa_make', 'value' => $make], ['key' => '_sa_model', 'value' => $first, 'compare' => 'LIKE']],
+        'tax_query' => [['taxonomy' => 'product_cat', 'field' => 'term_id', 'terms' => $leaf]],
+    ]);
+    $out = [];
+    foreach ($q->posts as $i) {
+        if (sa_ai_same_fitment((int) $product_id, (int) $i)) {
+            $out[] = (int) $i;
+        }
+        if (count($out) >= 8) {
+            break;
+        }
+    }
+    return count($out) >= 2 ? $out : [];
+}, 99, 2);
+add_filter('woocommerce_product_related_products_heading', static fn () => 'Similar items');
