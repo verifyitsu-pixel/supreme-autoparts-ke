@@ -661,7 +661,7 @@ b.addEventListener('click',function(){
 
 /* Buy box: percent off, stock line, reassurance box, heading, confidence rows, empty-reviews tab. */
 add_filter('woocommerce_get_price_html', static function ($html, $product) {
-    if (!is_product() || !$product instanceof WC_Product || !$product->is_on_sale() || $product->is_type('variable')) {
+    if (is_admin() || !$product instanceof WC_Product || !$product->is_on_sale() || $product->is_type('variable') || strpos($html, 'sa-pct') !== false) {
         return $html;
     }
     $reg = (float) $product->get_regular_price();
@@ -965,3 +965,18 @@ var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isInter
 </script>
     <?php
 }
+
+
+/* Cart: old price struck through plus percent off beside the unit price. */
+add_filter('woocommerce_cart_item_price', static function ($html, $item) {
+    $product = $item['data'] ?? null;
+    if (!$product instanceof WC_Product || !$product->is_on_sale() || strpos((string) $html, 'sa-pct') !== false) {
+        return $html;
+    }
+    $reg = (float) $product->get_regular_price();
+    $now = (float) $product->get_price();
+    if ($reg <= 0 || $now <= 0 || $now >= $reg) {
+        return $html;
+    }
+    return '<del>' . wc_price($reg) . '</del> ' . $html . ' <span class="sa-pct">(' . (int) round((1 - $now / $reg) * 100) . '% off)</span>';
+}, 20, 2);

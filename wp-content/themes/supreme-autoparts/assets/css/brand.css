@@ -267,3 +267,8 @@ body.sa-has-pdp-bar .sa-foot--slim{padding-bottom:calc(var(--sa-sticky-h,72px) +
 /* Grids (home, category, search, brand): photos sit on the page background, no well, edge or radius. */
 .sa-ed-im,.sa-archive-header__media,.sa-product-card__media,.sa-product-card__thumb,.sa-product-card li,li.sa-product-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
 .sa-ed-im img,.sa-archive-header__media img,.sa-product-card__media img,.sa-product-card__img{mix-blend-mode:multiply;object-fit:contain;background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important}
+
+/* Percent off sits beside the price (struck old price, current price, "X% off"). No badge on the photo. */
+.sa-product-card .sa-badge--sale{display:none!important}
+.sa-pct{font-size:var(--sa-b-t-5);font-weight:600;color:var(--sa-b-accent-dark);white-space:nowrap}
+.sa-product-card__price del,.sa-cart-page del{color:var(--sa-b-neutral);font-weight:400}
