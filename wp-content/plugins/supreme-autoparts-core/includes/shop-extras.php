@@ -25,7 +25,7 @@ add_action('rest_api_init', static function (): void {
                 if (!$img) {
                     continue;
                 }
-                $out[] = ['t' => wp_strip_all_tags($p->get_name()), 'u' => get_permalink($id), 'i' => $img, 'p' => wp_strip_all_tags(wc_price(wc_get_price_to_display($p)))];
+                $out[] = ['t' => wp_strip_all_tags($p->get_name()), 'u' => get_permalink($id), 'i' => $img, 'p' => html_entity_decode(wp_strip_all_tags(wc_price(wc_get_price_to_display($p))), ENT_QUOTES, 'UTF-8')];
                 if (count($out) >= 6) {
                     break;
                 }
