@@ -406,3 +406,4 @@ html,body{overscroll-behavior-x:none}
  .sa-trust-card h3{font-size:16px}
  .sa-trust-card p{font-size:13.5px}
 }
+.sa-trust-card a{justify-self:start;width:auto}
