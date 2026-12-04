@@ -180,13 +180,13 @@ function sa_current_delivery_rates($rates, $package)
             }
             $free = ['sa_nairobi_free' => new WC_Shipping_Rate('sa_nairobi_free', $label, 0, [], 'sa_nairobi_free')];
             foreach ($rates as $id => $rate) {
-                if (is_object($rate) && method_exists($rate, 'get_method_id') && $rate->get_method_id() === 'local_pickup') {
+                if (is_object($rate) && method_exists($rate, 'get_method_id') && in_array($rate->get_method_id(), ['local_pickup', 'sa_super_metro'], true)) {
                     $free[$id] = $rate;
                 }
             }
             return $free;
         }
-        $allowed = ['local_pickup', 'sa_fargo'];
+        $allowed = ['local_pickup', 'sa_fargo', 'sa_super_metro'];
         if (function_exists('sa_couriers_enabled') && sa_couriers_enabled()) {
             $allowed[] = 'sa_g4s';
             $allowed[] = 'sa_speedaf';
