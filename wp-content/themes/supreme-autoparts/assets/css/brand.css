@@ -88,3 +88,5 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 .sa-product-card:hover .sa-product-card__title a{text-decoration:underline}
 .sa-product-card:hover{box-shadow:none}
 .sa-product-card__actions{display:none}
+.sa-product-card__title{line-height:1.4;max-height:none;padding-bottom:2px;height:auto}
+.sa-product-card__title a{display:inline}
