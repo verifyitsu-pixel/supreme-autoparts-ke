@@ -263,8 +263,38 @@ add_action('woocommerce_before_shop_loop', static function (): void {
 }, 5);
 
 
-/** A fuzzy single match is a guess, so do not jump straight to that product page. */
+/**
+ * Jump straight to a product page only when the single hit is a clear match: the query is its SKU,
+ * or every word typed appears as a whole word in its title. A loose partial hit ("padd" inside "padded")
+ * is shown in the results list instead.
+ */
 add_filter('woocommerce_redirect_single_search_result', static function ($redirect) {
     global $wp_query;
-    return ($wp_query instanceof WP_Query && (int) $wp_query->get('sa_fuzzy_matches') > 0) ? false : $redirect;
+    if (!$redirect || !($wp_query instanceof WP_Query)) {
+        return $redirect;
+    }
+    if ((int) $wp_query->get('sa_fuzzy_matches') > 0) {
+        return false;
+    }
+    $post = $wp_query->posts[0] ?? null;
+    $q = strtolower(trim((string) $wp_query->get('s')));
+    if (!$post instanceof WP_Post || $q === '') {
+        return $redirect;
+    }
+    $product = wc_get_product($post->ID);
+    $sku = $product ? strtolower((string) $product->get_sku()) : '';
+    $qn = preg_replace('/[^a-z0-9]+/', '', $q);
+    if ($sku !== '' && ($sku === $qn || $sku === preg_replace('/\s+/', '', $q))) {
+        return true;
+    }
+    $title = ' ' . strtolower(preg_replace('/[^a-z0-9]+/i', ' ', wp_strip_all_tags($post->post_title))) . ' ';
+    if (strpos(str_replace(' ', '', $title), $qn) !== false && preg_match('/\d/', $qn)) {
+        return true; // part number typed with different spacing
+    }
+    foreach (preg_split('/[^a-z0-9]+/', $q, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $w) {
+        if (strpos($title, ' ' . $w . ' ') === false) {
+            return false;
+        }
+    }
+    return true;
 });
