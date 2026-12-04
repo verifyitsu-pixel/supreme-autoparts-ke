@@ -293,7 +293,7 @@ tr.sa-fargo-nobranch{display:block}tr.sa-fargo-nobranch td{display:block;width:1
 .sa-checkout-refreshed table.sa-co-ed tfoot tr.sa-shipping-selection td{margin-top:4px!important;line-height:1.5;font-weight:400}
 .sa-checkout-refreshed .sa-delivery-options ul#shipping_method{border:0!important;overflow:visible!important;gap:10px}
 .sa-checkout-refreshed .sa-delivery-options ul#shipping_method li{display:flex!important;border:1px solid #dfe1e5!important;border-radius:12px!important;padding:14px!important;background:#fff!important}
-.sa-checkout-refreshed .sa-delivery-options ul#shipping_method li:has(input:checked){border-color:var(--sa-accent,#f5a623)!important;box-shadow:0 0 0 1px var(--sa-accent,#f5a623)!important;background:#fffaf2!important}
+.sa-checkout-refreshed .sa-delivery-options ul#shipping_method li:has(input:checked){border-color:#202124!important;box-shadow:none!important;background:#f8f9fa!important}
 .sa-checkout-refreshed .sa-delivery-options ul#shipping_method li input[type=radio]{position:static!important;width:20px!important;height:20px!important;margin:3px 0 0!important}
 .sa-checkout-refreshed .sa-delivery-options ul#shipping_method li label{padding:0!important;font-size:16px!important;line-height:1.5;font-weight:500!important}
 .sa-checkout-refreshed .sa-delivery-options ul#shipping_method li[hidden]{display:none!important}
@@ -515,4 +515,4 @@ form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
 @media(max-width:640px){.sa-variant-pills{max-width:none}}
 .woocommerce div.product .woocommerce-variation-price,.woocommerce div.product .woocommerce-variation-price .price{margin:0 0 1rem}
 .woocommerce div.product .woocommerce-variation-price .price,.woocommerce div.product .woocommerce-variation-price .price .amount,.woocommerce div.product .woocommerce-variation-price .price bdi{color:#191919!important;font-size:1.65rem!important;font-weight:700!important;line-height:1.25}
-@media(max-width:767px){.sa-checkout-refreshed #shipping_method li label{grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important}.sa-checkout-refreshed #shipping_method .sa-ship__price{grid-column:3;grid-row:1;justify-self:end!important;align-self:start}.sa-checkout-refreshed #shipping_method .sa-ship__name{grid-column:2;grid-row:1}}
+@media(max-width:767px){.sa-checkout-refreshed #shipping_method li label{grid-template-columns:48px minmax(0,1fr) auto!important;gap:8px!important}.sa-checkout-refreshed #shipping_method .sa-ship__price{grid-column:3;grid-row:1;justify-self:end!important;align-self:start}.sa-checkout-refreshed #shipping_method .sa-ship__name{grid-column:2;grid-row:1}.sa-checkout-refreshed #shipping_method label:not(:has(.sa-carrier-logo))>.sa-ship__name{grid-column:1 / span 2;grid-row:1}.sa-checkout-refreshed #shipping_method label:not(:has(.sa-carrier-logo))>.sa-ship__price{grid-column:3}}
