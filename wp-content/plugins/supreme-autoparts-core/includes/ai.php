@@ -64,7 +64,12 @@ function sa_ai_json(string $key, string $prompt, int $ttl = 604800, int $timeout
             return $out;
         }
     }
-    set_transient('sa_ai_down', 1, 300);
+    // One slow or failed call must not shut the AI off: trip the breaker after 3 failures within a minute.
+    $fails = (int) get_transient('sa_ai_fails') + 1;
+    set_transient('sa_ai_fails', $fails, 60);
+    if ($fails >= 3) {
+        set_transient('sa_ai_down', 1, 300);
+    }
     update_option('sa_ai_last_fail', time(), false);
     return null;
 }
@@ -223,7 +228,7 @@ function sa_ai_fix_query(string $q): string
             . "reply with the corrected short search a shopper meant, using common auto parts words (for example brake pads, MAF sensor, "
             . "control arm, spark plug). Keep part numbers, brands and vehicle names as typed unless clearly misspelled. "
             . "If the query is fine or you are not sure, reply with an empty string. Reply as JSON: {\"q\": \"...\"}";
-        $hit = sa_ai_json($key, $prompt, 30 * DAY_IN_SECONDS, 3);
+        $hit = sa_ai_json($key, $prompt, 30 * DAY_IN_SECONDS, 5);
         if ($hit === null) {
             return '';
         }
