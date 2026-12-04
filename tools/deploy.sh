@@ -32,6 +32,7 @@ FILES=("$@")
 # 1. Everything to be deployed must be committed and on origin/main.
 for f in "${FILES[@]}"; do
   [ -f "$f" ] || { echo "missing: $f"; exit 1; }
+  git ls-files --error-unmatch "$f" >/dev/null 2>&1 || { echo "untracked in git: $f - commit first"; exit 1; }
   git diff --quiet -- "$f" && git diff --cached --quiet -- "$f" || { echo "uncommitted changes in $f - commit first"; exit 1; }
 done
 LOCAL=$(git rev-parse HEAD); REMOTE=$(git rev-parse origin/main)
@@ -66,7 +67,7 @@ echo '<?php wp_cache_flush(); if(function_exists("opcache_reset")) opcache_reset
 # 5. Smoke check. Any non-200 prints the rollback hint.
 FAIL=0
 for u in "/" "/shop/" "/product/bosch-map-sensor-0281002401/" "/cart/" "/checkout/"; do
-  code=$(curl -s -o /dev/null -w "%{http_code}" -m 20 "$SITE$u" || echo 000)
+  code=$(curl -sL -o /dev/null -w "%{http_code}" -m 20 "$SITE$u" || echo 000)
   echo "$code $u"; [ "$code" = 200 ] || FAIL=1
 done
 if [ $FAIL = 1 ]; then
