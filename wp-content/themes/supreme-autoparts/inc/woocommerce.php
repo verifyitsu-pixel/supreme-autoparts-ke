@@ -1192,7 +1192,7 @@ function sa_theme_fitcheck_html(WC_Product $product): string
     if (!$css) {
         $css = true;
         $out .= '<script>(function(){var s=document.querySelector(".sa-fitcheck");if(!s)return;var f=s.querySelector("form"),r=s.querySelector(".sa-fitcheck__r");try{var g=JSON.parse(localStorage.getItem("sa_fitcar")||"{}");["year","make","model"].forEach(function(k){if(g[k])f[k].value=g[k]})}catch(e){}'
-            . 'f.addEventListener("submit",function(e){e.preventDefault();var q="pid="+s.dataset.pid+"&year="+encodeURIComponent(f.year.value)+"&make="+encodeURIComponent(f.make.value)+"&model="+encodeURIComponent(f.model.value);try{localStorage.setItem("sa_fitcar",JSON.stringify({year:f.year.value,make:f.make.value,model:f.model.value}))}catch(x){}'
+            . 'f.addEventListener("submit",function(e){e.preventDefault();e.stopPropagation();var q="pid="+s.dataset.pid+"&year="+encodeURIComponent(f.year.value)+"&make="+encodeURIComponent(f.make.value)+"&model="+encodeURIComponent(f.model.value);try{localStorage.setItem("sa_fitcar",JSON.stringify({year:f.year.value,make:f.make.value,model:f.model.value}))}catch(x){}'
             . 'r.textContent="Checking...";fetch(s.dataset.api+(s.dataset.api.indexOf("?")>-1?"&":"?")+q).then(function(x){return x.json()}).then(function(j){r.textContent=j.message||"";if(j.ask){var a=document.createElement("a");a.href=j.ask;a.target="_blank";a.rel="noopener";a.textContent=" Ask us on WhatsApp";r.appendChild(a)}}).catch(function(){r.textContent="Could not check right now."})})})();</script>';
     }
     return $out;

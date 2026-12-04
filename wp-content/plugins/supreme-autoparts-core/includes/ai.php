@@ -627,7 +627,7 @@ add_action('wp_footer', static function (): void {
     }
     ?>
 <style>
-.sa-search .sa-photo-btn{background:var(--sa-b-surface-2)!important;color:var(--sa-b-surface-3)!important;border:0!important;box-shadow:none!important;border-radius:0!important;height:auto!important;align-self:stretch;}
+.sa-search .sa-photo-btn,.sa-ed-search .sa-photo-btn{background:var(--sa-b-surface-2)!important;color:var(--sa-b-surface-3)!important;border:0!important;box-shadow:none!important;border-radius:0!important;height:auto!important;align-self:stretch;}
 .sa-photo-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;background:transparent;border:0;color:var(--sa-b-surface-3);cursor:pointer}
 .sa-photo-msg{position:fixed;left:var(--sa-b-s4);right:var(--sa-b-s4);bottom:var(--sa-b-s6);z-index:90;max-width:520px;margin:0 auto;padding:var(--sa-b-s3) var(--sa-b-s4);background:var(--sa-b-surface-3);color:var(--sa-b-surface-1);border-radius:var(--sa-b-r-md);font-size:var(--sa-b-t-4)}
 .sa-photo-msg[hidden]{display:none}
@@ -640,7 +640,7 @@ inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];if(!f)ret
 im.onload=function(){var m=1280,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
 c.toBlob(function(b){var fd=new FormData();fd.append('photo',b,'p.jpg');fetch(api,{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.url){say('Found '+j.found+' matches for '+(j.label||j.query)+'.',true);location.href=j.url}else{say((j&&j.message)||'Photo search did not work. Search by part number instead.')}}).catch(function(){say('Photo search did not work. Search by part number instead.')});inp.value=''},'image/jpeg',0.82)};
 im.onerror=function(){say('That file could not be read as a photo.')};im.src=u});
-document.querySelectorAll('form.sa-search').forEach(function(fm){var b=document.createElement('button');b.type='button';b.className='sa-photo-btn';b.setAttribute('aria-label','Search by photo');
+document.querySelectorAll('form.sa-search,form.sa-ed-search').forEach(function(fm){var b=document.createElement('button');b.type='button';b.className='sa-photo-btn';b.setAttribute('aria-label','Search by photo');
 b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 b.addEventListener('click',function(){inp.click()});var sub=fm.querySelector('button[type=submit]');if(sub){fm.insertBefore(b,sub)}else{fm.appendChild(b)}});})();
 </script>
