@@ -116,3 +116,17 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 /* Product page info blocks: no outlines, spacing only, one surface. */
 .single-product .sa-svc-fit{border:0!important;background:var(--sa-b-surface-2)!important;border-radius:var(--sa-b-r-lg)!important;box-shadow:none!important}
 .single-product .sa-ff-pdp,.single-product .sa-ff-pdp *{box-shadow:none}
+
+/* Product buy buttons: full width, stacked, 48px. Quantity row above. */
+.single-product form.cart{display:flex;flex-direction:column;align-items:stretch;gap:var(--sa-b-s3);margin:var(--sa-b-s4) 0}
+.single-product form.cart .quantity{order:1;display:flex;align-items:center;gap:var(--sa-b-s3);margin:0}
+.single-product form.cart .quantity::before{content:"Quantity";color:var(--sa-b-neutral);font-size:var(--sa-b-t-5);font-weight:600;width:96px}
+.single-product form.cart .quantity input.qty{width:72px;height:40px;margin:0}
+.single-product form.cart .sa-btn--buy,.single-product form.cart .single_add_to_cart_button,.single-product form.cart .sa-wish{width:100%;min-height:48px;margin:0!important;display:flex;align-items:center;justify-content:center;gap:var(--sa-b-s2);border-radius:var(--sa-b-r-pill);font-family:var(--sa-b-ui);font-size:var(--sa-b-t-4);font-weight:700;box-sizing:border-box;cursor:pointer}
+.single-product form.cart .sa-btn--buy{order:2;background:var(--sa-b-surface-3)!important;color:#fff!important;border:2px solid var(--sa-b-surface-3)!important}
+.single-product form.cart .single_add_to_cart_button{order:3;background:#fff!important;color:var(--sa-b-surface-3)!important;border:2px solid var(--sa-b-surface-3)!important}
+.single-product form.cart .sa-wish{order:4;background:#fff;color:var(--sa-b-surface-3);border:2px solid var(--sa-b-line)}
+.single-product form.cart .sa-btn--buy:hover{background:var(--sa-b-accent)!important;border-color:var(--sa-b-accent)!important;color:var(--sa-b-surface-3)!important}
+.single-product form.cart .single_add_to_cart_button:hover,.single-product form.cart .sa-wish:hover{background:var(--sa-b-surface-2)!important}
+.single-product form.cart .sa-wish.is-on{border-color:var(--sa-b-surface-3)}
+.single-product form.cart button:focus-visible,.single-product form.cart a:focus-visible{outline:2px solid var(--sa-b-focus);outline-offset:2px}

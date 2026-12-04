@@ -616,3 +616,45 @@ add_action('woocommerce_after_cart', static function (): void {
     }
     echo '</ul></section>';
 }, 20);
+
+/* Wishlist: guests use localStorage, signed-in customers are saved to their account. */
+add_action('woocommerce_after_add_to_cart_button', static function (): void {
+    global $product;
+    if (!$product instanceof WC_Product) {
+        return;
+    }
+    $saved = is_user_logged_in() ? in_array($product->get_id(), array_map('intval', (array) get_user_meta(get_current_user_id(), 'sa_wishlist', true)), true) : false;
+    echo '<button type="button" class="sa-wish" data-id="' . (int) $product->get_id() . '" data-user="' . (is_user_logged_in() ? '1' : '0') . '" data-saved="' . ($saved ? '1' : '0') . '" data-nonce="' . esc_attr(wp_create_nonce('sa_wish')) . '" aria-pressed="false">'
+        . '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>'
+        . '<span>Add to wishlist</span></button>';
+}, 30);
+add_action('wp_ajax_sa_wish_toggle', static function (): void {
+    check_ajax_referer('sa_wish', 'nonce');
+    $id = (int) ($_POST['id'] ?? 0);
+    $uid = get_current_user_id();
+    if (!$id || !$uid || get_post_type($id) !== 'product') {
+        wp_send_json_error();
+    }
+    $list = array_values(array_unique(array_map('intval', (array) get_user_meta($uid, 'sa_wishlist', true))));
+    $on = !in_array($id, $list, true);
+    $list = $on ? array_merge($list, [$id]) : array_values(array_diff($list, [$id]));
+    update_user_meta($uid, 'sa_wishlist', $list);
+    wp_send_json_success(['saved' => $on]);
+});
+add_action('wp_footer', static function (): void {
+    if (!function_exists('is_product') || !is_product()) {
+        return;
+    }
+    ?>
+<script>
+(function(){var b=document.querySelector('.sa-wish');if(!b)return;var id=b.dataset.id,K='sa_wishlist';
+function get(){try{return JSON.parse(localStorage.getItem(K)||'[]')}catch(e){return[]}}
+function paint(on){b.setAttribute('aria-pressed',on?'true':'false');b.classList.toggle('is-on',on);b.querySelector('span').textContent=on?'Saved to wishlist':'Add to wishlist';b.querySelector('path').setAttribute('fill',on?'currentColor':'none')}
+var on=b.dataset.user==='1'?b.dataset.saved==='1':get().indexOf(+id)>-1;paint(on);
+b.addEventListener('click',function(){
+ if(b.dataset.user==='1'){var f=new FormData();f.append('action','sa_wish_toggle');f.append('id',id);f.append('nonce',b.dataset.nonce);
+  fetch('<?php echo esc_url(admin_url('admin-ajax.php')); ?>',{method:'POST',body:f,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(j&&j.success)paint(j.data.saved)});return}
+ var l=get(),i=l.indexOf(+id);if(i>-1)l.splice(i,1);else l.push(+id);localStorage.setItem(K,JSON.stringify(l));paint(i===-1)});})();
+</script>
+    <?php
+}, 50);
