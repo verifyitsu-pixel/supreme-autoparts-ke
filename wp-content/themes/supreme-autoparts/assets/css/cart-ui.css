@@ -500,3 +500,13 @@ form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
 .sa-fulfilment-tabs button[aria-pressed=true] strong::before{content:none}
 .sa-fulfilment-note{display:block}
 }
+/* Variation pills (Front / Rear): same segmented look as the checkout delivery toggle. */
+.sa-variant-select-hidden{position:absolute!important;width:1px;height:1px;opacity:0;pointer-events:none}
+.variations_form table.variations{border:0;margin:0 0 12px}
+.variations_form table.variations th,.variations_form table.variations td{display:block;padding:0;border:0;text-align:left}
+.variations_form table.variations th label{font-size:14px;font-weight:600;margin:0 0 8px;display:block}
+.sa-variant-pills{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:0;padding:4px;background:#f1f3f4;border-radius:999px;max-width:420px}
+.sa-variant-pills button{min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#3c4043;cursor:pointer}
+.sa-variant-pills button.is-active{background:#202124;color:#fff}
+.sa-variant-pills button:focus-visible{outline:2px solid #202124;outline-offset:2px}
+@media(max-width:640px){.sa-variant-pills{max-width:none}}

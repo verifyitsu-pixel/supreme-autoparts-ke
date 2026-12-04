@@ -86,7 +86,7 @@ CSS
         'supreme-autoparts',
         SA_THEME_URI . '/assets/js/theme.js',
         ['jquery'],
-        SA_THEME_VERSION . '.checkout21',
+        SA_THEME_VERSION . '.checkout22',
         true
     );
     wp_enqueue_script(
@@ -164,7 +164,7 @@ add_action('wp_enqueue_scripts', static function (): void {
 }, 1000);
 
 add_action('wp_enqueue_scripts', static function (): void {
-    wp_enqueue_style('supreme-autoparts-cart-ui', SA_THEME_URI . '/assets/css/cart-ui.css', ['supreme-autoparts-polish'], SA_THEME_VERSION . '.cu23');
+    wp_enqueue_style('supreme-autoparts-cart-ui', SA_THEME_URI . '/assets/css/cart-ui.css', ['supreme-autoparts-polish'], SA_THEME_VERSION . '.cu24');
 }, 1001);
 
 /* Header search panel (optional filters) on every page. */

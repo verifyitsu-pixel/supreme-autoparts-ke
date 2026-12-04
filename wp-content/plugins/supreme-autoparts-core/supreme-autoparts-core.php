@@ -90,6 +90,7 @@ require_once SA_CORE_DIR . 'includes/fargo-tracking.php';
 require_once SA_CORE_DIR . 'includes/courier-shipping.php';
 require_once SA_CORE_DIR . 'includes/pickup-checkout.php';
 require_once SA_CORE_DIR . 'includes/max-order-qty.php';
+require_once SA_CORE_DIR . 'includes/pad-url-redirects.php';
 require_once SA_CORE_DIR . 'includes/courier-tracking.php';
 require_once SA_CORE_DIR . 'includes/address-autocomplete.php';
 require_once SA_CORE_DIR . 'includes/garage/garage.php';

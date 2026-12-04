@@ -686,3 +686,45 @@
     if((dx>0&&sc.scrollLeft<=0)||(dx<0&&sc.scrollLeft>=max-1)){if(e.cancelable)e.preventDefault();}
   },{passive:false});
 })();
+
+/* Variation pills: plain segmented control in place of the dropdown (Front / Rear etc). */
+(function () {
+  function build(form) {
+    form.querySelectorAll('table.variations select').forEach(function (select) {
+      if (select.dataset.saPills) { return; }
+      select.dataset.saPills = '1';
+      var wrap = document.createElement('div');
+      wrap.className = 'sa-variant-pills';
+      wrap.setAttribute('role', 'radiogroup');
+      var buttons = [];
+      Array.prototype.forEach.call(select.options, function (opt) {
+        if (!opt.value) { return; }
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.setAttribute('role', 'radio');
+        b.textContent = opt.textContent;
+        b.dataset.value = opt.value;
+        b.addEventListener('click', function () {
+          select.value = opt.value;
+          if (window.jQuery) { window.jQuery(select).trigger('change'); } else { select.dispatchEvent(new Event('change', { bubbles: true })); }
+        });
+        wrap.appendChild(b);
+        buttons.push(b);
+      });
+      function sync() {
+        buttons.forEach(function (b) {
+          var on = b.dataset.value === select.value;
+          b.setAttribute('aria-checked', on ? 'true' : 'false');
+          b.classList.toggle('is-active', on);
+        });
+      }
+      select.addEventListener('change', sync);
+      if (window.jQuery) { window.jQuery(select).on('change', sync); window.jQuery(form).on('reset_data', sync); }
+      select.parentNode.insertBefore(wrap, select);
+      select.classList.add('sa-variant-select-hidden');
+      sync();
+    });
+  }
+  function init() { document.querySelectorAll('form.variations_form').forEach(build); }
+  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', init); } else { init(); }
+})();
