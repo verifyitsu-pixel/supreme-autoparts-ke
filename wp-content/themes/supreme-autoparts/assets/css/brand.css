@@ -263,3 +263,7 @@ html body.single-product ul.sa-pdp-more__row li.sa-added__card a .sa-added__card
 body.single-product .sa-foot--slim .sa-foot__slimacc{display:none}
 body.sa-has-pdp-bar .sa-foot--slim{padding-bottom:calc(var(--sa-sticky-h,72px) + env(safe-area-inset-bottom))}
 }
+
+/* Grids (home, category, search, brand): photos sit on the page background, no well, edge or radius. */
+.sa-ed-im,.sa-archive-header__media,.sa-product-card__media,.sa-product-card__thumb,.sa-product-card li,li.sa-product-card{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important}
+.sa-ed-im img,.sa-archive-header__media img,.sa-product-card__media img,.sa-product-card__img{mix-blend-mode:multiply;object-fit:contain;background:transparent!important;border-radius:0!important;box-shadow:none!important;border:0!important}
