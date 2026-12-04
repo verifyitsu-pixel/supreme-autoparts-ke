@@ -245,16 +245,28 @@ add_action('template_redirect', static function (): void {
     if (!is_search() || is_admin() || isset($_GET['sa_fixed']) || !($wp_query instanceof WP_Query)) { // phpcs:ignore WordPress.Security.NonceVerification
         return;
     }
-    set_transient('sa_dbg0', wp_json_encode([(string) get_query_var('s'), (int) $wp_query->found_posts, (int) $wp_query->get('sa_fuzzy_matches')]), 600);
     // Nothing found, or only a few loose close-match results (typo that landed on something unrelated).
     $loose = ((int) $wp_query->get('sa_fuzzy_matches') > 0)
         || ((int) $wp_query->found_posts === 1 && !apply_filters('woocommerce_redirect_single_search_result', true));
+    if (!$loose && (int) $wp_query->found_posts > 0) {
+        // Close-match results: if the top hit lacks a typed word (and the query is not a part number), treat it as a possible typo.
+        $qs = strtolower(trim((string) get_query_var('s')));
+        $top = $wp_query->posts[0] ?? null;
+        if ($top instanceof WP_Post && $qs !== '' && !preg_match('/\d/', $qs)) {
+            $title = ' ' . strtolower(preg_replace('/[^a-z0-9]+/i', ' ', wp_strip_all_tags($top->post_title))) . ' ';
+            foreach (preg_split('/[^a-z0-9]+/', $qs, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $w) {
+                if (strlen($w) >= 3 && strpos($title, ' ' . $w) === false) {
+                    $loose = true;
+                    break;
+                }
+            }
+        }
+    }
     if ((int) $wp_query->found_posts > 0 && !$loose) {
         return;
     }
     $orig = trim((string) get_query_var('s'));
     $fixed = sa_ai_fix_query($orig);
-    set_transient('sa_dbg', wp_json_encode([$orig, $fixed, (int) $wp_query->found_posts, (int) $wp_query->get('sa_fuzzy_matches')]), 600);
     if ($fixed === '') {
         return;
     }
