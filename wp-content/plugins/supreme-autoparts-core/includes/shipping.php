@@ -157,7 +157,7 @@ add_filter('woocommerce_package_rates', static function ($rates, $package) {
 /** Current delivery policy: Kenya uses its calculated couriers, including Nairobi.
  * No zone/options migration is needed: this final gate also overrides old cached configuration.
  */
-const SA_DELIVERY_POLICY_VERSION = '2026-12-04-chooser-v7';
+const SA_DELIVERY_POLICY_VERSION = '2026-12-04-chooser-v8';
 /** Known shippable weight for existing courier/cache context; local free eligibility does not require weight. */
 function sa_delivery_contents_kg(array $contents): ?float
 {

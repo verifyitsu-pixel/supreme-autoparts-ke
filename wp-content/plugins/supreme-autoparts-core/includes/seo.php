@@ -1222,3 +1222,12 @@ add_action('wp_sitemaps_init', static function ($server): void {
         public function get_max_num_pages($object_subtype = '') { return $object_subtype === '' ? 1 : 0; }
     });
 });
+
+/** /contact-us/ has no page of its own: send it to /contact/ (permanent). */
+add_action('template_redirect', static function (): void {
+    $path = trim((string) wp_parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/'); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+    if ($path === 'contact-us') {
+        wp_safe_redirect(home_url('/contact/'), 301);
+        exit;
+    }
+}, 1);
