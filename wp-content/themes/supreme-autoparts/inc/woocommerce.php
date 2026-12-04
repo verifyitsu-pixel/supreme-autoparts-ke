@@ -566,7 +566,7 @@ function sa_theme_pdp_more_row(): void
             continue;
         }
         echo '<li class="sa-added__card"><a href="' . esc_url($rel->get_permalink()) . '"><span class="sa-added__card-photo">'
-            . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '', 'onerror' => "this.closest('li').remove()"]) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             . '</span><span class="sa-added__card-name">' . esc_html($rel->get_name()) . '</span><span class="sa-added__card-price">'
             . wp_kses_post($rel->get_price_html()) . '</span><span class="sa-added__card-meta">' . esc_html(sa_theme_product_card_meta($rel))
             . '</span></a></li>';
@@ -610,7 +610,7 @@ add_action('woocommerce_after_cart', static function (): void {
             continue;
         }
         echo '<li class="sa-added__card"><a href="' . esc_url($rel->get_permalink()) . '"><span class="sa-added__card-photo">'
-            . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '']) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+            . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '', 'onerror' => "this.closest('li').remove()"]) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             . '</span><span class="sa-added__card-name">' . esc_html($rel->get_name()) . '</span><span class="sa-added__card-price">'
             . wp_kses_post($rel->get_price_html()) . '</span></a></li>';
     }
@@ -848,7 +848,7 @@ add_action('wp_footer', static function (): void {
 function sa_theme_row_card_html(WC_Product $rel): string
 {
     return '<li class="sa-added__card"><a href="' . esc_url($rel->get_permalink()) . '"><span class="sa-added__card-photo">'
-        . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => ''])
+        . $rel->get_image('woocommerce_thumbnail', ['class' => 'sa-added__card-img', 'loading' => 'lazy', 'decoding' => 'async', 'alt' => '', 'onerror' => "this.closest('li').remove()"])
         . '</span><span class="sa-added__card-name">' . esc_html($rel->get_name()) . '</span><span class="sa-added__card-price">'
         . wp_kses_post($rel->get_price_html()) . '</span></a></li>';
 }
@@ -1373,7 +1373,7 @@ bt.addEventListener('click',function(){auto=0;bw.hidden=true;io.observe(st);load
 function sa_theme_home_pool(string $kind, string $dept = ''): array
 {
     global $wpdb;
-    $tk = 'sa_homepool2_' . $kind . '_' . $dept;
+    $tk = 'sa_homepool3_' . $kind . '_' . $dept;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -1409,7 +1409,7 @@ function sa_theme_home_pool(string $kind, string $dept = ''): array
 /* Rebuild the home pools hourly in the background so no shopper ever waits for a cold build (each takes 3 to 15 seconds). */
 add_action('sa_home_pool_warm', static function (): void {
     foreach (sa_theme_home_rows_def() as [, $pk, $dept]) {
-        delete_transient('sa_homepool2_' . $pk . '_' . $dept);
+        delete_transient('sa_homepool3_' . $pk . '_' . $dept);
         sa_theme_home_pool($pk, $dept);
     }
 });
@@ -1494,6 +1494,20 @@ add_action('rest_api_init', static function (): void {
             if (isset($def[$kind])) {
                 [, $pk, $dept] = $def[$kind];
                 $pool = sa_theme_home_pool($pk, $dept);
+                if ($pk === 'dept') {
+                    // Row-level sanity: source catalog has some mis-tagged items (for example intercooler couplers filed under Brakes). Drop obvious off-department titles, never edit the catalog.
+                    $bad = [
+                        'brakes'     => 'intercooler|cold air intake|supercharger|turbocharger|muffler|cat-back|catalytic',
+                        'suspension' => 'intercooler|cold air intake|muffler|cat-back|catalytic|brake pad|brake rotor|brake caliper',
+                        'air-intake' => 'brake pad|brake rotor|brake caliper|coilover|sway bar|muffler|cat-back|catalytic|shock absorber',
+                        'lighting'   => 'intercooler|brake pad|brake rotor|coilover|sway bar|muffler|cat-back|catalytic',
+                    ];
+                    if (isset($bad[$dept])) {
+                        $pool = array_values(array_filter($pool, static function ($i) use ($bad, $dept) {
+                            return !preg_match('/' . $bad[$dept] . '/i', (string) get_the_title((int) $i));
+                        }));
+                    }
+                }
                 if ($pk === 'fresh') {
                     shuffle($pool);
                 }
