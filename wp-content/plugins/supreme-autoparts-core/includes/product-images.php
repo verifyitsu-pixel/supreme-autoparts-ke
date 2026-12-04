@@ -285,6 +285,9 @@ add_filter('woocommerce_product_get_image', static function ($image, $product, $
     $fetch = (is_array($attr) && !empty($attr['fetchpriority']))
         ? ' fetchpriority="' . esc_attr((string) $attr['fetchpriority']) . '"'
         : '';
+    $onerr = (is_array($attr) && !empty($attr['onerror']))
+        ? ' onerror="' . esc_attr((string) $attr['onerror']) . '"'
+        : '';
     $srcset = sa_core_shopify_cdn_srcset($urls[0], [150, 300, 400, 600, 800]);
     $sizes = (is_array($attr) && !empty($attr['sizes']))
         ? (string) $attr['sizes']
@@ -299,7 +302,7 @@ add_filter('woocommerce_product_get_image', static function ($image, $product, $
         $srcset,
         esc_attr($sizes),
         esc_attr($loading),
-        $fetch
+        $fetch . $onerr
     );
 }, 15, 6);
 
