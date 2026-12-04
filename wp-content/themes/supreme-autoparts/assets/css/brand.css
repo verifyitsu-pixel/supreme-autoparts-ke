@@ -307,3 +307,19 @@ body.single-product .sa-fitcheck__r a{font-weight:700;color:var(--sa-b-surface-3
 @media(max-width:600px){.sa-ed-search{flex-wrap:wrap}.sa-ed-search .sa-search__cat{flex:1 1 100%!important;max-width:100%!important}.sa-ed-search input[type=search]{flex:1 1 0!important}}
 
 .sa-place-links{margin:var(--sa-b-s3) 0 0;text-align:center;font-size:var(--sa-b-t-4)}.sa-place-links a{text-decoration:underline}.sa-cart-policy{margin:var(--sa-b-s4) 0;font-size:var(--sa-b-t-4)}.sa-cart-policy a{text-decoration:underline}.sa-view-order__links{margin:0 0 var(--sa-b-s4)}.sa-view-order__links a{text-decoration:underline}
+
+/* Home flow: same rows and cards as the product page (tokens only), plus the "More to explore" grid. */
+body.home .sa-homerows .sa-pdp-more__row{display:flex;flex-wrap:nowrap;gap:var(--sa-b-s4);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:0;margin:0;list-style:none}
+body.home .sa-homerows .sa-pdp-more__row::-webkit-scrollbar{display:none}
+body.home .sa-homerows .sa-pdp-more__row>li{flex:0 0 200px;width:200px;max-width:200px;margin:0;scroll-snap-align:start;float:none}
+body.home .sa-homerows .sa-pdp-more{margin:var(--sa-b-s5) 0;padding:0}
+body.home .sa-homerows .sa-lazyrow.is-on{margin-top:var(--sa-b-s5)}
+body.home .sa-homerows .sa-pdp-more__title{font-family:var(--sa-b-ui);font-size:var(--sa-b-t-3);font-weight:700;margin:0 0 var(--sa-b-s3)}
+body.home .sa-homerows .sa-added__card-name,body.home .sa-homefeed .sa-added__card-name{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.sa-homefeed__grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:var(--sa-b-s4);list-style:none;padding:0;margin:0}
+.sa-homefeed__grid>li{margin:0;max-width:none;flex:none}
+@media(max-width:700px){body.home .sa-homerows .sa-pdp-more__row>li{flex-basis:160px;width:160px;max-width:160px}.sa-homefeed__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sa-homefeed .sa-more-list{display:flex;justify-content:center;margin:var(--sa-b-s5) 0}
+.sa-homefeed .sa-more-list[hidden]{display:none}
+.sa-homefeed .sa-more-list__btn{min-width:200px;height:48px;border:0;border-radius:var(--sa-b-r-md);background:var(--sa-b-surface-3);color:var(--sa-b-surface-1);font-weight:700;font-size:var(--sa-b-t-4);cursor:pointer}
+.sa-homefeed .sa-more-list__s{text-align:center;color:var(--sa-b-surface-3);font-size:var(--sa-b-t-4);margin:var(--sa-b-s4) 0;min-height:1px}
