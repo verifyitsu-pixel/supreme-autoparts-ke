@@ -327,3 +327,8 @@ body.home .sa-homerows .sa-added__card-name,body.home .sa-homefeed .sa-added__ca
 
 /* Prices are never underlined; the old price keeps its strike-through. */
 ins,ins .amount,.price ins,.price ins *,[class*="price"] ins,[class*="price"] ins *{text-decoration:none!important}
+
+/* Phone: nothing may widen the page. Row containers clip their own sideways scroll and do not chain it to the page. */
+.sa-pdp-more,.sa-homefeed,.sa-rv,.sa-lazyrows{max-width:100%;contain:paint}
+.sa-added__row,.sa-pdp-more__row,.sa-rv__row{max-width:100%;overscroll-behavior-x:contain}
+html,body{max-width:100%}
