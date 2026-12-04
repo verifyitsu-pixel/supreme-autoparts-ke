@@ -241,7 +241,8 @@ add_action('template_redirect', static function (): void {
         return;
     }
     // Nothing found, or only a few loose close-match results (typo that landed on something unrelated).
-    $loose = (int) $wp_query->get('sa_fuzzy_matches') > 0 && (int) $wp_query->found_posts <= 3;
+    $loose = ((int) $wp_query->get('sa_fuzzy_matches') > 0 && (int) $wp_query->found_posts <= 3)
+        || ((int) $wp_query->found_posts === 1 && !apply_filters('woocommerce_redirect_single_search_result', true));
     if ((int) $wp_query->found_posts > 0 && !$loose) {
         return;
     }
