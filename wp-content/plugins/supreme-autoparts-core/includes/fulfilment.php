@@ -577,7 +577,11 @@ add_action('woocommerce_single_product_summary', static function (): void {
     $lead = sa_ff_lead_days($product);
     $change = ' <a class="sa-ff-change" href="' . esc_url(wc_get_checkout_url()) . '">Change</a>';
     $rows = '';
-    $pay = ['visa', 'mc', 'apple', 'google'];
+    // 2026-12-04: chips must match what checkout actually offers. Card only
+    // (Visa, Mastercard) while Whop stays hidden - Apple Pay / Google Pay are
+    // not available, so they must not be promised here. Re-add them if Whop
+    // returns. KE adds M-Pesa below.
+    $pay = ['visa', 'mc'];
     if ($country === 'KE') {
         $state = $c->get_shipping_state() ?: $c->get_billing_state() ?: 'KE30';
         $city = $c->get_shipping_city() ?: $c->get_billing_city() ?: 'Nairobi';
