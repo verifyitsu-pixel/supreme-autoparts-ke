@@ -69,7 +69,7 @@ if (!$sa_is_ke) {
     </nav>
   </div>
 </section>
-<?php if (function_exists('sa_theme_home_lazy_rows')) { sa_theme_home_lazy_rows(); } ?>
+<?php /* Home product rows removed at Calvin's request (Dec 4). */ ?>
 <section class="sa-software-feature sa-container" aria-labelledby="sa-software-title">
   <div class="sa-software-feature__card">
     <svg class="sa-software-feature__art" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" focusable="false"><rect x="11" y="11" width="26" height="26" rx="4"/><rect class="sa-trust-accent" x="18" y="18" width="12" height="12" rx="2"/><path d="M17 11V5M24 11V5M31 11V5M17 43v-6M24 43v-6M31 43v-6M11 17H5M11 24H5M11 31H5M43 17h-6M43 24h-6M43 31h-6"/></svg>
