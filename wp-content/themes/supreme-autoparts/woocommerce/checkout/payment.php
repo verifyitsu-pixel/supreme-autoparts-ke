@@ -45,6 +45,7 @@ if (!wp_doing_ajax()) {
     <?php echo apply_filters('woocommerce_order_button_html', '<button type="submit" class="button alt sa-btn sa-checkout-place__btn' . esc_attr(wc_wp_theme_get_element_class_name('button') ? ' ' . wc_wp_theme_get_element_class_name('button') : '') . '" name="woocommerce_checkout_place_order" id="place_order" value="' . esc_attr($order_button_text) . '" data-value="' . esc_attr($order_button_text) . '" disabled aria-disabled="true">' . esc_html($order_button_text) . '</button>'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 
     <?php do_action('woocommerce_review_order_after_submit'); ?>
+    <p class="sa-place-links"><?php esc_html_e('By placing your order you agree to our', 'supreme-autoparts'); ?> <a href="<?php echo esc_url(sa_page_url('terms')); ?>" target="_blank" rel="noopener"><?php esc_html_e('Terms', 'supreme-autoparts'); ?></a>, <a href="<?php echo esc_url(sa_page_url('refund-policy')); ?>" target="_blank" rel="noopener"><?php esc_html_e('Refund policy', 'supreme-autoparts'); ?></a> <?php esc_html_e('and', 'supreme-autoparts'); ?> <a href="<?php echo esc_url(sa_page_url('privacy-policy')); ?>" target="_blank" rel="noopener"><?php esc_html_e('Privacy', 'supreme-autoparts'); ?></a>.</p>
 
     <?php wp_nonce_field('woocommerce-process_checkout', 'woocommerce-process-checkout-nonce'); ?>
 

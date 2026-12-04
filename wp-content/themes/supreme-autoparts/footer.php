@@ -33,14 +33,11 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
       <details class="sa-foot__acc"><summary class="sa-foot__acc-sum"><span><?php esc_html_e('Help', 'supreme-autoparts'); ?></span><?php echo $sa_chev; // phpcs:ignore ?></summary>
         <ul class="sa-foot__list">
           <li><a href="<?php echo esc_url(sa_page_url('about-us')); ?>"><?php esc_html_e('About Us', 'supreme-autoparts'); ?></a></li>
-          <li><a href="<?php echo esc_url(function_exists('sa_enquire_page_url') ? sa_enquire_page_url() : home_url('/enquire/')); ?>"><?php esc_html_e('Can\'t find a part?', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('price-match')); ?>"><?php esc_html_e('Price Match', 'supreme-autoparts'); ?></a></li>
-          <li><a href="<?php echo esc_url(sa_page_url('guides')); ?>"><?php esc_html_e('Guides', 'supreme-autoparts'); ?></a></li>
-          <li><a href="<?php echo esc_url(sa_page_url('how-to-order')); ?>"><?php esc_html_e('How to order', 'supreme-autoparts'); ?></a></li>
-          <li><a href="<?php echo esc_url(sa_page_url('fitment-guide')); ?>"><?php esc_html_e('Fitment guide', 'supreme-autoparts'); ?></a></li>
         </ul></details>
       <details class="sa-foot__acc"><summary class="sa-foot__acc-sum"><span><?php esc_html_e('Policies', 'supreme-autoparts'); ?></span><?php echo $sa_chev; // phpcs:ignore ?></summary>
         <ul class="sa-foot__list">
+          <li><a href="<?php echo esc_url(sa_page_url('policies')); ?>"><?php esc_html_e('All policies', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('terms')); ?>"><?php esc_html_e('Terms of Service', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('privacy-policy')); ?>"><?php esc_html_e('Privacy Policy', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('shipping-policy')); ?>"><?php esc_html_e('Shipping Policy', 'supreme-autoparts'); ?></a></li>
@@ -103,6 +100,7 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
           <li><a href="<?php echo esc_url(sa_page_url('careers')); ?>"><?php esc_html_e('Careers', 'supreme-autoparts'); ?></a></li>
           <?php endif; ?>
           <li><a href="<?php echo esc_url(function_exists('sa_enquire_page_url') ? sa_enquire_page_url() : home_url('/enquire/')); ?>"><?php esc_html_e('Can\'t find a part?', 'supreme-autoparts'); ?></a></li>
+          <li><a href="<?php echo esc_url(sa_page_url('help')); ?>"><?php esc_html_e('Help centre', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('free-shipping')); ?>"><?php esc_html_e('Free Shipping', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('price-match')); ?>"><?php esc_html_e('Price Match', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('returns')); ?>"><?php esc_html_e('Returns', 'supreme-autoparts'); ?></a></li>
@@ -110,14 +108,10 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
           <li><a href="<?php echo esc_url(sa_page_url('how-to-order')); ?>"><?php esc_html_e('How to order', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('shipping-policy')); ?>"><?php esc_html_e('Shipping & delivery', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('fitment-guide')); ?>"><?php esc_html_e('Fitment guide', 'supreme-autoparts'); ?></a></li>
-          <li><a href="<?php echo esc_url($sa_account); ?>"><?php esc_html_e('My Account', 'supreme-autoparts'); ?></a></li>
-          <li><a href="<?php echo esc_url(home_url('/pricing/')); ?>">Service pricing</a></li>
-          <li><a href="<?php echo esc_url(home_url('/services/')); ?>"><?php esc_html_e('Car Services', 'supreme-autoparts'); ?></a></li>
           <?php if ((!function_exists('sa_storefront_is_kenya') || sa_storefront_is_kenya())) : ?>
           <li><a href="<?php echo esc_url(home_url('/roadside/')); ?>"><?php esc_html_e('Roadside Rescue', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(home_url('/roadside-terms/')); ?>"><?php esc_html_e('Roadside Terms', 'supreme-autoparts'); ?></a></li>
           <?php endif; ?>
-          <li><a href="<?php echo esc_url(home_url('/track-order/')); ?>"><?php esc_html_e('Track order', 'supreme-autoparts'); ?></a></li>
         </ul>
       </details>
 
@@ -134,7 +128,6 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
           <li><a href="<?php echo esc_url(sa_page_url('chargeback-policy')); ?>"><?php esc_html_e('Chargeback & Disputes', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(sa_page_url('cookie-policy')); ?>"><?php esc_html_e('Cookie Policy', 'supreme-autoparts'); ?></a></li>
           <li><a href="<?php echo esc_url(home_url('/booking-terms/')); ?>"><?php esc_html_e('Booking Terms', 'supreme-autoparts'); ?></a></li>
-          <li><a href="<?php echo esc_url(home_url('/manage-booking/')); ?>"><?php esc_html_e('Manage booking', 'supreme-autoparts'); ?></a></li>
         </ul>
       </details>
 
@@ -187,37 +180,6 @@ $sa_chev       = '<svg class="sa-foot__chev" viewBox="0 0 24 24" width="18" heig
         <a href="<?php echo esc_url(sa_page_url('refund-policy')); ?>"><?php esc_html_e('Refunds', 'supreme-autoparts'); ?></a>
         <a href="<?php echo esc_url(home_url('/booking-terms/')); ?>"><?php esc_html_e('Booking terms', 'supreme-autoparts'); ?></a>
       </nav>
-      <div class="sa-foot__payments" role="group" aria-label="<?php echo esc_attr__('Accepted payment methods', 'supreme-autoparts'); ?>">
-        <span class="sa-foot__payments-label"><?php esc_html_e('Secure checkout', 'supreme-autoparts'); ?></span>
-        <ul class="sa-foot__pay-logos">
-          <?php
-          $sa_pay_logos = [
-              ['file' => 'visa.svg',       'label' => 'Visa',              'w' => 40, 'h' => 26],
-              ['file' => 'mastercard.svg', 'label' => 'Mastercard',        'w' => 40, 'h' => 26],
-              ['file' => 'amex.svg',       'label' => 'American Express',  'w' => 40, 'h' => 26],
-              ['file' => 'paypal.svg',     'label' => 'PayPal',            'w' => 40, 'h' => 26],
-              ['file' => 'apple-pay.svg',  'label' => 'Apple Pay',         'w' => 40, 'h' => 26],
-              ['file' => 'google-pay.svg', 'label' => 'Google Pay',        'w' => 52, 'h' => 26],
-              ['file' => 'mpesa.svg', 'label' => 'M-Pesa', 'w' => 52, 'h' => 26],
-              ['file' => 'airtel.svg', 'label' => 'Airtel Money', 'w' => 40, 'h' => 26],
-              ['file' => 'bank-transfer.svg', 'label' => 'Bank transfer', 'w' => 72, 'h' => 26],
-          ];
-          $sa_pay_base = trailingslashit(SA_THEME_URI) . 'assets/images/payments/';
-          foreach ($sa_pay_logos as $sa_pay) :
-              ?>
-            <li>
-              <img
-                src="<?php echo esc_url($sa_pay_base . $sa_pay['file']); ?>"
-                alt="<?php echo esc_attr($sa_pay['label']); ?>"
-                width="<?php echo (int) $sa_pay['w']; ?>"
-                height="<?php echo (int) $sa_pay['h']; ?>"
-                loading="lazy"
-                decoding="async"
-              />
-            </li>
-          <?php endforeach; ?>
-        </ul>
-      </div>
     </div>
   </div>
 </footer>

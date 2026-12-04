@@ -305,3 +305,5 @@ body.single-product .sa-fitcheck__f input{flex:1 1 80px;min-width:0;height:44px;
 body.single-product .sa-fitcheck__r{margin:var(--sa-b-s3) 0 0;font-size:var(--sa-b-t-4)}
 body.single-product .sa-fitcheck__r a{font-weight:700;color:var(--sa-b-surface-3)}
 @media(max-width:600px){.sa-ed-search{flex-wrap:wrap}.sa-ed-search .sa-search__cat{flex:1 1 100%!important;max-width:100%!important}.sa-ed-search input[type=search]{flex:1 1 0!important}}
+
+.sa-place-links{margin:var(--sa-b-s3) 0 0;text-align:center;font-size:var(--sa-b-t-4)}.sa-place-links a{text-decoration:underline}.sa-cart-policy{margin:var(--sa-b-s4) 0;font-size:var(--sa-b-t-4)}.sa-cart-policy a{text-decoration:underline}.sa-view-order__links{margin:0 0 var(--sa-b-s4)}.sa-view-order__links a{text-decoration:underline}

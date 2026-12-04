@@ -11,7 +11,7 @@ defined('ABSPATH') || exit;
 if (!isset($gateway) || !is_object($gateway)) {
     return;
 }
-$sa_providers = ['whop' => ['Whop', 'whop.svg'], 'pesapal' => ['Pesapal', 'pesapal.png'], 'paystack' => ['Paystack', 'paystack.png']];
+$sa_providers = ['whop' => ['Whop', 'whop.svg'], 'paystack' => ['Paystack', 'paystack.png']];
 $sa_provider = $sa_providers[$gateway->id] ?? null;
 $sa_whop_over = $gateway->id === 'whop' && function_exists('sa_visible_whop_over_limit') && sa_visible_whop_over_limit();
 $sa_title = $gateway->get_title();

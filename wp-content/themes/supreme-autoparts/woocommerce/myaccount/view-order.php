@@ -83,6 +83,7 @@ $can_invoice = $invoice_url && (
     </section>
   <?php endif; ?>
 
+  <p class="sa-view-order__links"><a href="<?php echo esc_url(home_url('/track-order/')); ?>"><?php esc_html_e('Track order', 'supreme-autoparts'); ?></a> &nbsp; <a href="<?php echo esc_url(home_url('/manage-booking/')); ?>"><?php esc_html_e('Manage booking', 'supreme-autoparts'); ?></a></p>
   <div class="sa-view-order__details">
     <?php do_action('woocommerce_view_order', $order_id); ?>
   </div>

@@ -26,6 +26,8 @@ do_action('woocommerce_before_account_navigation');
         </a>
       </li>
     <?php endforeach; ?>
+    <li><a href="<?php echo esc_url(home_url('/track-order/')); ?>"><?php esc_html_e('Track order', 'supreme-autoparts'); ?></a></li>
+    <li><a href="<?php echo esc_url(home_url('/manage-booking/')); ?>"><?php esc_html_e('Manage booking', 'supreme-autoparts'); ?></a></li>
   </ul>
 </nav>
 <?php

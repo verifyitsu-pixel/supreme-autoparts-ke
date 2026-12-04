@@ -116,6 +116,8 @@ $needs_shipping = WC()->cart && WC()->cart->needs_shipping() && WC()->cart->show
     <?php elseif (!function_exists('sa_ship_is_us') || sa_ship_is_us()) : ?><li><?php esc_html_e('Free shipping. Estimated delivery: 1-3 working days from order, excluding weekends. Product availability applies. No minimum.', 'supreme-autoparts'); ?></li><?php else : ?><li><?php esc_html_e('Courier delivery: estimated 1-2 working days from order, excluding weekends. Product availability applies.', 'supreme-autoparts'); ?></li><?php endif; ?>
   </ul>
 
+  <p class="sa-cart-policy"><strong><?php esc_html_e('Shipping and returns', 'supreme-autoparts'); ?></strong><br /><?php esc_html_e('Delivery cost and time are shown at checkout for your address.', 'supreme-autoparts'); ?> <a href="<?php echo esc_url(sa_page_url('shipping-policy')); ?>"><?php esc_html_e('Shipping policy', 'supreme-autoparts'); ?></a> · <a href="<?php echo esc_url(sa_page_url('returns')); ?>"><?php esc_html_e('Returns', 'supreme-autoparts'); ?></a></p>
+
   <div class="sa-cart-sticky-bar" data-sa-cart-sticky>
     <div class="sa-cart-sticky-bar__total">
       <small><?php esc_html_e('Estimated total', 'supreme-autoparts'); ?></small>
