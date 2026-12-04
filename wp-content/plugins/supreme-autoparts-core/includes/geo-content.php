@@ -30,20 +30,20 @@ function sa_gc_shipping_html(?string $zone = null): string
     $p = static fn (float $usd): string => wp_strip_all_tags(wc_price($usd, ['decimals' => 0]));
     $mail = 'calvin@supremeautoparts.co.ke';
     if ($z === 'KE') {
-        return '<h2>Delivery in Kenya</h2>'
+        return '<h2>Delivery</h2>'
             . '<ul><li><strong>Free local delivery, no weight limit</strong>: all Nairobi County, plus Kiambu, Thika, Ruiru, Juja, Kikuyu, Limuru, Karuri (Banana Hill), Ruaka, Ndenderu, Muchatha, Kabete, Uthiru, Kinoo, Ngong, Ongata Rongai, Kiserian, Kitengela, Athi River (Mavoko), Syokimau, Mlolongo, Joska and Kamulu. Select the correct county and town at checkout. Other locations in Kiambu, Kajiado and Machakos counties use the existing courier rates.</li>'
             . '<li><strong>Courier delivery</strong>: Fargo and other available couriers are calculated by destination and parcel weight. The available methods and exact price show at checkout before you pay. You can track the parcel on our site.</li>'
             . '<li><strong>Store pickup</strong> is free. Available collection times are shown at checkout for ready-to-collect items. Special-order collection dates are confirmed separately. Collect from our shop at Ground Floor, Midax Plaza, Kangundo Rd, Njiru.</li>'
             . '<li>Parts you buy with fitting stay at our garage and are not shipped.</li></ul>'
-            . '<p>Estimated Kenya delivery is 1-2 working days from placing your order, excluding weekends. Special-order or backordered items follow their confirmed availability dates; where availability is unconfirmed, delivery and collection dates are not confirmed.</p>'
+            . '<p>Estimated delivery is 1-2 working days from placing your order, excluding weekends. Special-order or backordered items follow their confirmed availability dates; where availability is unconfirmed, delivery and collection dates are not confirmed.</p>'
             . '<p>Questions about a delivery: call or <a href="https://wa.me/19174375121">chat on WhatsApp</a> or email <a href="mailto:' . $mail . '">' . $mail . '</a> with your order number.</p>';
     }
     if ($z === 'US') {
-        return '<h2>Shipping in the United States</h2>'
-            . '<p>Free shipping on USA orders, with no minimum order amount. The shipping charge is zero at checkout. Estimated delivery is 1-3 working days from placing your order, excluding weekends.</p><p>Special-order or backordered items follow their confirmed availability dates; where availability is unconfirmed, delivery dates are not confirmed.</p>'
+        return '<h2>Shipping</h2>'
+            . '<p>Free shipping where offered, with no minimum order amount. The shipping charge is zero at checkout. Estimated delivery is 1-3 working days from placing your order, excluding weekends.</p><p>Special-order or backordered items follow their confirmed availability dates; where availability is unconfirmed, delivery dates are not confirmed.</p>'
             . '<p>Questions: <a href="https://wa.me/19174375121">chat on WhatsApp</a> or email <a href="mailto:' . $mail . '">' . $mail . '</a>.</p>';
     }
-    return '<h2>International shipping</h2>'
+    return '<h2>Shipping</h2>'
         . '<p>We ship to most countries for a flat ' . esc_html($p(25)) . '. The rate shows at checkout before you pay. Customs duties and import taxes in your country are paid by you.</p>'
         . '<p>Questions: <a href="https://wa.me/19174375121">chat on WhatsApp</a> or email <a href="mailto:' . $mail . '">' . $mail . '</a>.</p>';
 }
@@ -66,13 +66,13 @@ add_filter('the_content', static function (string $html): string {
     }
     $slug = (string) get_post_field('post_name', get_the_ID());
     $html = strtr($html, [
-        'continental US rates, free shipping $199+, international' => 'free USA shipping, Kenya calculated couriers, international rates',
-        'threshold, exclusions, Alaska/Hawaii &amp; intl notes' => 'free USA shipping and delivery details',
-        'free shipping on qualifying continental US orders' => 'free shipping on USA orders',
-        'free shipping may apply above the banner threshold' => 'USA shipping is free with no minimum; Kenya courier rates are calculated at checkout',
-        'Free shipping on orders $199+ in the continental US (eligible items). Standard from $8 · Priority $15 below threshold.' => 'Free shipping on USA orders, with no minimum order amount.',
-        'free shipping on orders $199+ in the continental US (eligible items)' => 'free shipping on USA orders with no minimum',
-        'Free shipping on qualifying continental US orders ($199+).' => 'Free shipping on USA orders, with no minimum order amount.',
+        'continental US rates, free shipping $199+, international' => 'free shipping where offered, calculated courier rates, international rates',
+        'threshold, exclusions, Alaska/Hawaii &amp; intl notes' => 'shipping and delivery details',
+        'free shipping on qualifying continental US orders' => 'free shipping where offered',
+        'free shipping may apply above the banner threshold' => 'shipping is free where offered, with no minimum; courier rates are calculated at checkout',
+        'Free shipping on orders $199+ in the continental US (eligible items). Standard from $8 · Priority $15 below threshold.' => 'Free shipping where offered, with no minimum order amount.',
+        'free shipping on orders $199+ in the continental US (eligible items)' => 'free shipping where offered, with no minimum',
+        'Free shipping on qualifying continental US orders ($199+).' => 'Free shipping where offered, with no minimum order amount.',
     ]);
 
     if (in_array($slug, ['shipping-policy', 'free-shipping', 'shipping-to-kenya'], true)) {
@@ -100,26 +100,23 @@ add_filter('the_content', static function (string $html): string {
     if (is_admin() || !is_main_query() || !in_the_loop() || !is_page()) { return $html; }
     $slug = (string) get_post_field('post_name', get_the_ID());
     $html = strtr($html, [
-        'continental US rates, free shipping $199+, international' => 'free USA shipping, Kenya calculated couriers, international rates',
-        'threshold, exclusions, Alaska/Hawaii &amp; intl notes' => 'free USA shipping and delivery details',
-        'free shipping on qualifying continental US orders' => 'free shipping on USA orders',
-        'free shipping may apply above the banner threshold' => 'USA shipping is free with no minimum; Kenya courier rates are calculated at checkout',
-        'Free shipping on orders $199+ in the continental US (eligible items). Standard from $8 · Priority $15 below threshold.' => 'Free shipping on USA orders, with no minimum order amount.',
-        'free shipping on orders $199+ in the continental US (eligible items)' => 'free shipping on USA orders with no minimum',
-        'Free shipping on qualifying continental US orders ($199+).' => 'Free shipping on USA orders, with no minimum order amount.',
+        'continental US rates, free shipping $199+, international' => 'free shipping where offered, calculated courier rates, international rates',
+        'threshold, exclusions, Alaska/Hawaii &amp; intl notes' => 'shipping and delivery details',
+        'free shipping on qualifying continental US orders' => 'free shipping where offered',
+        'free shipping may apply above the banner threshold' => 'shipping is free where offered, with no minimum; courier rates are calculated at checkout',
+        'Free shipping on orders $199+ in the continental US (eligible items). Standard from $8 · Priority $15 below threshold.' => 'Free shipping where offered, with no minimum order amount.',
+        'free shipping on orders $199+ in the continental US (eligible items)' => 'free shipping where offered, with no minimum',
+        'Free shipping on qualifying continental US orders ($199+).' => 'Free shipping where offered, with no minimum order amount.',
     ]);
 
     if ($slug === 'contact') {
         $html = '<h2>Automotive software services</h2><p>Ask us about ECU programming, vehicle coding, software updates and electronic diagnostics for your car. <a href="/pricing/#automotive-software">View service pricing</a>.</p>' . $html;
     }
     if ($slug === 'terms') {
-        $html .= '<h2>Automotive software and garage services</h2><p>Our vehicle services include ECU programming, vehicle coding, software updates, electronic diagnostics and maintenance at our garage in Nairobi, Kenya. These are services carried out on vehicles, not a subscription or downloadable software product. We confirm vehicle compatibility, the scope of work and a quote before starting.</p><p>The Kenya/US store-view switch changes browsing information. It does not change your delivery address, shipping eligibility or payment currency. See our <a href="/pricing/">service pricing</a>. We confirm the scope and final price before work starts.</p>';
+        $html .= '<h2>Automotive software and garage services</h2><p>Our vehicle services include ECU programming, vehicle coding, software updates, electronic diagnostics and maintenance at our garage. These are services carried out on vehicles, not a subscription or downloadable software product. We confirm vehicle compatibility, the scope of work and a quote before starting.</p><p><a href="/pricing/">service pricing</a>. We confirm the scope and final price before work starts.</p>';
     }
     if ($slug === 'refund-policy') {
         $html .= '<h2>Vehicle software and maintenance enquiries</h2><p>The product-return information above concerns physical goods. For a vehicle-software or maintenance booking, contact us with your booking number and the issue. See our <a href="/booking-terms/">Booking Terms</a> for the existing service-booking conditions.</p>';
-    }
-    if ($slug === 'privacy-policy') {
-        $html .= '<h2>Store view and service enquiries</h2><p>The Kenya/US store-view preference is remembered in a cookie for 30 days. It changes browsing copy, not your delivery address or payment currency. Service enquiries and bookings use the contact and vehicle information you choose to provide so we can respond about compatibility, diagnostics or maintenance.</p>';
     }
     return $html;
 }, 35);
