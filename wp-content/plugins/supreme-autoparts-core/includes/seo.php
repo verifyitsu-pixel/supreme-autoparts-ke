@@ -722,8 +722,9 @@ function sa_seo_print_json_ld(array $ctx, array $brand, string $url): void
 
     // Store (not Kenya-only LocalBusiness) — dual market areaServed.
     $store = [
-        '@type'       => ['Store', 'Organization'],
+        '@type'       => ['AutoPartsStore', 'Organization'],
         '@id'         => $store_id,
+        'openingHoursSpecification' => [['@type' => 'OpeningHoursSpecification', 'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], 'opens' => '07:30', 'closes' => '17:30']],
         'name'        => $brand['name'],
         'url'         => $brand['url'],
         'email'       => $brand['email'],
