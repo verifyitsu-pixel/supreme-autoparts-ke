@@ -537,3 +537,38 @@ function sa_core_catalog_filter_form_action(): string
     }
     return function_exists('wc_get_page_permalink') ? (string) wc_get_page_permalink('shop') : home_url('/shop/');
 }
+
+/**
+ * Search speed: matching words inside long product descriptions made keyword searches take about 2 seconds
+ * (51k products). Search titles and SKUs first (about 0.3s); only when that finds fewer than 6 products,
+ * run the full title + description search. Number-like queries keep the full search.
+ */
+add_filter('posts_search', static function (string $search, $query): string {
+    if ($search === '' || !($query instanceof WP_Query) || !(int) $query->get('sa_core_catalog_search')
+        || $query->get('sa_full_search') || !$query->is_search() || is_admin()) {
+        return $search;
+    }
+    $s = trim((string) $query->get('s'));
+    if ($s === '' || preg_match('/\d/', $s)) {
+        return $search;
+    }
+    $query->set('sa_title_first', 1);
+    return (string) preg_replace("/ OR \(\{?[a-z_]*posts\.post_(?:content|excerpt) LIKE '[^']*'\)/", '', $search);
+}, 99, 2);
+
+add_filter('posts_results', static function (array $posts, WP_Query $query): array {
+    if (!$query->get('sa_title_first') || $query->get('sa_full_search') || count($posts) >= 6
+        || in_array($query->get('fields'), ['ids', 'id=>parent'], true)) {
+        return $posts;
+    }
+    $args = $query->query_vars;
+    $args['sa_full_search'] = 1;
+    $args['sa_title_first'] = 0;
+    $full = new WP_Query($args);
+    if ($full->posts === []) {
+        return $posts;
+    }
+    $query->found_posts = (int) $full->found_posts;
+    $query->max_num_pages = (int) $full->max_num_pages;
+    return $full->posts;
+}, 5, 2);
