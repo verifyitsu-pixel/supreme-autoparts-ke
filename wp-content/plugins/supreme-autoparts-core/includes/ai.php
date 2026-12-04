@@ -237,7 +237,12 @@ function sa_ai_fix_query(string $q): string
 
 add_action('template_redirect', static function (): void {
     global $wp_query;
-    if (!is_search() || is_admin() || isset($_GET['sa_fixed']) || !($wp_query instanceof WP_Query) || (int) $wp_query->found_posts > 0) { // phpcs:ignore WordPress.Security.NonceVerification
+    if (!is_search() || is_admin() || isset($_GET['sa_fixed']) || !($wp_query instanceof WP_Query)) { // phpcs:ignore WordPress.Security.NonceVerification
+        return;
+    }
+    // Nothing found, or only a few loose close-match results (typo that landed on something unrelated).
+    $loose = (int) $wp_query->get('sa_fuzzy_matches') > 0 && (int) $wp_query->found_posts <= 3;
+    if ((int) $wp_query->found_posts > 0 && !$loose) {
         return;
     }
     $orig = trim((string) get_query_var('s'));
@@ -256,3 +261,10 @@ add_action('woocommerce_before_shop_loop', static function (): void {
     $orig = sanitize_text_field(rawurldecode((string) wp_unslash($_GET['sa_fixed']))); // phpcs:ignore WordPress.Security.NonceVerification
     echo '<p class="sa-search-fixed">' . esc_html(sprintf(__('Showing results for "%1$s". Searched for "%2$s".', 'supreme-autoparts'), (string) get_query_var('s'), $orig)) . '</p>';
 }, 5);
+
+
+/** A fuzzy single match is a guess, so do not jump straight to that product page. */
+add_filter('woocommerce_redirect_single_search_result', static function ($redirect) {
+    global $wp_query;
+    return ($wp_query instanceof WP_Query && (int) $wp_query->get('sa_fuzzy_matches') > 0) ? false : $redirect;
+});
