@@ -70,9 +70,15 @@ if (!$sa_is_ke) {
   </div>
 </section>
 <section class="sa-software-feature sa-container" aria-labelledby="sa-software-title">
-  <div><p class="sa-ed-kicker">Automotive software services · Nairobi</p><h2 id="sa-software-title">More than a fault-code scan.</h2><p>ECU programming, vehicle coding, software updates and electronic diagnostics for cars at our Nairobi garage. We confirm compatibility and the work needed for your vehicle before starting.</p></div>
-  <a class="sa-software-link" href="<?php echo esc_url(home_url('/pricing/#automotive-software')); ?>">Explore software services <span aria-hidden="true">→</span></a>
-  <a class="sa-software-link" href="<?php echo esc_url(home_url('/pricing/')); ?>">Service pricing <span aria-hidden="true">→</span></a>
+  <div class="sa-software-feature__card">
+    <svg class="sa-software-feature__art" viewBox="0 0 48 48" width="64" height="64" aria-hidden="true" focusable="false"><rect x="11" y="11" width="26" height="26" rx="4"/><rect class="sa-trust-accent" x="18" y="18" width="12" height="12" rx="2"/><path d="M17 11V5M24 11V5M31 11V5M17 43v-6M24 43v-6M31 43v-6M11 17H5M11 24H5M11 31H5M43 17h-6M43 24h-6M43 31h-6"/></svg>
+    <div class="sa-software-feature__copy">
+      <p class="sa-ed-kicker">Automotive software services · Nairobi</p>
+      <h2 id="sa-software-title">Dealer-level software, without the dealer.</h2>
+      <p>ECU programming, vehicle coding, software updates and electronic diagnostics at our Nairobi garage. We confirm compatibility and quote the work before we start.</p>
+      <p class="sa-software-feature__links"><a class="sa-software-link" href="<?php echo esc_url(home_url('/pricing/#automotive-software')); ?>">Explore software services <span aria-hidden="true">→</span></a> <a class="sa-software-link" href="<?php echo esc_url(home_url('/pricing/')); ?>">Service pricing <span aria-hidden="true">→</span></a></p>
+    </div>
+  </div>
 </section>
 
 
@@ -80,9 +86,10 @@ if (!$sa_is_ke) {
 <section class="sa-ed-sec sa-ed-rs" aria-labelledby="sa-ed-rs">
   <div class="sa-container sa-ed-rs__in">
     <div class="sa-ed-rs__copy">
+      <svg class="sa-ed-rs__art" viewBox="0 0 48 48" width="72" height="72" aria-hidden="true" focusable="false"><path d="M4 34V18h16v16"/><path d="M20 24h9l7 5v5H20z"/><path d="M20 18l8-8h9"/><path class="sa-trust-accent" d="M37 10v6"/><circle class="sa-trust-accent" cx="37" cy="19" r="2.5"/><circle cx="11" cy="37" r="4"/><circle cx="30" cy="37" r="4"/></svg>
       <p class="sa-ed-kicker"><?php esc_html_e('Roadside Rescue', 'supreme-autoparts'); ?></p>
       <h2 id="sa-ed-rs"><?php esc_html_e('Stuck on the road? We come to you.', 'supreme-autoparts'); ?></h2>
-      <p class="sa-ed-rs__lead"><?php esc_html_e('Towing, jump-starts, flat tyres, fuel delivery and lockouts. Tell us where you are and what happened, and we send help.', 'supreme-autoparts'); ?></p>
+      <p class="sa-ed-rs__lead"><?php esc_html_e('Towing, jump-starts, flat tyres, fuel delivery and lockouts. Send your location and what happened, and we dispatch help to you.', 'supreme-autoparts'); ?></p>
       <div class="sa-ed-rs__cta">
         <a class="sa-ed-btn" href="<?php echo esc_url((function_exists('sa_rs_url') ? sa_rs_url('request') : home_url('/roadside/'))); ?>"><?php esc_html_e('Request help now', 'supreme-autoparts'); ?></a>
         <a class="sa-ed-btn sa-ed-btn--ghost" href="tel:+254714498451"><?php esc_html_e('Call us', 'supreme-autoparts'); ?></a>
@@ -287,29 +294,7 @@ if ($sa_ed_brands !== []) : ?>
 </section>
 <?php endif; ?>
 
-<section class="sa-ed-sec sa-ed-why" aria-labelledby="sa-ed-why">
-  <div class="sa-container">
-    <div class="sa-ed-head"><h2 id="sa-ed-why"><?php esc_html_e('Why Supreme Autoparts', 'supreme-autoparts'); ?></h2></div>
-    <div class="sa-ed-facts">
-      <div><h3><?php echo esc_html($sa_count > 1000 ? sprintf(__('%s parts listed', 'supreme-autoparts'), number_format_i18n(floor($sa_count / 1000) * 1000) . '+') : __('Thousands of parts', 'supreme-autoparts')); ?></h3><p><?php esc_html_e('Search by part number, brand or your car’s make, model and year.', 'supreme-autoparts'); ?></p></div>
-      <?php if ($sa_is_ke) : ?>
-      <div><h3><?php esc_html_e('Courier delivery', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('We ship with Fargo Courier and you can track the parcel on our site.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('Store pickup', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Collect your order from our shop at Midax Plaza, Kangundo Road.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('M-Pesa or card', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Pay through Pesapal when you check out.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('15-day returns', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Return unused parts within 15 days of delivery - start it from your account.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('Calculated courier rates', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Delivery is priced by destination and parcel weight. Estimated delivery: 1-2 working days from order, excluding weekends. Product availability applies.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('Top-notch support', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Talk to a real person on chat, WhatsApp or the phone.', 'supreme-autoparts'); ?></p></div>
-      <?php else : ?>
-      <?php $sa_us = function_exists('sa_storefront_country') && sa_storefront_country() === 'US'; ?>
-      <div><h3><?php $sa_us ? esc_html_e('Fast, free shipping', 'supreme-autoparts') : esc_html_e('International shipping', 'supreme-autoparts'); ?></h3><p><?php $sa_us ? esc_html_e('Free shipping with no minimum. Estimated delivery: 1-3 working days from order, excluding weekends. Product availability applies.', 'supreme-autoparts') : esc_html_e('Shipping to your country is priced at checkout before you pay.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('Fitment check', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Send your year, make, model or VIN on WhatsApp and we confirm the part number.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('Pay by card', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Secure card checkout. No account needed.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('15-day returns', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Return unused parts within 15 days of delivery - start it from your account.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('Top-notch support', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Talk to a real person on chat, WhatsApp or the phone.', 'supreme-autoparts'); ?></p></div>
-      <?php endif; ?>
-    </div>
-  </div>
-</section>
+<?php include get_template_directory() . '/template-parts/home-trust.php'; ?>
 
 
 
