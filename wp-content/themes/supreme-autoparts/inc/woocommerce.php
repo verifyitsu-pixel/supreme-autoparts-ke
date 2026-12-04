@@ -1373,7 +1373,7 @@ bt.addEventListener('click',function(){auto=0;bw.hidden=true;io.observe(st);load
 function sa_theme_home_pool(string $kind, string $dept = ''): array
 {
     global $wpdb;
-    $tk = 'sa_homepool1_' . $kind . '_' . $dept;
+    $tk = 'sa_homepool2_' . $kind . '_' . $dept;
     $hit = get_transient($tk);
     if (is_array($hit)) {
         return $hit;
@@ -1382,7 +1382,8 @@ function sa_theme_home_pool(string $kind, string $dept = ''): array
     $join = "FROM {$wpdb->posts} p
         JOIN {$wpdb->postmeta} st ON st.post_id = p.ID AND st.meta_key = '_stock_status' AND st.meta_value = 'instock'
         LEFT JOIN {$wpdb->postmeta} img ON img.post_id = p.ID AND img.meta_key = '_sa_shopify_image_src'
-        LEFT JOIN {$wpdb->postmeta} th ON th.post_id = p.ID AND th.meta_key = '_thumbnail_id'";
+        LEFT JOIN {$wpdb->postmeta} th ON th.post_id = p.ID AND th.meta_key = '_thumbnail_id'
+        JOIN {$wpdb->postmeta} pr ON pr.post_id = p.ID AND pr.meta_key = '_price' AND pr.meta_value + 0 >= 5";
     $where = "WHERE p.post_type = 'product' AND p.post_status = 'publish' AND {$img}";
     if ($kind === 'dept') {
         $t = get_term_by('slug', $dept, 'product_cat');
