@@ -83,29 +83,86 @@ function sa_ai_queue(string $hook, array $args): void
     }
 }
 
+/** Model key: first word of the stored model, lowercased, letters and digits only (Civic, f150, crv). */
+function sa_ai_model_key(string $model): string
+{
+    $first = preg_split('/[\s\/,(]+/', trim($model), -1, PREG_SPLIT_NO_EMPTY)[0] ?? '';
+    return preg_replace('/[^a-z0-9]/', '', strtolower($first)) ?? '';
+}
+
+/** Year range [from,to] from values like 16-22, 2004-2006, 2023, 2018+; null when unknown. */
+function sa_ai_year_range(string $y): ?array
+{
+    if (!preg_match_all('/\d{2,4}/', $y, $m) || count($m[0]) > 2) {
+        return null;
+    }
+    $out = [];
+    foreach ($m[0] as $v) {
+        $n = (int) $v;
+        if (strlen($v) === 2) {
+            $n += $n > 60 ? 1900 : 2000;
+        }
+        if ($n < 1950 || $n > 2035) {
+            return null;
+        }
+        $out[] = $n;
+    }
+    sort($out);
+    return [$out[0], $out[count($out) - 1]];
+}
+
 /**
- * Candidate pool for "more like this": same category plus same vehicle make, deduped.
- * @return array<int,array{id:int,t:string,p:string}>
+ * Exact-fitment test: same make, same model, overlapping year range. False when any of them is unknown.
+ */
+function sa_ai_same_fitment(int $a, int $b): bool
+{
+    $ma = (string) get_post_meta($a, '_sa_make', true);
+    $mb = (string) get_post_meta($b, '_sa_make', true);
+    if ($ma === '' || strcasecmp($ma, $mb) !== 0) {
+        return false;
+    }
+    $ka = sa_ai_model_key((string) get_post_meta($a, '_sa_model', true));
+    if ($ka === '' || $ka !== sa_ai_model_key((string) get_post_meta($b, '_sa_model', true))) {
+        return false;
+    }
+    $ya = sa_ai_year_range((string) get_post_meta($a, '_sa_year', true));
+    $yb = sa_ai_year_range((string) get_post_meta($b, '_sa_year', true));
+    return $ya !== null && $yb !== null && $ya[0] <= $yb[1] && $yb[0] <= $ya[1];
+}
+
+/**
+ * Candidate pool for complementary parts: only products with the exact same make, model and overlapping years.
+ * @return array<int,array{id:int,t:string,p:string,c:string}>
  */
 function sa_ai_related_pool(WC_Product $product, array $rule_ids): array
 {
     $pid = $product->get_id();
-    $ids = $rule_ids;
     $make = (string) get_post_meta($pid, '_sa_make', true);
-    if ($make !== '') {
-        $q = new WP_Query([
-            'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 30,
-            'post__not_in' => [$pid], 'fields' => 'ids', 'no_found_rows' => true, 'orderby' => 'date',
-            'meta_query' => [['key' => '_sa_make', 'value' => $make]],
-        ]);
-        foreach ($q->posts as $i) {
-            $ids[] = (int) $i;
-        }
+    $key = sa_ai_model_key((string) get_post_meta($pid, '_sa_model', true));
+    if ($make === '' || $key === '' || sa_ai_year_range((string) get_post_meta($pid, '_sa_year', true)) === null) {
+        return [];
     }
+    $model_first = preg_split('/[\s\/,(]+/', trim((string) get_post_meta($pid, '_sa_model', true)), -1, PREG_SPLIT_NO_EMPTY)[0] ?? '';
+    $q = new WP_Query([
+        'post_type' => 'product', 'post_status' => 'publish', 'posts_per_page' => 120,
+        'post__not_in' => [$pid], 'fields' => 'ids', 'no_found_rows' => true, 'orderby' => 'date',
+        'meta_query' => [
+            'relation' => 'AND',
+            ['key' => '_sa_make', 'value' => $make],
+            ['key' => '_sa_model', 'value' => $model_first, 'compare' => 'LIKE'],
+        ],
+    ]);
     $pool = [];
-    foreach (array_slice(array_values(array_unique($ids)), 0, 50) as $i) {
+    foreach ($q->posts as $i) {
+        $i = (int) $i;
+        if (count($pool) >= 50) {
+            break;
+        }
+        if (!sa_ai_same_fitment($pid, $i)) {
+            continue;
+        }
         $p = wc_get_product($i);
-        if ($p instanceof WC_Product && $p->is_visible() && $i !== $pid) {
+        if ($p instanceof WC_Product && $p->is_visible()) {
             $pool[$i] = ['id' => $i, 't' => mb_substr(wp_strip_all_tags($p->get_name()), 0, 110), 'p' => (string) $p->get_price(),
                 'c' => (string) (wp_get_post_terms($i, 'product_cat', ['fields' => 'names', 'number' => 2])[0] ?? '')];
         }
@@ -129,7 +186,7 @@ function sa_ai_related_ids(WC_Product $product, array $rule_ids, int $limit = 8)
     if (count($pool) < 2) {
         return [];
     }
-    $key = 'related|v2|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
+    $key = 'related|v3|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
     $hit = sa_ai_cached($key);
     if ($hit === null) {
         sa_ai_queue('sa_ai_related_job', [$product->get_id(), $limit]);
@@ -162,7 +219,7 @@ function sa_ai_related_prompt(WC_Product $product, array $pool, int $limit): str
         . "1. Same vehicle system or the same job: ignition parts go with ignition parts (plugs, coils, plug wires), brake parts with brake parts, "
         . "oil filters with oil, gaskets and hardware for the same repair, and so on.\n"
         . "2. Never a part from a different system, and never something that is a substitute for the same part (no second copy of the same kind of part).\n"
-        . "3. It must fit the same vehicle (make, model, year range) as the cart item when the cart item names one. Skip anything the customer could not install together with it.\n"
+        . "3. Every candidate already fits the exact same make, model and years as the cart item. Still skip anything the customer could not install or use together with it.\n"
         . "4. If few or none qualify, return few or none. An empty list [] is a good answer. Do not pad.\n"
         . "Use only ids from the list. Reply with a JSON array of ids only, for example [12,7,31].\n\n"
         . "Candidates (id | title | category | price):\n" . implode("\n", $lines);
@@ -185,7 +242,7 @@ add_action('sa_ai_related_job', static function (int $product_id, int $limit): v
     if (count($pool) < 2) {
         return;
     }
-    $key = 'related|v2|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
+    $key = 'related|v3|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
     sa_ai_related_fill($product, $pool, $key, $limit);
 }, 10, 2);
 
@@ -196,7 +253,7 @@ add_action('sa_ai_related_job', static function (int $product_id, int $limit): v
  */
 function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
 {
-    $tk = 'sa_rel2_' . $product->get_id();
+    $tk = 'sa_rel3_' . $product->get_id();
     $v = get_transient($tk);
     if (is_array($v)) {
         return $v;
@@ -206,7 +263,7 @@ function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
     }
     $rule = sa_theme_related_product_ids($product, $limit);
     $ids = sa_ai_related_ids($product, $rule, $limit);
-    $key = 'related|v2|' . $product->get_id() . '|' . md5(implode(',', array_keys(sa_ai_related_pool($product, $rule))));
+    $key = 'related|v3|' . $product->get_id() . '|' . md5(implode(',', array_keys(sa_ai_related_pool($product, $rule))));
     set_transient($tk, $ids, sa_ai_cached($key) !== null ? 3 * DAY_IN_SECONDS : 60);
     return $ids;
 }
