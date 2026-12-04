@@ -17,7 +17,13 @@ if (!defined('ABSPATH')) {
  */
 function sa_core_product_image_on_hold($product): bool
 {
-    return is_object($product) && method_exists($product, 'get_sku') && strtoupper((string)$product->get_sku()) === 'EBCBSD7801';
+    return is_object($product) && method_exists($product, 'get_sku') && in_array(strtoupper((string)$product->get_sku()), sa_core_image_hold_skus(), true);
+}
+
+/** Exact SKUs whose primary photo carries a baked-in "image shown is generic" style disclaimer (OCR-verified 2026-12-04). Presentation hold only; the products stay on sale. */
+function sa_core_image_hold_skus(): array
+{
+    return ['EBCBSD7801','EBCUSR1200','EBCDP2369/2','EBCBLA7395-4L','EBCBLA7117-2L','EBCUSR7865','EBCGD7231','EBCRK1228','EBCDP42444R','EBCBSD1340','EBCBBK054R-1F','EBCBBK056YEL-1','EBCBBK056RED-1','EBCBBK056BLK-1','EBCRK2122XD','EBCUSR7801','EBCRK7801','EBCUSR578','EBCRK425','EBCRK1043','EBCGD7768','EBCBSD7013','EBCEFA1019'];
 }
 
 // Lightweight URL check if import helpers not loaded yet.
@@ -101,7 +107,7 @@ function sa_core_shopify_cdn_srcset(string $url, array $widths = [150, 300, 400,
  */
 function sa_core_get_stored_shopify_image_urls(int $product_id): array
 {
-    if (strtoupper((string)get_post_meta($product_id, '_sku', true)) === 'EBCBSD7801') return [];
+    if (in_array(strtoupper((string)get_post_meta($product_id, '_sku', true)), sa_core_image_hold_skus(), true)) return [];
     $raw = get_post_meta($product_id, '_sa_shopify_image_urls', true);
     $urls = [];
     if (is_string($raw) && $raw !== '') {

@@ -38,7 +38,7 @@ function sa_gpf_apply_image_holds(string $chunk): string
 {
     return (string) preg_replace_callback('#<item>\s*(.*?)</item>#s', static function(array $m): string {
         // Exact Merchant SKU tags, not substring matches against unrelated descriptions.
-        if (preg_match('#<g:(id|mpn)>\s*(?:<!\[CDATA\[)?(?:EBCBSD7801|CUS949 477 A|CUS949 492 C|CUS949 540 A|SPC67416|WHLKTA361|WHLKTA518|WHLKTA528|WHLW56457|WHLW93441|BIL33-245492)(?:\]\]>)?\s*</g:\1>#', $m[1])) return '';
+        if (preg_match('#<g:(id|mpn)>\s*(?:<!\[CDATA\[)?(?:EBCBSD7801|EBCUSR1200|EBCDP2369/2|EBCBLA7395-4L|EBCBLA7117-2L|EBCUSR7865|EBCGD7231|EBCRK1228|EBCDP42444R|EBCBSD1340|EBCBBK054R-1F|EBCBBK056YEL-1|EBCBBK056RED-1|EBCBBK056BLK-1|EBCRK2122XD|EBCUSR7801|EBCRK7801|EBCUSR578|EBCRK425|EBCRK1043|EBCGD7768|EBCBSD7013|EBCEFA1019|CUS949 477 A|CUS949 492 C|CUS949 540 A|SPC67416|WHLKTA361|WHLKTA518|WHLKTA528|WHLW56457|WHLW93441|BIL33-245492)(?:\]\]>)?\s*</g:\1>#', $m[1])) return '';
         return $m[0];
     }, $chunk);
 }
