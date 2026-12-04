@@ -509,4 +509,7 @@ form.checkout.sa-pickup-mode .sa-pickup-context{display:none!important}
 .sa-variant-pills button{min-height:44px;padding:8px 16px;border:0;border-radius:999px;background:transparent;font:inherit;font-size:15px;font-weight:600;color:#3c4043;cursor:pointer}
 .sa-variant-pills button.is-active{background:#202124;color:#fff}
 .sa-variant-pills button:focus-visible{outline:2px solid #202124;outline-offset:2px}
+.sa-variant-pills{gap:10px;padding:0;background:transparent;border-radius:0}
+.sa-variant-pills button{background:#fff;border:1.5px solid #9aa0a6;color:#202124;border-radius:10px}
+.sa-variant-pills button.is-active{background:#202124;border-color:#202124;color:#fff}
 @media(max-width:640px){.sa-variant-pills{max-width:none}}
