@@ -323,3 +323,5 @@ body.home .sa-homerows .sa-added__card-name,body.home .sa-homefeed .sa-added__ca
 .sa-homefeed .sa-more-list[hidden]{display:none}
 .sa-homefeed .sa-more-list__btn{min-width:200px;height:48px;border:0;border-radius:var(--sa-b-r-md);background:var(--sa-b-surface-3);color:var(--sa-b-surface-1);font-weight:700;font-size:var(--sa-b-t-4);cursor:pointer}
 .sa-homefeed .sa-more-list__s{text-align:center;color:var(--sa-b-surface-3);font-size:var(--sa-b-t-4);margin:var(--sa-b-s4) 0;min-height:1px}
+
+.sa-homefeed__end{text-align:center;color:var(--sa-b-surface-3);font-size:var(--sa-b-t-4);margin:var(--sa-b-s5) 0}.sa-homefeed__end[hidden]{display:none}.sa-homefeed__end a{color:var(--sa-b-surface-3);text-decoration:underline}

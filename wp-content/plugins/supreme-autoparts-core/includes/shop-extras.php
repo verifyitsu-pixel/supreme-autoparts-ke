@@ -3,7 +3,7 @@
  * Shop and search list extras (eBay pattern): an "In stock" toggle chip above results and a
  * "Recently viewed" strip built in the browser from the shopper's own view history (sa_pz cookie,
  * already set by the site, absent when Do Not Track is on). Nothing is stored or sent beyond product ids.
- * Strip is finite: up to 6 in-stock, priced, visible products with a real photo; hidden when fewer than 2.
+ * Strip is finite: up to 4 in-stock, priced, visible products with a real photo; hidden when fewer than 2.
  */
 if (!defined('ABSPATH')) {
     exit;
@@ -26,7 +26,7 @@ add_action('rest_api_init', static function (): void {
                     continue;
                 }
                 $out[] = ['t' => wp_strip_all_tags($p->get_name()), 'u' => get_permalink($id), 'i' => $img, 'p' => html_entity_decode(wp_strip_all_tags(wc_price(wc_get_price_to_display($p))), ENT_QUOTES, 'UTF-8')];
-                if (count($out) >= 6) {
+                if (count($out) >= 4) {
                     break;
                 }
             }

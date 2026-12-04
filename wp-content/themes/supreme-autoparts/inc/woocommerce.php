@@ -1214,11 +1214,6 @@ function sa_theme_pdp_lazy_rows(): void
         'coviewed' => [__('Customers also viewed', 'supreme-autoparts'), ''],
         'fitment'  => [__('More for this vehicle', 'supreme-autoparts'), ''],
         'category' => [__('Top sellers in this category', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
-        'brand'    => [__('More from this brand', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
-        'liked'    => [__('What people like', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
-        'brands'   => [__('Popular brands for this kind of part', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
-        'goes'     => [__('Goes with this', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
-        'samecat'  => [__('Newest in this category', 'supreme-autoparts'), __('Not matched to your vehicle. Check fitment on each item.', 'supreme-autoparts')],
         'viewed'   => [__('Recently viewed', 'supreme-autoparts'), ''],
     ];
     echo '<div class="sa-lazyrows" data-pid="' . (int) $pid . '" data-api="' . esc_url(rest_url('sa/v1/rows')) . '" data-co="' . esc_url(rest_url('sa/v1/coview')) . '">';
@@ -1233,9 +1228,9 @@ function sa_theme_pdp_lazy_rows(): void
 (function(){var h=document.querySelector('.sa-lazyrows');if(!h)return;var pid=h.dataset.pid,api=h.dataset.api,v=[],shown=[];
 try{v=JSON.parse(localStorage.getItem('sa_viewed')||'[]').filter(function(x){return x!=pid});var n=[pid].concat(v).slice(0,20);localStorage.setItem('sa_viewed',JSON.stringify(n))}catch(e){}
 try{if(v.length&&!sessionStorage.getItem('sa_co_'+pid+'_'+v[0])){sessionStorage.setItem('sa_co_'+pid+'_'+v[0],'1');var f=new FormData();f.append('a',pid);f.append('b',v[0]);fetch(h.dataset.co,{method:'POST',body:f})}}catch(e){}
-var secs=[].slice.call(h.querySelectorAll('.sa-lazyrow')),i=0,busy=false;
-function next(){if(busy||i>=secs.length)return;var s=secs[i];var r=s.getBoundingClientRect();if(r.top>window.innerHeight+900&&i>0)return;busy=true;i++;var k=s.dataset.kind,u=api+(api.indexOf('?')>-1?'&':'?')+'pid='+pid+'&kind='+k+'&ex='+shown.join(',')+(k==='viewed'?'&ids='+v.slice(0,12).join(','):'');
-fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.html){s.querySelector('ul').innerHTML=j.html;if(j.title){s.querySelector('h2').textContent=j.title}s.classList.add('is-on');shown=shown.concat(j.ids||[])}else{s.remove()}}).catch(function(){s.remove()}).then(function(){busy=false;next()})}
+var secs=[].slice.call(h.querySelectorAll('.sa-lazyrow')),i=0,busy=false,on=0;
+function next(){if(busy)return;if(i>=secs.length)return;if(on>=2){secs.slice(i).forEach(function(x){x.remove()});i=secs.length;return}var s=secs[i];var r=s.getBoundingClientRect();if(r.top>window.innerHeight+900&&i>0)return;busy=true;i++;var k=s.dataset.kind,u=api+(api.indexOf('?')>-1?'&':'?')+'pid='+pid+'&kind='+k+'&ex='+shown.join(',')+(k==='viewed'?'&ids='+v.slice(0,12).join(','):'');
+fetch(u).then(function(r){return r.json()}).then(function(j){if(j&&j.html){if(on>=2){s.remove()}else{var u2=s.querySelector('ul');u2.innerHTML=j.html;while(u2.children.length>6){u2.removeChild(u2.lastChild)}if(j.title){s.querySelector('h2').textContent=j.title}s.classList.add('is-on');on++;shown=shown.concat(j.ids||[])}}else{s.remove()}}).catch(function(){s.remove()}).then(function(){busy=false;next()})}
 window.addEventListener('scroll',next,{passive:true});next();setTimeout(next,1500);
 })();
 </script>
@@ -1423,11 +1418,8 @@ function sa_theme_home_rows_def(): array
 {
     return [
         'popular' => [__('Popular right now', 'supreme-autoparts'), 'popular', ''],
-        'fresh'   => [__('Fresh picks for you', 'supreme-autoparts'), 'fresh', ''],
         'brakes'  => [__('Top sellers in brakes', 'supreme-autoparts'), 'dept', 'brakes'],
         'susp'    => [__('Top sellers in suspension', 'supreme-autoparts'), 'dept', 'suspension'],
-        'intake'  => [__('Top sellers in air intake', 'supreme-autoparts'), 'dept', 'air-intake'],
-        'light'   => [__('Top sellers in lighting', 'supreme-autoparts'), 'dept', 'lighting'],
     ];
 }
 
@@ -1460,23 +1452,24 @@ function sa_theme_home_explore(): void
     <ul class="sa-homefeed__grid"></ul>
     <div class="sa-more-list sa-homefeed__more" hidden><button type="button" class="sa-more-list__btn"><?php esc_html_e('Load more', 'supreme-autoparts'); ?></button></div>
     <div class="sa-more-list__s sa-homefeed__s" role="status"></div>
+    <p class="sa-homefeed__end" hidden><?php esc_html_e('That is all for now.', 'supreme-autoparts'); ?> <a href="<?php echo esc_url(function_exists('wc_get_page_permalink') ? wc_get_page_permalink('shop') : home_url('/shop/')); ?>"><?php esc_html_e('Browse all parts', 'supreme-autoparts'); ?></a></p>
   </div>
 </section>
 <script>
 (function(){var sec=document.querySelector('.sa-homefeed');if(!sec||!('IntersectionObserver' in window))return;
 var api=sec.dataset.api,ul=sec.querySelector('ul'),more=sec.querySelector('.sa-homefeed__more'),btn=more.querySelector('button'),st=sec.querySelector('.sa-homefeed__s');
-var seed=Math.floor(Math.random()*1e9),page=0,auto=0,MAX=3,busy=false,done=false,seen={};
+var seed=Math.floor(Math.random()*1e9),page=0,auto=0,MAX=1,busy=false,done=false,seen={};
 function load(){if(busy||done)return;busy=true;st.textContent='Loading more parts...';
 var ex=(window.saHomeShown||[]).join(',');
 fetch(api+'?kind=feed&seed='+seed+'&page='+(page+1)+'&ex='+ex).then(function(r){return r.json()}).then(function(j){
 if(j&&j.html){var t=document.createElement('ul');t.innerHTML=j.html;[].slice.call(t.children).forEach(function(l){ul.appendChild(l)});page++;auto++;sec.hidden=false}
 if(!j||!j.more){done=true}}).catch(function(){done=true}).then(function(){busy=false;st.textContent='';
-if(done){more.hidden=true;io.disconnect();return}
+if(done){more.hidden=true;io.disconnect();if(page>0){sec.querySelector('.sa-homefeed__end').hidden=false}return}
 if(auto>=MAX){more.hidden=false;io.disconnect()}else{chk()}})}
 function chk(){var r=st.getBoundingClientRect();if(r.top<window.innerHeight+800)load()}
 var io=new IntersectionObserver(function(es){if(es[0].isIntersecting&&auto<MAX)load()},{rootMargin:'800px 0px'});
 sec.hidden=false;io.observe(st);
-btn.addEventListener('click',function(){auto=0;more.hidden=true;io.observe(st);load()});
+btn.addEventListener('click',function(){more.hidden=true;load()});
 })();
 </script>
     <?php
@@ -1512,7 +1505,7 @@ add_action('rest_api_init', static function (): void {
                     shuffle($pool);
                 }
                 $ids = array_slice(array_values(array_diff($pool, $ex)), 0, 40);
-                $ids = sa_theme_row_clean($ids, 0, 12);
+                $ids = sa_theme_row_clean($ids, 0, 8);
                 $nostore = $pk === 'fresh';
             } elseif ($kind === 'feed') {
                 $seed = absint($req->get_param('seed'));
@@ -1521,10 +1514,10 @@ add_action('rest_api_init', static function (): void {
                 mt_srand($seed);
                 shuffle($pool);
                 mt_srand();
-                $per = 24;
+                $per = 12;
                 $slice = array_slice($pool, ($page - 1) * $per, $per + 12);
                 $ids = sa_theme_row_clean($slice, 0, $per);
-                $more = count($pool) > $page * $per && count($ids) > 0 && $page < 12;
+                $more = count($pool) > $page * $per && count($ids) > 0 && $page < 3;
                 $nostore = true;
             } else {
                 return new WP_REST_Response(['html' => '', 'ids' => [], 'more' => false], 200);
