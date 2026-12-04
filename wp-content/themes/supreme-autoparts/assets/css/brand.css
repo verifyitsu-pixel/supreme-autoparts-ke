@@ -69,3 +69,6 @@ body,.sa-site{background-color:var(--sa-b-surface-1)}
 .sa-trust-card a:focus-visible{outline:none;box-shadow:var(--sa-b-focus)}
 .sa-trust-grid{gap:var(--sa-b-s4)}
 @media(max-width:700px){.sa-trust-card{padding:var(--sa-b-s4) var(--sa-b-s3)}.sa-trust-card p{font-size:var(--sa-b-t-5)}.sa-trust-grid{gap:var(--sa-b-s3)}}
+/* Why Supreme: four cards, one row on desktop, 2x2 below. */
+.sa-trust-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:1000px){.sa-trust-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
