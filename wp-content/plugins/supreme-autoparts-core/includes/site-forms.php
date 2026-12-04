@@ -684,6 +684,27 @@ add_filter('posts_results', static function (array $posts, WP_Query $query): arr
         $product = wc_get_product((int) $post->ID);
         return $product && $product->is_visible();
     }));
+    if ($matched !== [] && $intent === null) {
+        // Close-match guard: keep fuzzy results only when a typed word really resembles a word in a matched title.
+        $qw = array_filter(preg_split('/[^a-z0-9]+/', strtolower($q)) ?: [], static fn ($w) => strlen($w) >= 4);
+        $ok = $qw === [];
+        foreach ($matched as $mp) {
+            foreach (preg_split('/[^a-z0-9]+/', strtolower((string) $mp->post_title)) ?: [] as $tw) {
+                if (strlen($tw) < 4) {
+                    continue;
+                }
+                foreach ($qw as $w) {
+                    if (1 - levenshtein(substr($w, 0, 40), substr($tw, 0, 40)) / max(strlen($w), strlen($tw), 1) >= 0.6) {
+                        $ok = true;
+                        break 3;
+                    }
+                }
+            }
+        }
+        if (!$ok) {
+            $matched = [];
+        }
+    }
     if ($matched !== []) {
         $query->set('sa_fuzzy_matches', count($matched));
         if ($intent !== null && empty($intent['blocked'])) { $query->set('sa_intent_label', $intent['label']); }

@@ -17,7 +17,9 @@ $active = function_exists('sa_core_catalog_filters_active') && sa_core_catalog_f
   <div class="sa-empty__icon" aria-hidden="true">⌀</div>
   <h2 class="sa-empty__title"><?php esc_html_e('No parts matched', 'supreme-autoparts'); ?></h2>
   <p class="sa-empty__text">
-    <?php if ($active) : ?>
+    <?php if (is_search()) : ?>
+      <?php esc_html_e('Check the spelling, try a part number, or ask us and we will find it for you.', 'supreme-autoparts'); ?>
+    <?php elseif ($active) : ?>
       <?php esc_html_e('Try a different part number, clear filters, or browse categories. Catalog is still growing — enquire if you need a specific OE number.', 'supreme-autoparts'); ?>
     <?php else : ?>
       <?php esc_html_e('Nothing in this section yet. Search by part number or browse another category.', 'supreme-autoparts'); ?>
