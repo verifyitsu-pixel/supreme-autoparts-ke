@@ -24,6 +24,7 @@ define('SA_CORE_URL', plugin_dir_url(__FILE__));
 require_once SA_CORE_DIR . 'includes/order-references.php';
 require_once SA_CORE_DIR . 'includes/ai.php';
 require_once SA_CORE_DIR . 'includes/search-suggest.php';
+require_once SA_CORE_DIR . 'includes/shop-extras.php';
 require_once SA_CORE_DIR . 'includes/email-names.php';
 require_once SA_CORE_DIR . 'includes/well-known.php';
 require_once SA_CORE_DIR . 'includes/branding.php';
