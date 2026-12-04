@@ -25,7 +25,7 @@ $sa_ed_services = [
 $sa_is_ke = (!function_exists('sa_storefront_is_kenya') || sa_storefront_is_kenya());
 if (!$sa_is_ke) {
     $sa_is_us = function_exists('sa_storefront_country') && sa_storefront_country() === 'US';
-    $sa_ed_services[0]['text'] = $sa_is_us ? __('Shipped across the US', 'supreme-autoparts') : __('Shipped worldwide', 'supreme-autoparts');
+    $sa_ed_services[0]['text'] = __('Shipped worldwide', 'supreme-autoparts');
     $sa_ed_services[1]['text'] = __('We pass your request to our support team, who point you to a service centre', 'supreme-autoparts');
     $sa_ed_services[2] = ['icon' => 'service', 'url' => 'https://wa.me/19174375121', 'title' => __('Fitment help', 'supreme-autoparts'), 'text' => __('Send your year, make, model or VIN and we check the part number', 'supreme-autoparts')];
     if (!$sa_is_us) {
@@ -38,7 +38,7 @@ if (!$sa_is_ke) {
     <div class="sa-ed-hero__copy">
       <p class="sa-ed-kicker"><?php esc_html_e('Supreme Autoparts', 'supreme-autoparts'); ?></p>
       <h1 id="sa-hero-title"><?php $sa_is_ke ? esc_html_e('Car parts, servicing and roadside help.', 'supreme-autoparts') : esc_html_e('Car parts, checked to fit your car.', 'supreme-autoparts'); ?></h1>
-      <p class="sa-ed-lead"><?php if (!$sa_is_ke) : (function_exists('sa_storefront_country') && sa_storefront_country() === 'US') ? esc_html_e('Parts for Japanese, American, British and European cars, plus sport, cruiser and dirt bike parts, shipped across the US. Search by part number, or ask us to check fitment.', 'supreme-autoparts') : esc_html_e('Parts for Japanese, American, British and European cars, plus sport, cruiser and dirt bike parts, shipped worldwide. Search by part number, or ask us to check fitment.', 'supreme-autoparts'); else : ?><?php esc_html_e('We send parts for Japanese, American, British and European cars, plus sport, cruiser and dirt bike parts, to every county, fix cars at our garage, and come out when you break down.', 'supreme-autoparts'); ?><?php endif; ?></p>
+      <p class="sa-ed-lead"><?php if (!$sa_is_ke) : esc_html_e('Parts for Japanese, American, British and European cars, plus sport, cruiser and dirt bikes. Search by part number, or ask us to check fitment. Shipped worldwide.', 'supreme-autoparts'); else : ?><?php esc_html_e('We send parts for Japanese, American, British and European cars, plus sport, cruiser and dirt bike parts, to every county, fix cars at our garage, and come out when you break down.', 'supreme-autoparts'); ?><?php endif; ?></p>
       <form class="sa-ed-search" role="search" method="get" action="<?php echo esc_url(home_url('/')); ?>" data-sa-hx-search>
         <label class="screen-reader-text" for="sa-hero-search"><?php esc_html_e('Search products', 'supreme-autoparts'); ?></label>
         <?php if (function_exists('sa_search_scope_select')) { sa_search_scope_select('sa-search-cat-hero'); } ?>
@@ -293,15 +293,15 @@ if ($sa_ed_brands !== []) : ?>
     <div class="sa-ed-facts">
       <div><h3><?php echo esc_html($sa_count > 1000 ? sprintf(__('%s parts listed', 'supreme-autoparts'), number_format_i18n(floor($sa_count / 1000) * 1000) . '+') : __('Thousands of parts', 'supreme-autoparts')); ?></h3><p><?php esc_html_e('Search by part number, brand or your car’s make, model and year.', 'supreme-autoparts'); ?></p></div>
       <?php if ($sa_is_ke) : ?>
-      <div><h3><?php esc_html_e('Delivery across Kenya', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('We ship with Fargo Courier and you can track the parcel on our site.', 'supreme-autoparts'); ?></p></div>
+      <div><h3><?php esc_html_e('Courier delivery', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('We ship with Fargo Courier and you can track the parcel on our site.', 'supreme-autoparts'); ?></p></div>
       <div><h3><?php esc_html_e('Store pickup', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Collect your order from our shop at Midax Plaza, Kangundo Road.', 'supreme-autoparts'); ?></p></div>
       <div><h3><?php esc_html_e('M-Pesa or card', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Pay through Pesapal when you check out.', 'supreme-autoparts'); ?></p></div>
       <div><h3><?php esc_html_e('15-day returns', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Return unused parts within 15 days of delivery - start it from your account.', 'supreme-autoparts'); ?></p></div>
-      <div><h3><?php esc_html_e('Calculated courier rates', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Kenya delivery is priced by destination and parcel weight. Estimated delivery: 1-2 working days from order, excluding weekends. Product availability applies.', 'supreme-autoparts'); ?></p></div>
+      <div><h3><?php esc_html_e('Calculated courier rates', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Delivery is priced by destination and parcel weight. Estimated delivery: 1-2 working days from order, excluding weekends. Product availability applies.', 'supreme-autoparts'); ?></p></div>
       <div><h3><?php esc_html_e('Top-notch support', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Talk to a real person on chat, WhatsApp or the phone.', 'supreme-autoparts'); ?></p></div>
       <?php else : ?>
       <?php $sa_us = function_exists('sa_storefront_country') && sa_storefront_country() === 'US'; ?>
-      <div><h3><?php $sa_us ? esc_html_e('Shipping across the US', 'supreme-autoparts') : esc_html_e('International shipping', 'supreme-autoparts'); ?></h3><p><?php $sa_us ? esc_html_e('Free US shipping with no minimum. Estimated delivery: 1-3 working days from order, excluding weekends. Product availability applies.', 'supreme-autoparts') : esc_html_e('Shipping to your country is priced at checkout before you pay.', 'supreme-autoparts'); ?></p></div>
+      <div><h3><?php $sa_us ? esc_html_e('Fast, free shipping', 'supreme-autoparts') : esc_html_e('International shipping', 'supreme-autoparts'); ?></h3><p><?php $sa_us ? esc_html_e('Free shipping with no minimum. Estimated delivery: 1-3 working days from order, excluding weekends. Product availability applies.', 'supreme-autoparts') : esc_html_e('Shipping to your country is priced at checkout before you pay.', 'supreme-autoparts'); ?></p></div>
       <div><h3><?php esc_html_e('Fitment check', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Send your year, make, model or VIN on WhatsApp and we confirm the part number.', 'supreme-autoparts'); ?></p></div>
       <div><h3><?php esc_html_e('Pay by card', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Secure card checkout. No account needed.', 'supreme-autoparts'); ?></p></div>
       <div><h3><?php esc_html_e('15-day returns', 'supreme-autoparts'); ?></h3><p><?php esc_html_e('Return unused parts within 15 days of delivery - start it from your account.', 'supreme-autoparts'); ?></p></div>

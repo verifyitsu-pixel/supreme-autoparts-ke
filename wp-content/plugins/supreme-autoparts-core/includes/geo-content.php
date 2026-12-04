@@ -56,7 +56,7 @@ function sa_gc_about_html(): string
         return $intro . '<p>We are based at Ground Floor, Midax Plaza, Kangundo Rd, Njiru, Nairobi. We deliver to every county with Fargo Courier, offer store pickup, service cars at our garage and run Roadside Rescue across Nairobi.</p>'
             . '<p>Call or <a href="https://wa.me/19174375121">chat on WhatsApp</a> · <a href="mailto:calvin@supremeautoparts.co.ke">calvin@supremeautoparts.co.ke</a></p>';
     }
-    return $intro . '<p>' . ($z === 'US' ? 'We ship across the US.' : 'We ship worldwide.') . ' Not sure a part fits? Send us your year, make, model or VIN before you order.</p>'
+    return $intro . '<p>' . 'We ship worldwide.' . ' Not sure a part fits? Send us your year, make, model or VIN before you order.</p>'
         . '<p><a href="https://wa.me/19174375121">Chat on WhatsApp</a> · <a href="mailto:calvin@supremeautoparts.co.ke">calvin@supremeautoparts.co.ke</a></p>';
 }
 

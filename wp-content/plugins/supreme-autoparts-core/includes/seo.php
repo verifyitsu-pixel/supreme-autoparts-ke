@@ -387,7 +387,7 @@ function sa_seo_context(): array
             // existing category precisely, without promising universal fitment.
             if ($term->slug === 'brake-pads') {
                 $title = 'Brake Pads for Cars, 4x4s & Trucks | ' . $site;
-                $desc = 'Compare brake pads by part number, vehicle and axle. Check fitment before ordering for your car, 4x4 or truck. Kenya delivery and US shipping.';
+                $desc = 'Compare brake pads by part number, vehicle and axle. Check fitment before ordering for your car, 4x4 or truck. Local delivery and worldwide shipping.';
             }
             if (function_exists('sa_category_image_url')) {
                 $cat_img = sa_category_image_url($term->slug);
@@ -444,7 +444,7 @@ function sa_seo_context(): array
         } elseif ($slug === 'shipping-to-kenya') {
             $desc = 'Free delivery across Nairobi and listed nearby towns with no weight limit. Other Kenya courier rates depend on destination and weight. Store pickup is free.';
         } elseif ($slug === 'free-shipping') {
-            $desc = 'See delivery rules for your destination, including free USA shipping, local delivery with no weight limit, courier rates and store pickup. Confirm options at checkout.';
+            $desc = 'See delivery rules for your destination, including free shipping, local delivery with no weight limit, courier rates and store pickup. Confirm options at checkout.';
         }
         if ($override_t === '' && is_string($slug)) {
             $special = [
@@ -825,7 +825,7 @@ function sa_seo_builtin_faqs(): array
                 'a' => 'Qualifying orders over the threshold shown in the site banner may include complimentary shipping. Oversized or direct-ship items can be excluded — always confirm on the product page and at checkout.',
             ],
             [
-                'q' => 'Who do I contact about a Kenya delivery?',
+                'q' => 'Who do I contact about a delivery?',
                 'a' => 'Email ' . $email . ', chat on WhatsApp (button on our site), or call us with your order number.',
             ],
         ],
