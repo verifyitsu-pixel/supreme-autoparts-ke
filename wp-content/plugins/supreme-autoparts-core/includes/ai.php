@@ -627,6 +627,7 @@ add_action('wp_footer', static function (): void {
     }
     ?>
 <style>
+.sa-search .sa-photo-btn{background:var(--sa-b-surface-2)!important;color:var(--sa-b-surface-3)!important;border:0!important;box-shadow:none!important;border-radius:0!important;height:auto!important;align-self:stretch;}
 .sa-photo-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;background:transparent;border:0;color:var(--sa-b-surface-3);cursor:pointer}
 .sa-photo-msg{position:fixed;left:var(--sa-b-s4);right:var(--sa-b-s4);bottom:var(--sa-b-s6);z-index:90;max-width:520px;margin:0 auto;padding:var(--sa-b-s3) var(--sa-b-s4);background:var(--sa-b-surface-3);color:var(--sa-b-surface-1);border-radius:var(--sa-b-r-md);font-size:var(--sa-b-t-4)}
 .sa-photo-msg[hidden]{display:none}
