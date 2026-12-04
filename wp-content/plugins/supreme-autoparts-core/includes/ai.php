@@ -397,9 +397,21 @@ function sa_reco_clean_rows(array $rows): array
         $pz = sa_rk_profile();
         $seed = (int) (($pz['p'][0] ?? 0));
     }
+    $pdp = function_exists('is_product') && is_product() ? (int) get_queried_object_id() : 0;
     $out = [];
     foreach ($rows as $r) {
         $ids = array_values(array_filter($r['ids'], static fn ($id) => !sa_reco_is_junk((int) $id)));
+        if ($pdp > 0) {
+            // Product page: every row must match this product's make, model and year range.
+            $ids = (string) get_post_meta($pdp, '_sa_make', true) !== ''
+                ? array_values(array_filter($ids, static fn ($id) => sa_ai_same_fitment($pdp, (int) $id)))
+                : [];
+            if (count($ids) >= 2) {
+                $r['ids'] = $ids;
+                $out[] = $r;
+            }
+            continue;
+        }
         if (in_array($r['key'], ['viewed', 'foryou'], true)) {
             $ids = $seed > 0 && (string) get_post_meta($seed, '_sa_make', true) !== ''
                 ? array_values(array_filter($ids, static fn ($id) => sa_ai_same_fitment($seed, (int) $id)))
