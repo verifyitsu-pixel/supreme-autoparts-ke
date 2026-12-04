@@ -559,6 +559,15 @@ function sa_seo_document_title_parts(array $parts): array
 }
 add_filter('document_title_parts', 'sa_seo_document_title_parts', 50);
 
+// Keep "4x4" as typed (the core title filter would turn it into a multiplication sign).
+add_filter('pre_get_document_title', static function ($t) {
+    if (function_exists('is_product_category') && is_product_category('brake-pads') && !is_admin()) {
+        $ctx = sa_seo_context();
+        return html_entity_decode((string) $ctx['title'], ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    }
+    return $t;
+}, 98);
+
 add_filter('document_title_separator', static fn (): string => '–');
 
 /**
