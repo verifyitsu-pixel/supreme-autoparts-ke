@@ -153,8 +153,6 @@ if (!$sa_is_ke) {
   </div>
 </section>
 
-<?php if (function_exists('sa_theme_home_explore')) { sa_theme_home_explore(); } ?>
-
 <?php
 /* Shop by brand: logo grid modelled on the source store's "Shop Top Brands"
    section near its page bottom. Logos are the source store's own CDN files
@@ -206,6 +204,8 @@ if ($sa_ed_brands !== []) : ?>
 <?php endif; ?>
 
 <?php include get_template_directory() . '/template-parts/home-trust.php'; ?>
+
+<?php if (function_exists('sa_theme_home_explore')) { sa_theme_home_explore(); } ?>
 
 
 
