@@ -1000,7 +1000,7 @@ function sa_theme_lazy_row_ids(int $pid, string $kind): array
         $ids = sa_theme_row_clean($pool, $pid, 24);
         // Gemini orders the candidates when its cached answer exists; otherwise the order stays by sales then newest.
         if (count($ids) > 3 && function_exists('sa_ai_cached')) {
-            $rk = 'rowrank|v1|' . $kind . '|' . $pid . '|' . md5(implode(',', $ids));
+            $rk = 'rowrank|v2|' . $kind . '|' . $pid . '|' . md5(implode(',', $ids));
             $c = sa_ai_cached($rk);
             if ($c !== null) {
                 $ranked = array_values(array_intersect(array_map('intval', $c), $ids));
@@ -1027,10 +1027,12 @@ add_action('sa_theme_row_rank_job', static function (int $pid, string $kind, arr
             $lines[] = $i . ' | ' . wp_strip_all_tags($r->get_name()) . ' | $' . $r->get_price();
         }
     }
+    $ctx = function_exists('sa_ai_context') ? sa_ai_context($product) : '';
     $prompt = "An auto parts shop shows a row of related products under this item: " . wp_strip_all_tags($product->get_name())
+        . ($ctx !== '' ? "\nAggregated shop behaviour (anonymous, use only to order the candidates):\n" . $ctx : '')
         . "\nOrder the candidates so the most useful and most relevant to this item come first (same part family and same job before others). "
         . "Use only the ids listed, each once. Reply with a JSON array of ids only.\n\nCandidates (id | title | price):\n" . implode("\n", $lines);
-    sa_ai_json('rowrank|v1|' . $kind . '|' . $pid . '|' . md5(implode(',', $ids)), $prompt, 7 * DAY_IN_SECONDS, 15);
+    sa_ai_json('rowrank|v2|' . $kind . '|' . $pid . '|' . md5(implode(',', $ids)), $prompt, 7 * DAY_IN_SECONDS, 15);
 }, 10, 3);
 
 add_action('rest_api_init', static function (): void {

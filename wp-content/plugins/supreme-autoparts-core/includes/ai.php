@@ -186,7 +186,7 @@ function sa_ai_related_ids(WC_Product $product, array $rule_ids, int $limit = 8)
     if (count($pool) < 2) {
         return [];
     }
-    $key = 'related|v3|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
+    $key = 'related|v4|' . $product->get_id() . '|' . md5(implode(',', array_keys($pool)));
     $hit = sa_ai_cached($key);
     if ($hit === null) {
         sa_ai_queue('sa_ai_related_job', [$product->get_id(), $limit]);
@@ -207,6 +207,69 @@ function sa_ai_related_validate(array $raw, array $pool, int $limit): array
     return array_slice($ids, 0, $limit);
 }
 
+/**
+ * Aggregated, anonymous context for ranking prompts: top site search words, items bought together with this one, items viewed together.
+ * Product titles and counts only. No names, emails, IPs or order ids.
+ */
+function sa_ai_context(WC_Product $product): string
+{
+    $pid = $product->get_id();
+    $c = get_transient('sa_ai_ctx_' . $pid);
+    if (is_string($c)) {
+        return $c;
+    }
+    global $wpdb;
+    $out = [];
+    $terms = get_option('sa_search_terms', []);
+    if (is_array($terms) && $terms !== []) {
+        arsort($terms);
+        $out[] = 'Most searched words on our site: ' . implode(', ', array_slice(array_keys($terms), 0, 15)) . '.';
+    }
+    $t = $wpdb->prefix . 'wc_order_product_lookup';
+    $bought = $wpdb->get_col($wpdb->prepare("SELECT b.product_id FROM {$t} a JOIN {$t} b ON a.order_id=b.order_id AND b.product_id<>a.product_id WHERE a.product_id=%d GROUP BY b.product_id ORDER BY COUNT(*) DESC LIMIT 5", $pid));
+    $viewed = get_option('sa_coview_pairs', []);
+    $viewed = is_array($viewed[$pid] ?? null) ? $viewed[$pid] : [];
+    arsort($viewed);
+    foreach (['Customers bought together with this item' => $bought, 'Customers viewed together with this item' => array_keys(array_slice($viewed, 0, 5, true))] as $label => $ids) {
+        $names = [];
+        foreach ($ids as $i) {
+            $n = get_the_title((int) $i);
+            if ($n !== '') {
+                $names[] = mb_substr(wp_strip_all_tags($n), 0, 80);
+            }
+        }
+        if ($names !== []) {
+            $out[] = $label . ': ' . implode(' | ', $names) . '.';
+        }
+    }
+    $c = implode("\n", $out);
+    set_transient('sa_ai_ctx_' . $pid, $c, 6 * HOUR_IN_SECONDS);
+    return $c;
+}
+
+/** Count search words (aggregate only, capped). */
+add_action('template_redirect', static function (): void {
+    if (!is_search() || is_admin()) {
+        return;
+    }
+    $q = strtolower(trim((string) get_search_query(false)));
+    if ($q === '' || strlen($q) > 40 || strpos($q, '@') !== false || preg_match('/\d{7,}/', $q) || preg_match('/bot|crawl|spider/i', (string) ($_SERVER['HTTP_USER_AGENT'] ?? ''))) {
+        return;
+    }
+    $m = get_option('sa_search_terms', []);
+    $m = is_array($m) ? $m : [];
+    foreach (preg_split('/\s+/', preg_replace('/[^a-z0-9 ]+/', ' ', $q)) ?: [] as $w) {
+        if (strlen($w) >= 3) {
+            $m[$w] = (int) ($m[$w] ?? 0) + 1;
+        }
+    }
+    if (count($m) > 400) {
+        arsort($m);
+        $m = array_slice($m, 0, 300, true);
+    }
+    update_option('sa_search_terms', $m, false);
+});
+
 function sa_ai_related_prompt(WC_Product $product, array $pool, int $limit): string
 {
     $lines = [];
@@ -215,6 +278,7 @@ function sa_ai_related_prompt(WC_Product $product, array $pool, int $limit): str
     }
     return "You choose complementary auto parts for an online shop. A customer has this part in the cart:\n"
         . wp_strip_all_tags($product->get_name()) . "\n\n"
+        . (($ctx = sa_ai_context($product)) !== '' ? "Aggregated shop behaviour (use only to order candidates that already pass every rule below):\n" . $ctx . "\n\n" : '')
         . "From the candidate list pick up to " . $limit . " items that are COMPLEMENTARY to it, most useful first. Strict rules:\n"
         . "1. Same vehicle system or the same job: ignition parts go with ignition parts (plugs, coils, plug wires), brake parts with brake parts, "
         . "oil filters with oil, gaskets and hardware for the same repair, and so on.\n"
@@ -242,7 +306,7 @@ add_action('sa_ai_related_job', static function (int $product_id, int $limit): v
     if (count($pool) < 2) {
         return;
     }
-    $key = 'related|v3|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
+    $key = 'related|v4|' . $product_id . '|' . md5(implode(',', array_keys($pool)));
     sa_ai_related_fill($product, $pool, $key, $limit);
 }, 10, 2);
 
@@ -263,7 +327,7 @@ function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
     }
     $rule = sa_theme_related_product_ids($product, $limit);
     $ids = sa_ai_related_ids($product, $rule, $limit);
-    $key = 'related|v3|' . $product->get_id() . '|' . md5(implode(',', array_keys(sa_ai_related_pool($product, $rule))));
+    $key = 'related|v4|' . $product->get_id() . '|' . md5(implode(',', array_keys(sa_ai_related_pool($product, $rule))));
     set_transient($tk, $ids, sa_ai_cached($key) !== null ? 3 * DAY_IN_SECONDS : 60);
     return $ids;
 }
