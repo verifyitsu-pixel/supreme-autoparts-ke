@@ -31,4 +31,4 @@ $css=file_get_contents(__DIR__.'/../wp-content/themes/supreme-autoparts/assets/c
 ok(str_contains($css,'grid-template-columns:repeat(3,minmax(0,1fr))')&&str_contains($css,'grid-template-columns:repeat(2,minmax(0,1fr))'),'desktop and phone grids');
 ok(str_contains($css,'.sa-ed-rs__art'),'roadside illustration styled');
 $assets=file_get_contents(__DIR__.'/../wp-content/themes/supreme-autoparts/inc/assets.php');
-ok(str_contains($assets,'.sa-software-feature__card')&&str_contains($assets,'.trust-20261204'),'software card styled and stylesheet versioned');
+ok(str_contains($assets,'.sa-software-feature__card')&&str_contains($assets,'.trust-20261204b'),'software card styled and stylesheet versioned');

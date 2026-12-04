@@ -44,18 +44,18 @@ add_action('wp_enqueue_scripts', static function (): void {
 @media(max-width:600px){.sa-view-switch__in{justify-content:center}.sa-view-switch a{padding:8px 18px;min-height:34px}}
 
 .sa-software-feature{margin-top:32px;margin-bottom:40px}
-.sa-software-feature__card{display:flex;align-items:center;gap:36px;background:#141414;border-radius:14px;padding:44px 48px}
-.sa-software-feature__art{flex:none;width:64px;height:64px;fill:none;stroke:#f4f4f1;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
-.sa-software-feature__art .sa-trust-accent{stroke:#e0a200}
+.sa-software-feature__card{display:flex;align-items:center;gap:36px;background:var(--ed-soft,#f4f4f1);border:1px solid var(--ed-line,#e4e3de);border-left:4px solid var(--ed-amber,#e0a200);border-radius:12px;padding:40px 44px}
+.sa-software-feature__art{flex:none;box-sizing:content-box;width:48px;height:48px;padding:16px;background:#fff;border:1px solid var(--ed-line,#e4e3de);border-radius:18px;fill:none;stroke:#161616;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.sa-software-feature__art .sa-trust-accent{stroke:#b67d00}
 .sa-software-feature__copy{min-width:0}
-.sa-software-feature__copy .sa-ed-kicker{color:#b9b9b4;margin-bottom:12px}
-.sa-software-feature__copy h2{font-size:clamp(24px,3vw,36px);line-height:1.15;margin:0 0 14px;color:#fff}
-.sa-software-feature__copy p{max-width:720px;line-height:1.65;color:#c9c9c4;margin:0 0 10px}
-.sa-software-feature__copy a{color:#fff;font-weight:600;text-decoration:none;border-bottom:2px solid #e0a315;padding-bottom:2px}
-.sa-software-feature__copy a:hover{border-bottom-color:#fff}
+.sa-software-feature__copy .sa-ed-kicker{color:var(--ed-mute,#5f5f5b);margin-bottom:12px}
+.sa-software-feature__copy h2{font-size:clamp(24px,3vw,36px);line-height:1.12;letter-spacing:-.03em;font-weight:600;margin:0 0 14px;color:var(--ed-ink,#111)}
+.sa-software-feature__copy p{max-width:720px;line-height:1.6;color:var(--ed-mute,#5f5f5b);margin:0 0 10px}
+.sa-software-feature__copy a{color:var(--ed-ink,#111);font-weight:600;text-decoration:none;border-bottom:2px solid var(--ed-amber,#e0a200);padding-bottom:2px}
+.sa-software-feature__copy a:hover{border-bottom-color:var(--ed-ink,#111)}
 .sa-software-feature__links{margin-top:18px!important}
 .sa-software-feature__links a{margin-right:28px}
-@media(max-width:700px){.sa-software-feature__card{display:block;padding:28px 22px}.sa-software-feature__art{width:52px;height:52px;margin-bottom:18px}.sa-software-feature__links a{display:inline-block;margin:8px 20px 0 0}}
+@media(max-width:700px){.sa-software-feature__card{display:block;padding:26px 20px}.sa-software-feature__art{width:36px;height:36px;padding:12px;border-radius:14px;margin-bottom:18px}.sa-software-feature__links a{display:inline-block;margin:8px 20px 0 0}}
 
 .sa-pricing{padding-top:40px;padding-bottom:55px;max-width:1100px}.sa-pricing h1{font-size:clamp(30px,4vw,48px);line-height:1.12}.sa-pricing p{line-height:1.7}.sa-pricing h2{margin-top:36px}.sa-pricing-note{padding:20px 24px;background:#f6f6f6;border-left:3px solid #e9a315;margin:24px 0}.sa-pricing-scroll{overflow-x:auto}.sa-pricing table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}.sa-pricing th,.sa-pricing td{padding:15px 12px;border-bottom:1px solid #ddd;vertical-align:top;min-width:140px}.sa-pricing thead{background:#f4f4f4}.sa-pricing td a{color:#3b3b3b;text-decoration:none;border-bottom:1px solid #aaa}@media(max-width:600px){.sa-pricing{padding-top:24px}.sa-pricing th,.sa-pricing td{padding:12px 8px;min-width:120px}}
 
@@ -181,7 +181,7 @@ add_action('wp_enqueue_scripts', static function (): void {
 
 /* Editorial system (fonts, light header, homepage). */
 add_action('wp_enqueue_scripts', static function (): void {
-    wp_enqueue_style('supreme-autoparts-editorial', SA_THEME_URI . '/assets/css/editorial.css', [], SA_THEME_VERSION . '.trust-20261204');
+    wp_enqueue_style('supreme-autoparts-editorial', SA_THEME_URI . '/assets/css/editorial.css', [], SA_THEME_VERSION . '.trust-20261204b');
 }, 1003);
 
 /* Homepage cinematic hero: live suggestions, vehicle quick-select, scroll reveal. */
