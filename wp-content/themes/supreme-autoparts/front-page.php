@@ -163,7 +163,19 @@ $sa_ed_slugs = [
     'corsa-air-intake-maxflow-5-oiled-closed-box-18-20-ford-mustang-gt-5-0l-v8',
 ];
 $sa_ed_products = [];
-$sa_ed_pop_ids = get_transient('sa_home_popular_ids_v1');
+$sa_ed_pop_ids = get_transient('sa_home_pool_v2');
+if (!is_array($sa_ed_pop_ids) || $sa_ed_pop_ids === []) {
+    // Cached pool of 24 in-stock products with real photos: best sellers first, then a random spread. Rebuilt every 30 minutes.
+    $sa_pool_base = ['post_type' => 'product', 'post_status' => 'publish', 'fields' => 'ids', 'no_found_rows' => true, 'posts_per_page' => 40,
+        'meta_query' => [['key' => '_stock_status', 'value' => 'instock'], ['key' => '_sa_shopify_image_src', 'value' => 'https://cdn.shopify.com/', 'compare' => 'LIKE']]];
+    $sa_pool_top = (new WP_Query($sa_pool_base + ['meta_key' => 'total_sales', 'orderby' => 'meta_value_num', 'order' => 'DESC']))->posts;
+    $sa_pool_top = array_slice(array_values(array_filter($sa_pool_top, static fn ($i) => (int) get_post_meta((int) $i, 'total_sales', true) > 0)), 0, 8);
+    $sa_pool_rand = (new WP_Query(array_merge($sa_pool_base, ['orderby' => 'rand', 'post__not_in' => $sa_pool_top ?: [0]])))->posts;
+    $sa_ed_pop_ids = array_slice(array_values(array_unique(array_map('intval', array_merge($sa_pool_top, $sa_pool_rand)))), 0, 24);
+    if ($sa_ed_pop_ids !== []) {
+        set_transient('sa_home_pool_v2', $sa_ed_pop_ids, 30 * MINUTE_IN_SECONDS);
+    }
+}
 if (is_array($sa_ed_pop_ids) && $sa_ed_pop_ids !== []) {
     foreach ($sa_ed_pop_ids as $sa_ed_pid) {
         $pr = wc_get_product((int) $sa_ed_pid);
@@ -191,20 +203,20 @@ if (count($sa_ed_products) < 8 && function_exists('sa_get_homepage_latest_produc
     }
 }
 if ($sa_ed_products) {
-    set_transient('sa_home_popular_ids_v1', array_map('intval', array_keys($sa_ed_products)), 10 * MINUTE_IN_SECONDS);
+    set_transient('sa_home_pool_v2', array_map('intval', array_keys($sa_ed_products)), 10 * MINUTE_IN_SECONDS);
 }
 endif;
 if ($sa_ed_products) : ?>
 <section class="sa-ed-sec" aria-labelledby="sa-ed-pop">
   <div class="sa-container">
     <div class="sa-ed-head"><h2 id="sa-ed-pop"><?php esc_html_e('Popular parts', 'supreme-autoparts'); ?></h2><a href="<?php echo esc_url($sa_shop_url); ?>"><?php esc_html_e('View all parts', 'supreme-autoparts'); ?> &rarr;</a></div>
-    <div class="sa-ed-prods">
-      <?php foreach (array_slice($sa_ed_products, 0, 8) as $pr) :
+    <div class="sa-ed-prods" id="sa-ed-prods">
+      <?php $sa_ed_n = 0; foreach (array_slice($sa_ed_products, 0, 24) as $pr) : $sa_ed_n++;
           $img = (string) $pr->get_meta('_sa_shopify_image_src', true);
           $brand = strtok($pr->get_name(), ' ');
           $price = $pr->get_price() !== '' && (float) $pr->get_price() > 0 ? $pr->get_price_html() : esc_html__('Quote on request', 'supreme-autoparts');
           ?>
-        <div class="sa-ed-prod">
+        <div class="sa-ed-prod" data-pid="<?php echo (int) $pr->get_id(); ?>"<?php echo $sa_ed_n > 8 ? ' hidden' : ''; ?>>
           <a class="sa-ed-prod__link" href="<?php echo esc_url($pr->get_permalink()); ?>">
             <span class="sa-ed-im"><?php if ($img) : ?><img src="<?php echo esc_url($img); ?>" alt="<?php echo esc_attr($pr->get_name()); ?>" loading="lazy" decoding="async" onerror="this.onerror=null;this.src='<?php echo esc_url(SA_THEME_URI . '/assets/logo-light.png'); ?>';this.classList.add('is-fallback')"><?php endif; ?></span>
             <small><?php echo esc_html($brand); ?></small>
@@ -242,6 +254,15 @@ if ($sa_ed_products) : ?>
     </div>
   </div>
 </section>
+<script>
+(function(){var g=document.getElementById('sa-ed-prods');if(!g)return;var c=[].slice.call(g.children);if(c.length<=8)return;
+var last=[];try{last=JSON.parse(localStorage.getItem('sa_home_last')||'[]')}catch(e){}
+var fresh=c.filter(function(e){return last.indexOf(e.dataset.pid)<0}),old=c.filter(function(e){return last.indexOf(e.dataset.pid)>=0});
+function sh(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+var pick=sh(fresh).concat(sh(old)).slice(0,8);
+c.forEach(function(e){e.hidden=true});pick.forEach(function(e){e.hidden=false;g.appendChild(e)});
+try{localStorage.setItem('sa_home_last',JSON.stringify(pick.map(function(e){return e.dataset.pid})))}catch(e){}})();
+</script>
 <?php endif; ?>
 
 <?php
