@@ -736,6 +736,7 @@ add_action('woocommerce_after_single_product_summary', static function (): void 
         echo '<div><dt>' . esc_html($k) . '</dt><dd>' . esc_html($v) . '</dd></div>';
     }
     echo '</dl></section>';
+    echo sa_theme_fitcheck_html($product); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
 }, 8);
 
 /* Make an offer: opens WhatsApp with a pre-filled message. */
@@ -1177,3 +1178,57 @@ add_filter('woocommerce_structured_data_breadcrumblist', static function ($marku
     }
     return $markup;
 }, 20);
+
+
+/* Does it fit my car: checks the entered car against this listing's stored make, model and years only. Never infers. */
+function sa_theme_fitcheck_html(WC_Product $product): string
+{
+    static $css = false;
+    $pid = $product->get_id();
+    $out = '<section class="sa-fitcheck" data-pid="' . (int) $pid . '" data-api="' . esc_url(rest_url('sa/v1/fit')) . '"><h2 class="sa-blockhead">' . esc_html__('Does it fit my car?', 'supreme-autoparts') . '</h2>'
+        . '<form class="sa-fitcheck__f" novalidate><input name="year" inputmode="numeric" maxlength="4" placeholder="' . esc_attr__('Year', 'supreme-autoparts') . '" aria-label="Year">'
+        . '<input name="make" placeholder="' . esc_attr__('Make', 'supreme-autoparts') . '" aria-label="Make"><input name="model" placeholder="' . esc_attr__('Model', 'supreme-autoparts') . '" aria-label="Model">'
+        . '<button type="submit" class="sa-btn">' . esc_html__('Check', 'supreme-autoparts') . '</button></form><p class="sa-fitcheck__r" role="status" aria-live="polite"></p></section>';
+    if (!$css) {
+        $css = true;
+        $out .= '<script>(function(){var s=document.querySelector(".sa-fitcheck");if(!s)return;var f=s.querySelector("form"),r=s.querySelector(".sa-fitcheck__r");try{var g=JSON.parse(localStorage.getItem("sa_fitcar")||"{}");["year","make","model"].forEach(function(k){if(g[k])f[k].value=g[k]})}catch(e){}'
+            . 'f.addEventListener("submit",function(e){e.preventDefault();var q="pid="+s.dataset.pid+"&year="+encodeURIComponent(f.year.value)+"&make="+encodeURIComponent(f.make.value)+"&model="+encodeURIComponent(f.model.value);try{localStorage.setItem("sa_fitcar",JSON.stringify({year:f.year.value,make:f.make.value,model:f.model.value}))}catch(x){}'
+            . 'r.textContent="Checking...";fetch(s.dataset.api+(s.dataset.api.indexOf("?")>-1?"&":"?")+q).then(function(x){return x.json()}).then(function(j){r.textContent=j.message||"";if(j.ask){var a=document.createElement("a");a.href=j.ask;a.target="_blank";a.rel="noopener";a.textContent=" Ask us on WhatsApp";r.appendChild(a)}}).catch(function(){r.textContent="Could not check right now."})})})();</script>';
+    }
+    return $out;
+}
+
+add_action('rest_api_init', static function (): void {
+    register_rest_route('sa/v1', '/fit', [
+        'methods' => 'GET',
+        'permission_callback' => '__return_true',
+        'callback' => static function (WP_REST_Request $req) {
+            $pid = absint($req->get_param('pid'));
+            $product = $pid ? wc_get_product($pid) : null;
+            if (!$product instanceof WC_Product || !function_exists('sa_ai_model_key')) {
+                return new WP_REST_Response(['message' => ''], 200);
+            }
+            $year = (int) preg_replace('/\D/', '', (string) $req->get_param('year'));
+            $make = trim(wp_strip_all_tags((string) $req->get_param('make')));
+            $model = trim(wp_strip_all_tags((string) $req->get_param('model')));
+            if ($year < 1950 || $year > 2035 || $make === '' || $model === '') {
+                return new WP_REST_Response(['message' => 'Enter the year, make and model of your car.'], 200);
+            }
+            $pm = (string) get_post_meta($pid, '_sa_make', true);
+            $pmod = (string) get_post_meta($pid, '_sa_model', true);
+            $py = sa_ai_year_range((string) get_post_meta($pid, '_sa_year', true));
+            $listed = trim($pm . ' ' . $pmod . ' ' . (string) get_post_meta($pid, '_sa_year', true));
+            $wa = 'https://wa.me/19174375121?text=' . rawurlencode('Hi, does this fit my ' . $year . ' ' . $make . ' ' . $model . '? ' . wp_strip_all_tags($product->get_name()) . ' - ' . get_permalink($pid));
+            if ($pm === '' || $pmod === '' || $py === null) {
+                return new WP_REST_Response(['message' => 'We cannot confirm fit for this part from our listing. Send us your car details and we will check.', 'ask' => $wa], 200);
+            }
+            if (strcasecmp($pm, $make) !== 0 || sa_ai_model_key($pmod) !== sa_ai_model_key($model)) {
+                return new WP_REST_Response(['message' => 'Not listed for a ' . $year . ' ' . $make . ' ' . $model . '. This part is listed for: ' . $listed . '.', 'ask' => $wa], 200);
+            }
+            if ($year < $py[0] || $year > $py[1]) {
+                return new WP_REST_Response(['message' => 'Not listed for ' . $year . '. This part is listed for: ' . $listed . '.', 'ask' => $wa], 200);
+            }
+            return new WP_REST_Response(['message' => 'Listed for your car: ' . $listed . '. Check the Fits table below for submodel and engine.'], 200);
+        },
+    ]);
+});

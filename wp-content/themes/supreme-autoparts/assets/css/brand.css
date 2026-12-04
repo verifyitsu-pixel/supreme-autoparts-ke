@@ -299,3 +299,8 @@ body.single-product .woocommerce-tabs{margin-bottom:0!important}
 body.single-product .woocommerce-tabs .woocommerce-Tabs-panel:last-child{margin-bottom:0!important}
 body.single-product .sa-lazyrow.is-on{margin-top:var(--sa-b-s4)!important}
 body.single-product .sa-lazyrows .sa-pdp-more{margin:var(--sa-b-s4) 0!important}
+body.single-product .sa-fitcheck{margin:var(--sa-b-s5) 0}
+body.single-product .sa-fitcheck__f{display:flex;flex-wrap:wrap;gap:var(--sa-b-s2)}
+body.single-product .sa-fitcheck__f input{flex:1 1 80px;min-width:0;height:44px;padding:0 var(--sa-b-s3);border:0;background:var(--sa-b-surface-2);border-radius:var(--sa-b-r-md);font-size:var(--sa-b-t-4)}
+body.single-product .sa-fitcheck__r{margin:var(--sa-b-s3) 0 0;font-size:var(--sa-b-t-4)}
+body.single-product .sa-fitcheck__r a{font-weight:700;color:var(--sa-b-surface-3)}
