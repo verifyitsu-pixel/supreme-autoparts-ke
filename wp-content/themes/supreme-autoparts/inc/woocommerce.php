@@ -1232,3 +1232,33 @@ add_action('rest_api_init', static function (): void {
         },
     ]);
 });
+
+
+/* Infinite scroll for product lists (shop, category, brand, search). The numbered pagination stays in the HTML, visually hidden, so crawlers and no-JS visitors still get real page links. */
+add_action('wp_footer', static function (): void {
+    if (is_admin() || !(is_shop() || is_product_taxonomy() || is_search())) {
+        return;
+    }
+    ?>
+<style>
+nav.woocommerce-pagination.sa-pg-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+.sa-more-list{display:flex;justify-content:center;margin:var(--sa-b-s5) 0}
+.sa-more-list__btn{min-width:200px;height:48px;border:0;border-radius:var(--sa-b-r-md);background:var(--sa-b-surface-3);color:var(--sa-b-surface-1);font-weight:700;font-size:var(--sa-b-t-4);cursor:pointer}
+.sa-more-list__s{text-align:center;color:var(--sa-b-surface-3);font-size:var(--sa-b-t-4);margin:var(--sa-b-s4) 0;min-height:1px}
+</style>
+<script>
+(function(){var nav=document.querySelector('nav.woocommerce-pagination'),ul=document.querySelector('ul.products');if(!nav||!ul||!('IntersectionObserver' in window))return;
+var nx=nav.querySelector('a.next');if(!nx)return;var url=nx.href,busy=false,auto=0,MAX=3;nav.classList.add('sa-pg-hidden');
+var st=document.createElement('div');st.className='sa-more-list__s';st.setAttribute('role','status');ul.parentNode.insertBefore(st,ul.nextSibling);
+var bw=document.createElement('div');bw.className='sa-more-list';bw.hidden=true;var bt=document.createElement('button');bt.type='button';bt.className='sa-more-list__btn';bt.textContent='Load more';bw.appendChild(bt);st.parentNode.insertBefore(bw,st.nextSibling);
+function ids(){var o={};ul.querySelectorAll(':scope>li').forEach(function(l){var m=/post-(\d+)/.exec(l.className);if(m)o[m[1]]=1});return o}
+function load(){if(busy||!url)return;busy=true;st.textContent='Loading more parts...';fetch(url,{credentials:'same-origin'}).then(function(r){return r.text()}).then(function(h){var d=new DOMParser().parseFromString(h,'text/html'),nu=d.querySelector('ul.products');if(!nu){url=null;return}
+var have=ids(),n=0;nu.querySelectorAll(':scope>li').forEach(function(l){var m=/post-(\d+)/.exec(l.className);if(m&&have[m[1]])return;ul.appendChild(document.importNode(l,true));n++});
+var a=d.querySelector('nav.woocommerce-pagination a.next');url=a?a.href:null;auto++}).catch(function(){url=null}).then(function(){busy=false;st.textContent='';if(!url){bw.hidden=true;io.disconnect();return}
+if(auto>=MAX){bw.hidden=false;io.disconnect()}else{chk()}})}
+function chk(){var r=st.getBoundingClientRect();if(r.top<window.innerHeight+800)load()}
+var io=new IntersectionObserver(function(es){if(es[0].isIntersecting&&auto<MAX)load()},{rootMargin:'800px 0px'});io.observe(st);
+bt.addEventListener('click',function(){auto=0;bw.hidden=true;io.observe(st);load()});})();
+</script>
+    <?php
+}, 72);

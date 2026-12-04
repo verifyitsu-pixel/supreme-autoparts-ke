@@ -304,3 +304,4 @@ body.single-product .sa-fitcheck__f{display:flex;flex-wrap:wrap;gap:var(--sa-b-s
 body.single-product .sa-fitcheck__f input{flex:1 1 80px;min-width:0;height:44px;padding:0 var(--sa-b-s3);border:0;background:var(--sa-b-surface-2);border-radius:var(--sa-b-r-md);font-size:var(--sa-b-t-4)}
 body.single-product .sa-fitcheck__r{margin:var(--sa-b-s3) 0 0;font-size:var(--sa-b-t-4)}
 body.single-product .sa-fitcheck__r a{font-weight:700;color:var(--sa-b-surface-3)}
+@media(max-width:600px){.sa-ed-search{flex-wrap:wrap}.sa-ed-search .sa-search__cat{flex:1 1 100%!important;max-width:100%!important}.sa-ed-search input[type=search]{flex:1 1 0!important}}
