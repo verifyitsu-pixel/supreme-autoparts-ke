@@ -38,8 +38,8 @@ function sa_ai_json(string $key, string $prompt, int $ttl = 604800, int $timeout
     }
     $day = gmdate('Ymd');
     $cnt = get_option('sa_ai_count_' . $day, 0);
-    if ((int) $cnt >= SA_AI_DAILY_CAP) {
-        return null;
+    if ((int) $cnt >= (strpos($key, 'photo|') === 0 ? SA_AI_DAILY_CAP : SA_AI_DAILY_CAP - 100)) {
+        return null; // the last 100 calls of the day are reserved for photo search
     }
     update_option('sa_ai_count_' . $day, (int) $cnt + 1, false);
     $api_key = (string) get_option('sa_gemini_key', '');
@@ -75,8 +75,17 @@ function sa_ai_json(string $key, string $prompt, int $ttl = 604800, int $timeout
 }
 
 /** Queue background work (WP-Cron loopback, non-blocking) so visitors never wait on the API. */
+function sa_ai_is_bot(): bool
+{
+    $ua = (string) ($_SERVER['HTTP_USER_AGENT'] ?? '');
+    return $ua === '' ? (!defined('DOING_CRON') && !defined('WP_CLI')) : (bool) preg_match('/bot|crawl|spider|slurp|lighthouse|pagespeed|gtmetrix|curl|python|wget|headless|monitor|uptime|facebookexternalhit|bytespider|ahrefs|semrush/i', $ua);
+}
+
 function sa_ai_queue(string $hook, array $args): void
 {
+    if (sa_ai_is_bot()) {
+        return; // bot and crawler traffic never spends Gemini calls
+    }
     if (!wp_next_scheduled($hook, $args)) {
         wp_schedule_single_event(time(), $hook, $args);
         spawn_cron();
@@ -339,6 +348,9 @@ function sa_ai_cached_related(WC_Product $product, int $limit = 8): array
  */
 function sa_ai_fix_query(string $q): string
 {
+    if (sa_ai_is_bot()) {
+        return '';
+    }
     $q = trim(preg_replace('/\s+/', ' ', $q) ?? '');
     if ($q === '' || strlen($q) > 80 || !sa_ai_enabled()) {
         return '';
@@ -491,3 +503,145 @@ function sa_reco_clean_rows(array $rows): array
     }
     return $out;
 }
+
+
+/* ---------- Search by photo ----------
+ * The photo is read from the upload temp file, sent to Gemini once, and discarded by PHP at the end of the request. It is never saved.
+ * Uses the same daily counter and cap as all other Gemini calls (the last 100 calls of the day are reserved for this).
+ */
+function sa_ai_photo_identify(string $bytes, string $mime): ?array
+{
+    if (!sa_ai_enabled() || get_transient('sa_ai_down')) {
+        return null;
+    }
+    $day = gmdate('Ymd');
+    $cnt = (int) get_option('sa_ai_count_' . $day, 0);
+    if ($cnt >= SA_AI_DAILY_CAP) {
+        return null;
+    }
+    update_option('sa_ai_count_' . $day, $cnt + 1, false);
+    $prompt = 'You identify one automotive or motorcycle part in a photo for a parts shop catalogue search. Reply with JSON only: '
+        . '{"is_part":true|false,"part_type":"short generic part name such as brake caliper or cold air intake","brand":"brand only if its text is visible, else empty","part_numbers":["part number text clearly visible on the part or box"],"keywords":["2 to 4 plain search words"]}. '
+        . 'Use only what is visible. Do not guess a brand or part number. If the photo is not an auto part, set is_part to false.';
+    foreach (SA_AI_MODELS as $model) {
+        $res = wp_remote_post('https://generativelanguage.googleapis.com/v1beta/models/' . $model . ':generateContent', [
+            'timeout' => 20,
+            'headers' => ['Content-Type' => 'application/json', 'x-goog-api-key' => (string) get_option('sa_gemini_key', '')],
+            'body'    => wp_json_encode([
+                'contents'         => [['parts' => [['text' => $prompt], ['inlineData' => ['mimeType' => $mime, 'data' => base64_encode($bytes)]]]]],
+                'generationConfig' => ['temperature' => 0.1, 'responseMimeType' => 'application/json'],
+            ]),
+        ]);
+        if (is_wp_error($res) || (int) wp_remote_retrieve_response_code($res) !== 200) {
+            continue;
+        }
+        $body = json_decode((string) wp_remote_retrieve_body($res), true);
+        $out = json_decode((string) ($body['candidates'][0]['content']['parts'][0]['text'] ?? ''), true);
+        if (is_array($out)) {
+            return $out;
+        }
+    }
+    return null;
+}
+
+function sa_ai_photo_count(string $q): int
+{
+    $q = trim($q);
+    if ($q === '') {
+        return 0;
+    }
+    $w = new WP_Query(['post_type' => 'product', 'post_status' => 'publish', 's' => $q, 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => false]);
+    return (int) $w->found_posts;
+}
+
+add_action('rest_api_init', static function (): void {
+    register_rest_route('sa/v1', '/photo', [
+        'methods' => 'POST',
+        'permission_callback' => '__return_true',
+        'callback' => static function (WP_REST_Request $req) {
+            $fail = static fn (string $m, int $st = 200) => new WP_REST_Response(['ok' => false, 'message' => $m], $st);
+            if (sa_ai_is_bot()) {
+                return $fail('Not available.', 403);
+            }
+            $f = $_FILES['photo'] ?? null;
+            if (!is_array($f) || ($f['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file((string) $f['tmp_name'])) {
+                return $fail('Choose a photo to search with.');
+            }
+            if ((int) $f['size'] > 4 * 1024 * 1024) {
+                return $fail('That photo is too large. Use one under 4 MB.');
+            }
+            $info = @getimagesize((string) $f['tmp_name']);
+            $mime = is_array($info) ? (string) ($info['mime'] ?? '') : '';
+            if (!in_array($mime, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                return $fail('Use a JPG, PNG or WebP photo.');
+            }
+            $ip = md5((string) ($_SERVER['REMOTE_ADDR'] ?? '') . wp_salt());
+            $n = (int) get_transient('sa_photo_rl_' . $ip);
+            if ($n >= 8) {
+                return $fail('You have used photo search a lot this hour. Try again later or search by part number.');
+            }
+            set_transient('sa_photo_rl_' . $ip, $n + 1, HOUR_IN_SECONDS);
+            $bytes = (string) file_get_contents((string) $f['tmp_name']);
+            $r = sa_ai_photo_identify($bytes, $mime);
+            unset($bytes);
+            if ($r === null) {
+                return $fail('Photo search is busy right now. Search by part number or name instead.');
+            }
+            if (empty($r['is_part'])) {
+                return $fail('We could not see a car part in that photo. Try a closer, clearer photo of the part.');
+            }
+            $type = trim((string) ($r['part_type'] ?? ''));
+            $brand = trim((string) ($r['brand'] ?? ''));
+            $tries = [];
+            foreach ((array) ($r['part_numbers'] ?? []) as $pn) {
+                $pn = trim((string) $pn);
+                if (strlen($pn) >= 4 && strlen($pn) <= 40) {
+                    $tries[] = $pn;
+                }
+            }
+            if ($brand !== '' && $type !== '') {
+                $tries[] = $brand . ' ' . $type;
+            }
+            if ($type !== '') {
+                $tries[] = $type;
+            }
+            $kw = implode(' ', array_slice(array_map('strval', (array) ($r['keywords'] ?? [])), 0, 3));
+            if ($kw !== '') {
+                $tries[] = $kw;
+            }
+            foreach (array_slice(array_values(array_unique($tries)), 0, 5) as $q) {
+                $c = sa_ai_photo_count($q);
+                if ($c > 0) {
+                    return new WP_REST_Response(['ok' => true, 'found' => $c, 'query' => $q, 'label' => $type,
+                        'url' => add_query_arg(['s' => $q, 'post_type' => 'product'], home_url('/'))], 200);
+                }
+            }
+            return $fail('We saw ' . ($type !== '' ? 'what looks like a ' . $type : 'a part') . ' but found no match in our catalogue. Try searching by part number, or ask us.');
+        },
+    ]);
+});
+
+add_action('wp_footer', static function (): void {
+    if (is_admin() || sa_ai_is_bot() || !sa_ai_enabled()) {
+        return;
+    }
+    ?>
+<style>
+.sa-photo-btn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;margin:0;padding:0;background:transparent;border:0;color:var(--sa-b-surface-3);cursor:pointer}
+.sa-photo-msg{position:fixed;left:var(--sa-b-s4);right:var(--sa-b-s4);bottom:var(--sa-b-s6);z-index:90;max-width:520px;margin:0 auto;padding:var(--sa-b-s3) var(--sa-b-s4);background:var(--sa-b-surface-3);color:var(--sa-b-surface-1);border-radius:var(--sa-b-r-md);font-size:var(--sa-b-t-4)}
+.sa-photo-msg[hidden]{display:none}
+</style>
+<script>
+(function(){var api=<?php echo wp_json_encode(rest_url('sa/v1/photo')); ?>;var msg=document.createElement('div');msg.className='sa-photo-msg';msg.setAttribute('role','status');msg.hidden=true;document.body.appendChild(msg);
+function say(t,keep){msg.textContent=t;msg.hidden=false;if(!keep){setTimeout(function(){msg.hidden=true},9000)}}
+var inp=document.createElement('input');inp.type='file';inp.accept='image/*';inp.hidden=true;document.body.appendChild(inp);
+inp.addEventListener('change',function(){var f=inp.files&&inp.files[0];if(!f)return;say('Looking at your photo...',true);var im=new Image(),u=URL.createObjectURL(f);
+im.onload=function(){var m=1280,r=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*r);c.height=Math.round(im.height*r);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);
+c.toBlob(function(b){var fd=new FormData();fd.append('photo',b,'p.jpg');fetch(api,{method:'POST',body:fd}).then(function(r){return r.json()}).then(function(j){if(j&&j.ok&&j.url){say('Found '+j.found+' matches for '+(j.label||j.query)+'.',true);location.href=j.url}else{say((j&&j.message)||'Photo search did not work. Search by part number instead.')}}).catch(function(){say('Photo search did not work. Search by part number instead.')});inp.value=''},'image/jpeg',0.82)};
+im.onerror=function(){say('That file could not be read as a photo.')};im.src=u});
+document.querySelectorAll('form.sa-search').forEach(function(fm){var b=document.createElement('button');b.type='button';b.className='sa-photo-btn';b.setAttribute('aria-label','Search by photo');
+b.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+b.addEventListener('click',function(){inp.click()});var sub=fm.querySelector('button[type=submit]');if(sub){fm.insertBefore(b,sub)}else{fm.appendChild(b)}});})();
+</script>
+    <?php
+}, 70);
