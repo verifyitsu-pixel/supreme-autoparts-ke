@@ -66,11 +66,15 @@ function sa_journey_forwarding(array $server): string {
     $peer = (string) ($server['REMOTE_ADDR'] ?? '');
     $xff = trim((string) ($server['HTTP_X_FORWARDED_FOR'] ?? ''));
     $others = [];
-    foreach (['HTTP_FORWARDED' => 'Forwarded', 'HTTP_X_REAL_IP' => 'X-Real-IP', 'HTTP_CF_CONNECTING_IP' => 'CF-Connecting-IP', 'HTTP_VIA' => 'Via'] as $k => $label) {
+    foreach (['HTTP_FORWARDED' => 'Forwarded', 'HTTP_CF_CONNECTING_IP' => 'CF-Connecting-IP', 'HTTP_VIA' => 'Via'] as $k => $label) {
         if (!empty($server[$k])) { $others[] = $label; }
     }
+    // X-Real-IP is not client-supplied on this stack: nginx (our edge proxy) sets it
+    // from the connection peer, and it is the source of the verified peer IP.
+    $realip = !empty($server['HTTP_X_REAL_IP']);
     if ($xff === '') {
-        return $others ? 'No X-Forwarded-For; other forwarding headers present (' . implode(', ', $others) . '), content unverified' : 'No forwarding headers observed; peer verified at site edge';
+        $t = $realip ? 'X-Real-IP set by our edge proxy, source of the verified peer' : 'No forwarding headers observed; peer verified at site edge';
+        return $others ? $t . '; other forwarding headers present (' . implode(', ', $others) . '), content unverified' : $t;
     }
     $hops = array_values(array_filter(array_map('trim', explode(',', $xff))));
     $valid = array_values(array_filter($hops, static fn($h) => filter_var($h, FILTER_VALIDATE_IP)));
@@ -81,6 +85,7 @@ function sa_journey_forwarding(array $server): string {
     $txt = $n . ' X-Forwarded-For hop' . ($n === 1 ? '' : 's') . ' present';
     $txt .= $same ? '; last hop matches the edge-verified peer (added by our proxy)' : '; last hop does not match the edge peer, chain inconsistent';
     if ($claimed) { $txt .= '; earlier client-claimed hops: ' . implode(', ', array_slice($claimed, 0, 4)) . (count($claimed) > 4 ? '…' : '') . ' (unverified)'; }
+    if ($realip) { $txt .= '; X-Real-IP set by our edge proxy, source of the verified peer'; }
     if ($others) { $txt .= '; also: ' . implode(', ', $others) . ' (unverified)'; }
     return substr($txt, 0, 190);
 }
