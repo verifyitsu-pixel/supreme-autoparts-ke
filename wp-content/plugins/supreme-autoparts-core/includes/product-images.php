@@ -17,7 +17,25 @@ if (!defined('ABSPATH')) {
  */
 function sa_core_product_image_on_hold($product): bool
 {
-    return is_object($product) && method_exists($product, 'get_sku') && in_array(strtoupper((string)$product->get_sku()), sa_core_image_hold_skus(), true);
+    if (!is_object($product) || !method_exists($product, 'get_sku')) {
+        return false;
+    }
+    $sku = strtoupper((string) $product->get_sku());
+    return in_array($sku, sa_core_image_hold_skus(), true) && sa_core_image_replacement_urls($sku) === [];
+}
+
+/** Clean replacement photos (maker's own part photo, self-hosted) for held SKUs. Option sa_image_replace: SKU => [absolute https urls]. */
+function sa_core_image_replacement_urls(string $sku): array
+{
+    $map = get_option('sa_image_replace', []);
+    $urls = is_array($map) ? ($map[strtoupper($sku)] ?? []) : [];
+    $out = [];
+    foreach ((array) $urls as $u) {
+        if (is_string($u) && preg_match('#^https://#i', $u)) {
+            $out[] = $u;
+        }
+    }
+    return $out;
 }
 
 /** Exact SKUs whose primary photo carries a baked-in "image shown is generic" style disclaimer (OCR-verified 2026-12-04). Presentation hold only; the products stay on sale. */
@@ -109,7 +127,10 @@ function sa_core_shopify_cdn_srcset(string $url, array $widths = [150, 300, 400,
  */
 function sa_core_get_stored_shopify_image_urls(int $product_id): array
 {
-    if (in_array(strtoupper((string)get_post_meta($product_id, '_sku', true)), sa_core_image_hold_skus(), true)) return [];
+    $held_sku = strtoupper((string) get_post_meta($product_id, '_sku', true));
+    if (in_array($held_sku, sa_core_image_hold_skus(), true)) {
+        return sa_core_image_replacement_urls($held_sku);
+    }
     $raw = get_post_meta($product_id, '_sa_shopify_image_urls', true);
     $urls = [];
     if (is_string($raw) && $raw !== '') {
