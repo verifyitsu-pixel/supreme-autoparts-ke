@@ -17,7 +17,7 @@ if(!function_exists('sa_whatsapp_url')){function sa_whatsapp_url(string $prefill
 load_function(file_get_contents(__DIR__.'/../wp-content/plugins/supreme-autoparts-core/includes/car-services.php'),'sa_svc_map_url');define('SA_SVC_GARAGE_ADDRESS','Midax Plaza Nairobi garage');define('SA_SVC_GARAGE_POSTAL','00100');load_function(file_get_contents(__DIR__.'/../wp-content/plugins/supreme-autoparts-core/includes/car-services.php'),'sa_svc_address_html');
 
 foreach(['KE'=>'Midax Plaza','US'=>'Portland'] as $cc=>$text){$h=sa_svc_address_html(false,$cc);check(strpos($h,$text)!==false,'contact selected address '.$cc);}
-$h=sa_svc_address_html(false,'KE');check(strpos($h,'+254 714 498 451')!==false,'Kenya call line still shown');
+$h=sa_svc_address_html(false,'KE');check(strpos($h,'+254 714 498 451')===false,'Kenya call line hidden (owner 2026-12-04 ca02d6c)');check(strpos($h,'Chat on WhatsApp')!==false,'Kenya contact offers WhatsApp entry point');
 $h=sa_svc_address_html(false,'US');check(strpos($h,'(917')===false && strpos($h,'tel:+1917')===false && strpos($h,'+1 917')===false,'US display number hidden');
 check(strpos($h,'Chat on WhatsApp')!==false,'US contact offers WhatsApp entry point');
 check(strpos(sa_svc_address_html(),'Nairobi garage')!==false,'actual garage directions unchanged');
@@ -29,7 +29,7 @@ check(sa_geo_business('KE')['whatsapp']==='19174375121','Kenya WhatsApp routes t
 check(sa_geo_business('US')['whatsapp']==='19174375121','US WhatsApp routes to the confirmed business line');
 check(sa_geo_business('GB')['whatsapp']==='19174375121','ROW WhatsApp routes to the confirmed business line');
 check(sa_geo_business('US')['phone_display']==='','US phone display hidden');
-check(sa_geo_business('KE')['phone_display']==='+254 714 498 451','Kenya call line unchanged');
+check(sa_geo_business('KE')['phone_display']==='','Kenya call line display hidden (owner 2026-12-04 ca02d6c)');
 
 foreach (['KE','US'] as $region) { $service_region=$region;
  check(str_contains(sa_svc_address_html(),'Nairobi garage'),'actual garage card not relocated by service region '.$region);
