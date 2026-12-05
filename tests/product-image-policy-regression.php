@@ -1,6 +1,6 @@
 <?php
 /** No network, database or writes. Known-source image hold contract. */
-define('ABSPATH',__DIR__);function add_filter(...$a){$GLOBALS['filters'][$a[0]][]=$a[1];}function add_action(...$a){}function get_post_meta($id,$key,$single){if($key==='_sku')return $id===65500?'EBCBSD7801':'OTHER';if($key==='_sa_shopify_image_urls')return '["https://cdn.shopify.com/other.jpg"]';return '';}
+define('ABSPATH',__DIR__);function add_filter(...$a){$GLOBALS['filters'][$a[0]][]=$a[1];}function add_action(...$a){}function get_option($k,$d=false){return $d;}function get_post_meta($id,$key,$single){if($key==='_sku')return $id===65500?'EBCBSD7801':'OTHER';if($key==='_sa_shopify_image_urls')return '["https://cdn.shopify.com/other.jpg"]';return '';}
 class WC_Product{private $id;function __construct($id){$this->id=$id;}function get_id(){return $this->id;}function get_sku(){return get_post_meta($this->id,'_sku',true);}function get_image_id(){return $this->id===65500?123:0;}}
 require __DIR__.'/../wp-content/plugins/supreme-autoparts-core/includes/product-images.php';
 $n=0;function check($x){global $n;$n++;if(!$x)throw new Exception('Image policy contract '.$n);}
