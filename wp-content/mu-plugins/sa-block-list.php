@@ -16,7 +16,13 @@ function sa_bl_norm(string $kind, string $v): string {
     return filter_var($v, FILTER_VALIDATE_IP) ? $v : '';
 }
 function sa_bl_ip(): string {
-    return (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    $r = (string) ($_SERVER['REMOTE_ADDR'] ?? '');
+    // Behind our own proxy REMOTE_ADDR is a private address; only then trust the forwarded visitor IP.
+    if (!filter_var($r, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+        $f = (string) ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '');
+        if (filter_var($f, FILTER_VALIDATE_IP)) return $f;
+    }
+    return $r;
 }
 /** Returns the kind that matched, or ''. */
 function sa_bl_match(string $email, string $phone, string $ip): string {
