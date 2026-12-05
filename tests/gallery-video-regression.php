@@ -1,7 +1,7 @@
 <?php
 define('ABSPATH',__DIR__);$meta=[];$actions=[];
 function add_filter(...$a){}function add_action($hook,$cb,...$a){$GLOBALS['actions'][$hook][]=$cb;}
-function get_post_meta($id,$key,$single){return $GLOBALS['meta'][$key]??'';}
+function get_post_meta($id,$key,$single){return $GLOBALS['meta'][$key]??'';}function get_option($k,$d=null){return $d;}
 function wp_get_attachment_image_url($id,$size){return $id===12?'https://www.supremeautoparts.co.ke/poster.jpg':'';}
 function esc_url($s){return htmlspecialchars($s,ENT_QUOTES);}function esc_html($s){return htmlspecialchars($s,ENT_QUOTES);}function esc_attr($s){return htmlspecialchars($s,ENT_QUOTES);}
 class WC_Product {function get_id(){return 1;}function get_sku(){return 'HCK029';}}

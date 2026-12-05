@@ -76,7 +76,8 @@ $GLOBALS['catalog']=require __DIR__.'/../wp-content/plugins/supreme-autoparts-co
 $serviceDescriptions=[];
 foreach($GLOBALS['catalog'] as $slug=>$service){
  $GLOBALS['q']=['sa_svc_view'=>'detail','sa_svc'=>$slug];$context=sa_seo_virtual_context();
- check($context[2]===$service['name'].'. '.$service['summary'],'service description uses visible catalog summary '.$slug);
+ $ov=sa_seo_service_override($slug);$want=$ov!==null?$ov[1]:$service['name'].'. '.$service['summary'];
+ check($context[2]===$want,($ov!==null?'service description uses deliberate search-led override ':'service description uses visible catalog summary ').$slug);
  check($context[0]==='services/'.$slug.'/' && $context[3]===false,'service route and indexability preserved '.$slug);
  $serviceDescriptions[]=$context[2];
 }
