@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: SA Google Analytics
- * Description: Consent-gated GA4 page views and paid WooCommerce purchases, without customer identity fields.
+ * Description: Consent-gated GA4 page views, lead events (site forms, part-enquiry channels, WhatsApp and call clicks) and paid WooCommerce purchases, without customer identity fields.
  */
 declare(strict_types=1);
 if (!defined('ABSPATH')) { exit; }
@@ -37,6 +37,14 @@ add_action('woocommerce_thankyou', static function ($order_id): void {
     echo '<script>window.SA_GA4_PURCHASE=' . wp_json_encode(sa_ga4_purchase_payload($order), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>';
 }, 30);
 add_action('wp_footer', static function (): void {
+    if (!sa_ga4_allowed() || sa_ga4_id() === '') { return; }
+    $state = isset($_GET['sa_form']) ? sanitize_key((string) $_GET['sa_form']) : '';
+    $ref = isset($_GET['ref']) ? trim((string) $_GET['ref']) : '';
+    $type = isset($_GET['t']) ? sanitize_key((string) $_GET['t']) : '';
+    if ($state !== 'sent' || $ref === '' || !in_array($type, ['contact', 'part', 'fitment', 'return'], true)) { return; }
+    echo '<script>window.SA_GA4_LEAD=' . wp_json_encode(['lead_type' => 'site_form', 'form_type' => $type], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) . ';</script>';
+}, 29);
+add_action('wp_footer', static function (): void {
     if (function_exists('sa_tracking_policy_page') && sa_tracking_policy_page()) { return; }
     $id = sa_ga4_id();
     if ($id === '' || !sa_ga4_allowed()) { return; }
@@ -46,6 +54,8 @@ add_action('wp_footer', static function (): void {
 (function(){
   "use strict";
   var started=false, id=window.SA_GA4_ID;
+  var queue=window.SA_GA4_QUEUE=window.SA_GA4_QUEUE||[];
+  window.saGa4Event=function(name,params){queue.push([name,params||{}]);if(started&&window.saGa4Flush)window.saGa4Flush();};
   function cleanLocation(){
     var p=location.pathname.replace(/\/(order-received|order-pay)\/[^/]+\/?/g,"/$1/");
     return location.origin+p;
@@ -63,6 +73,17 @@ add_action('wp_footer', static function (): void {
     gtag("js",new Date());
     gtag("config",id,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
     gtag("event","page_view",{page_location:cleanLocation(),page_referrer:ref,page_title:"Supreme Autoparts"});
+    window.saGa4Flush=function(){while(queue.length){var e=queue.shift();gtag("event",e[0],e[1]);}};
+    if(window.SA_GA4_LEAD&&window.SA_GA4_LEAD.lead_type){gtag("event","generate_lead",window.SA_GA4_LEAD);}
+    document.addEventListener("click",function(ev){
+      var a=ev.target&&ev.target.closest?ev.target.closest("a[href]"):null;
+      if(!a)return;
+      if(a.closest("[data-sa-enquire]"))return; // part-enquiry channel clicks report as generate_lead from the enquire handler
+      var h=a.getAttribute("href")||"";
+      if(/^https:\/\/wa\.me\//.test(h))window.saGa4Event("contact_click",{method:"whatsapp"});
+      else if(/^tel:/i.test(h))window.saGa4Event("contact_click",{method:"phone"});
+    },true);
+    window.saGa4Flush();
     var purchase=window.SA_GA4_PURCHASE;
     if(purchase&&purchase.items&&purchase.items.length){
       var seen=false,key="sa_ga4_purchase_"+purchase.transaction_id;

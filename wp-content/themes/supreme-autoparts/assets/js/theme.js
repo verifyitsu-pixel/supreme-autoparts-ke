@@ -332,6 +332,7 @@
 
         var body = saEnquireBody(fields);
         var channel = btn.getAttribute('data-sa-enquire-channel');
+        if (window.saGa4Event) { window.saGa4Event('generate_lead', { lead_type: 'part_enquiry', channel: channel }); }
         if (channel === 'whatsapp') {
           btn.href = 'https://wa.me/' + cfg.whatsapp + '?text=' + encodeURIComponent(body);
         } else if (channel === 'email') {
