@@ -51,7 +51,17 @@ function sa_risk_checkout_note($order): void {
         $cc=strtoupper((string)($geo['country']??''));
         if (preg_match('/^[A-Z]{2}$/D',$cc)) { $country=$cc; }
     }
-    $text="Security review | Saved checkout data\nOrder created: $when\nShopper IP recorded by checkout: ".($ip?:'Unavailable')."\nIP country (approximate, derived): ".($country?:'Unavailable locally')."\nDevice: ".sa_risk_device($ua)."\nBrowser user-agent (self-reported): ".($ua?:'Unavailable')."\nHardware ID / IMEI: Not available to this checkout.\nSeparate card IP / cardholder location: Not available from checkout.\nThese signals are not proof of identity, precise location or fraud. No automatic hold or payment action.";
+    $text="Security review | Saved checkout data\nOrder created: $when\nShopper IP recorded by checkout: ".($ip?:'Unavailable')."\nIP country (approximate, derived): ".($country?:'Unavailable locally')."\nDevice: ".sa_risk_device($ua)."\nBrowser user-agent (self-reported): ".($ua?:'Unavailable')."\nHardware ID / IMEI: Not available to this checkout.\nSeparate card IP / cardholder location: Not available from checkout.";
+    if(function_exists('sa_visit_device_for_session')){
+        $deep=sa_visit_device_for_session((string)$order->get_meta('_sa_journey_session'));
+        if($deep&&($deep['summary']!==''||$deep['detail']!=='')){
+            $text.="\nDevice detail (browser-reported, not verified hardware): ".trim($deep['summary'].($deep['summary']!==''&&$deep['detail']!==''?' | ':'').$deep['detail']);
+        }
+        if(!empty($deep['fwd'])){$text.="\nForwarding headers: ".$deep['fwd'].".";}
+        $verdict=$ip!==''&&function_exists('sa_visit_ip_cached_verdict')?sa_visit_ip_cached_verdict($ip):'';
+        if($verdict!==''){$text.="\n".$verdict.".";}
+    }
+    $text.="\nThese signals are not proof of identity, precise location or fraud. No automatic hold or payment action.";
     sa_risk_note($order,'checkout',$text);
     $order->update_meta_data('_sa_security_checkout_v1','1');
     $order->save_meta_data();

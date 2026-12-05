@@ -9,7 +9,7 @@ if (!defined('ABSPATH')) { exit; }
 function sa_journey_id($id): string { return is_string($id) && preg_match('/^[a-f0-9]{32}$/D', $id) ? $id : ''; }
 function sa_journey_table(): string { global $wpdb; return $wpdb->prefix . 'sa_journey_events'; }
 add_action('admin_init', static function(): void {
-    if (get_option('sa_journey_schema') === '2') { return; }
+    if (get_option('sa_journey_schema') === '3') { return; }
     global $wpdb; require_once ABSPATH . 'wp-admin/includes/upgrade.php';
     $table = sa_journey_table(); $charset = $wpdb->get_charset_collate();
     dbDelta("CREATE TABLE {$table} (
@@ -25,10 +25,11 @@ add_action('admin_init', static function(): void {
         device varchar(190) NOT NULL DEFAULT '',
         network_ip varchar(45) NOT NULL DEFAULT '',
         forwarding tinyint(1) NOT NULL DEFAULT 0,
+        fwd varchar(190) NOT NULL DEFAULT '',
         returning tinyint(1) NOT NULL DEFAULT 0,
         PRIMARY KEY (id), UNIQUE KEY event_key (event_key), KEY visitor_ts (visitor,ts), KEY session_ts (session,ts), KEY ts (ts)
     ) {$charset};");
-    update_option('sa_journey_schema', '2', false);
+    update_option('sa_journey_schema', '3', false);
     if (!wp_next_scheduled('sa_journey_prune')) { wp_schedule_event(time()+3600, 'daily', 'sa_journey_prune'); }
 });
 add_action('sa_journey_prune', static function(): void {
@@ -81,8 +82,9 @@ add_action('wc_ajax_sa_journey', static function(): void {
         'source'=>substr((string)parse_url(sa_tracking_referrer((string)wp_unslash($_POST['referrer']??'')),PHP_URL_HOST),0,190),
         'device'=>sa_journey_device((string)($_SERVER['HTTP_USER_AGENT']??'')),
         'network_ip'=>$network['ip'],'forwarding'=>$network['forwarding'],
+        'fwd'=>function_exists('sa_journey_forwarding')?sa_journey_forwarding($_SERVER):'',
         'country'=>$cc,'returning'=>(($_COOKIE['sa_jreturn']??'')==='1'?1:0),
-    ],['%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s','%d']);
+    ],['%s','%s','%s','%s','%s','%s','%s','%s','%s','%d','%s','%s','%d']);
     wp_send_json(['accepted'=>(bool)$ok],$ok?200:503);
 });
 function sa_journey_order_meta($order): void {
@@ -126,12 +128,26 @@ function sa_journey_rows(array $visitors=[]): array {
     global $wpdb; $table=sa_journey_table();
     $where='';$args=[];
     if($visitors) { $visitors=array_values(array_filter(array_map('sa_journey_id',$visitors)));if(!$visitors)return[];$where=' WHERE visitor IN ('.implode(',',array_fill(0,count($visitors),'%s')).')';$args=$visitors; }
-    $sql="SELECT ts,visitor,session,event,path,source,country,returning,device,network_ip,forwarding FROM {$table}{$where} ORDER BY id DESC LIMIT 100";
+    $sql="SELECT ts,visitor,session,event,path,source,country,returning,device,network_ip,forwarding,fwd FROM {$table}{$where} ORDER BY id DESC LIMIT 100";
     return (array)$wpdb->get_results($args?$wpdb->prepare($sql,$args):$sql,ARRAY_A);
 }
 function sa_journey_render_rows(array $rows): void {
     echo '<div style="overflow-x:auto"><table class="widefat striped" style="min-width:1300px;table-layout:auto"><thead><tr><th>UTC</th><th>Browser / session</th><th>Event</th><th>Page</th><th>Source host</th><th>Approx. country</th><th>Returning browser</th><th>Device / network</th></tr></thead><tbody>';
-    foreach($rows as $r){echo '<tr>';foreach([$r['ts'],substr($r['visitor'],0,10).' / '.substr($r['session'],0,10),$r['event'],sa_tracking_path($r['path']),$r['source'],$r['country']?:'Unknown',$r['returning']?'Yes':'No',empty($r['device'])?'Not collected before this extension.':$r['device'].' | Server peer IP: '.(($r['network_ip']??'')?:'Unavailable').' | Forwarding header: '.(!empty($r['forwarding'])?'Present, unverified':'Not observed').'. VPN/proxy status: not assessed for this visit.'] as $v){echo '<td>'.esc_html((string)$v).'</td>';}echo '</tr>';}
+    $devices=function_exists('sa_visit_device_for_sessions')?sa_visit_device_for_sessions(array_column($rows,'session')):[];
+    foreach($rows as $r){
+        $dev=empty($r['device'])?'Not collected before this extension.':$r['device'];
+        $deep=$devices[$r['session']]??null;
+        if(is_array($deep)&&($deep['summary']!==''||$deep['detail']!=='')){
+            $dev.=' | '.trim($deep['summary'].($deep['summary']!==''&&$deep['detail']!==''?' · ':'').$deep['detail']).' (browser-reported, not verified hardware)';
+        }
+        $ip=(string)($r['network_ip']??'');
+        $net='Client IP: '.($ip!==''?$ip.' (server peer at site edge, verified)':'Unavailable');
+        if(!empty($r['fwd'])){$net.=' | Forwarding: '.$r['fwd'];}
+        else{$net.=' | Forwarding header: '.(!empty($r['forwarding'])?'Present, unverified':'Not observed').'.';}
+        $verdict=$ip!==''&&function_exists('sa_visit_ip_cached_verdict')?sa_visit_ip_cached_verdict($ip):'';
+        $net.=' | '.($verdict!==''?$verdict:'VPN/proxy status: not assessed for this visit; order-linked IPs are assessed at order time.');
+        echo '<tr>';foreach([$r['ts'],substr($r['visitor'],0,10).' / '.substr($r['session'],0,10),$r['event'],sa_tracking_path($r['path']),$r['source'],$r['country']?:'Unknown',$r['returning']?'Yes':'No',$dev.' | '.$net] as $v){echo '<td>'.esc_html((string)$v).'</td>';}echo '</tr>';
+    }
     if(!$rows)echo '<tr><td colspan="8">No consented sessions captured yet.</td></tr>';
     echo '</tbody></table></div>';
 }
