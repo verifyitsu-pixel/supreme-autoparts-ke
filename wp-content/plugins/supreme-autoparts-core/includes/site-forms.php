@@ -256,6 +256,9 @@ function sa_sf_handle(): void
     if ($d['phone'] !== '' && !preg_match('/^\+?[0-9][0-9 ()\-]{7,18}$/', $d['phone'])) {
         $go('phone');
     }
+    if (apply_filters('sa_sf_blocked', false, $d['email'], $d['phone'])) { // block list: look sent, deliver nothing
+        $go('sent');
+    }
 
     $labels = ['topic' => 'Topic', 'order' => 'Order', 'item' => 'Item', 'reason' => 'Reason', 'part' => 'Part', 'make' => 'Make', 'model' => 'Model', 'year' => 'Year', 'engine' => 'Engine', 'vin' => 'Chassis/VIN', 'reg' => 'Reg. plate', 'phone' => 'Phone', 'message' => 'Message'];
     $rows = [];
