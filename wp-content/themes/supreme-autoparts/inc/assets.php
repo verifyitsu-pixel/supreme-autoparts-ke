@@ -86,7 +86,7 @@ CSS
         'supreme-autoparts',
         SA_THEME_URI . '/assets/js/theme.js',
         ['jquery'],
-        SA_THEME_VERSION . '.checkout25',
+        SA_THEME_VERSION . '.checkout26',
         true
     );
     wp_enqueue_script(

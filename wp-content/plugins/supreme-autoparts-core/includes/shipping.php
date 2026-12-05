@@ -61,6 +61,18 @@ add_filter('woocommerce_customer_default_location_array', static function ($loca
     return $location;
 }, 20);
 
+/*
+ * Kenyan addresses have no meaningful postcodes, so checkout leaves the field empty.
+ * A required-but-empty postcode made Woo's maybe_update_checkout bail on every address
+ * change, so picking a county never recalculated delivery: Nairobi shoppers kept the
+ * courier-only rates computed from the blank-state default and never saw free Nairobi
+ * delivery or Super Metro. Make the postcode optional for Kenya (fix 2026-12-05).
+ */
+add_filter('woocommerce_get_country_locale', static function (array $locale): array {
+    $locale['KE']['postcode']['required'] = false;
+    return $locale;
+});
+
 add_filter('woocommerce_package_rates', static function ($rates, $package) {
     $cc = strtoupper((string) ($package['destination']['country'] ?? ''));
     $sa_couriers_on = function_exists('sa_couriers_enabled') && sa_couriers_enabled();
