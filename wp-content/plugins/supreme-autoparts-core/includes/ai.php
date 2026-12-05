@@ -71,8 +71,22 @@ function sa_ai_engine_order(bool $vision, int $text_reserve): array
 
 function sa_ai_decode(string $text): ?array
 {
-    $text = trim(preg_replace('/^```(?:json)?\s*|\s*```$/i', '', trim($text)) ?? '');
-    $out = json_decode($text, true);
+    $text = trim($text);
+    $tries = [trim(preg_replace('/^```(?:json)?\s*|\s*```$/i', '', $text) ?? '')];
+    if (preg_match('/```(?:json)?\s*(.*?)```/is', $text, $m)) {
+        $tries[] = trim($m[1]); // chatty engines wrap the answer in a fenced block and add notes after it
+    }
+    if (preg_match('/(\[.*\]|\{.*\})/s', $text, $m)) {
+        $tries[] = $m[1];
+    }
+    $out = null;
+    foreach ($tries as $t) {
+        $d = json_decode($t, true);
+        if (is_array($d)) {
+            $out = $d;
+            break;
+        }
+    }
     if (is_array($out) && count($out) === 1 && is_array(reset($out)) && array_is_list(reset($out))) {
         $out = reset($out); // json_object engines wrap a list as {"ids":[...]}
     }
@@ -105,6 +119,9 @@ function sa_ai_engine_call(string $e, string $prompt, ?array $image, int $timeou
         $content = $image
             ? [['type' => 'text', 'text' => $prompt], ['type' => 'image_url', 'image_url' => ['url' => 'data:' . $image['mime'] . ';base64,' . base64_encode($image['bytes'])]]]
             : $prompt;
+        if ($e === 'groq' && is_string($content) && stripos($prompt, 'JSON array') !== false) {
+            $content .= "\n\nReturn one JSON object, with the answer inside it under the key \"data\"."; // json_object mode cannot return a bare array
+        }
         $msgs = [['role' => 'user', 'content' => $content]];
         if ($e === 'cf') {
             $url = 'https://api.cloudflare.com/client/v4/accounts/' . rawurlencode((string) get_option('sa_cf_ai_account', '')) . '/ai/v1/chat/completions';
