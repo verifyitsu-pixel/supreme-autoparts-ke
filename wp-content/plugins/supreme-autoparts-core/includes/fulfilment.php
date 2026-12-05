@@ -565,7 +565,7 @@ add_action('woocommerce_single_product_summary', static function (): void {
         return '<div class="sa-ff-row"><dt>' . esc_html($k) . '</dt><dd>' . $v . $extra . '</dd></div>';
     };
     if (sa_ff_unknown_special_order($product)) {
-        echo '<div class="sa-ff-pdp"><dl>' . $row('Delivery', esc_html(sa_ff_unknown_order_label([['data' => $product]])), '') . '</dl></div>';
+        echo '<div class="sa-ff-pdp"><dl>' . $row('Delivery', esc_html(sa_ff_unknown_order_label([['data' => $product]]) . '. Delivery and collection dates are not confirmed.'), '') . '</dl></div>';
         return;
     }
     $c = WC()->customer;
